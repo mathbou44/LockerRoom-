@@ -1946,3 +1946,8 @@ Mis à jour le 20 nov 2026 (transfert vers un nouveau compte Claude).
     plus de filtres ; des groupes à la iOS : « À faire maintenant » (encans, trop cher, deals, prix cibles), puis Aujourd'hui /
     Hier / Plus tôt ; une carte par groupe, des rangées avec un rond teinté, le titre sur 2 lignes, le pourquoi, la photo, ›.
     À l'ordi : 2 colonnes (CSS columns). Les Réglages ne changent pas. Test : tests/test_notifs_utiles.py.
+- 10 h 27 (« pourquoi les extrémités de l'entête sont pas terminées ? », Tendances à l'ordi) : .ecran.tiq.tiq-s avait overflow:hidden,
+  qui coupait le ::before pleine largeur de l'en-tête ; l'écran est maintenant overflow:visible et c'est #tiq-z qui coupe.
+- 10 h 32 (Inventaire à l'ordi : « la barre de recherche est drôlement positionnée ; mieux utiliser l'espace, peut-être moins en
+  prendre ») : ≥ 1100 px, UNE rangée : titre, filtres (jamais rétrécis), un espace, la recherche à droite (180 à 520 px), ⋯ et + ;
+  les tuiles dessous. Avant, la recherche commençait à la largeur des filtres de la 2e rangée.
