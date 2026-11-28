@@ -1091,6 +1091,7 @@ details.iqs-pt summary::-webkit-details-marker{display:none} details.iqs-pt summ
 .iqx-cad svg{position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg)}
 .iqx-fd{fill:none; stroke:var(--carte2); stroke-width:9}
 .iqx-arc{fill:none; stroke-width:9; stroke-linecap:round; transition:stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1); filter:drop-shadow(0 0 6px color-mix(in srgb, var(--acc) 55%, transparent))}
+.iqx-cad b.iqx-l{letter-spacing:-.01em}
 .iqx-cad b{position:relative; font:700 38px/1 var(--f-cond); background:var(--holo); -webkit-background-clip:text; background-clip:text; color:transparent}
 .iqx-cad small{position:relative; font-size:11px; color:var(--pale); margin-top:2px}
 .iqx-t{display:flex; flex-direction:column; gap:6px; min-width:0} .iqx-t b{font-size:40px; line-height:.95} .iqx-t span{font-size:17px; font-weight:600; color:var(--texte); line-height:1.25}
@@ -1424,20 +1425,20 @@ body[data-palette="refractor"]{--acc:#B9BEFF; --acc-fonce:#1E2038; --acc-texte:#
 body[data-palette="refractor"].mode-acheteur{--acc:#8FE3CF; --acc-fonce:#11302A; --acc-texte:#04201A}   /* 28 oct (Mathieu : « les couleurs doivent changer entre acheteur et vendeur ») : menthe du prisme */
 body[data-palette="silver"]{--h1:#FFFFFF; --h2:#C9D0DA; --h3:#E8ECF2; --h4:#9FA9B8; --acc:#DDE2EA; --acc-fonce:#22252B; --acc-texte:#111317}
 body[data-palette="silver"].mode-acheteur{--acc:#9CC8F0; --acc-fonce:#15222F; --acc-texte:#07121C}
-body[data-palette="rouge"]{--h1:#FFC9C9; --h2:#FF6B72; --h3:#E0404C; --h4:#FFE1DC; --acc:#FF7A80; --acc-fonce:#3A1518; --acc-texte:#22070A}
-body[data-palette="rouge"].mode-acheteur{--acc:#FFB08A; --acc-fonce:#3A2014; --acc-texte:#221006}
+body[data-palette="rouge"]{--h1:#EAA8A8; --h2:#E56B6B; --h3:#DE1616; --h4:#EF2B2B; --acc:#EC4040; --acc-fonce:#3A0B0B; --acc-texte:#1E0303}
+body[data-palette="rouge"].mode-acheteur{--acc:#E28080; --acc-fonce:#3A1414; --acc-texte:#1E0606}
 body[data-palette="gold"]{--h1:#FFF0C4; --h2:#F5D27A; --h3:#D9AE4E; --h4:#FFE6A0; --acc:#F5D27A; --acc-fonce:#2E2410; --acc-texte:#1C1406}
 body[data-palette="gold"].mode-acheteur{--acc:#FFAE5C; --acc-fonce:#33200E; --acc-texte:#1E1004}
-body[data-palette="bleu"]{--h1:#CFE6FF; --h2:#6FB1FF; --h3:#3D8BEB; --h4:#E3F1FF; --acc:#7DB8FF; --acc-fonce:#132235; --acc-texte:#06111F}
-body[data-palette="bleu"].mode-acheteur{--acc:#7FD8F0; --acc-fonce:#0E2630; --acc-texte:#04161C}
-body[data-palette="violet"]{--h1:#E6D6FF; --h2:#B48CFF; --h3:#8B5CF6; --h4:#F1E8FF; --acc:#BE9BFF; --acc-fonce:#241838; --acc-texte:#120A22}
-body[data-palette="violet"].mode-acheteur{--acc:#D7A6FF; --acc-fonce:#2A1838; --acc-texte:#160A22}
-body[data-palette="rose"]{--h1:#FFD6EA; --h2:#FF8CC6; --h3:#EC4899; --h4:#FFE8F3; --acc:#FF9ACD; --acc-fonce:#38152A; --acc-texte:#220716}
-body[data-palette="rose"].mode-acheteur{--acc:#FFB3A6; --acc-fonce:#381C17; --acc-texte:#220C08}
-body[data-palette="emeraude"]{--h1:#B8F5DC; --h2:#34D399; --h3:#10B981; --h4:#D7FFF0; --acc:#3EDBA6; --acc-fonce:#0F2A21; --acc-texte:#04140E}
-body[data-palette="emeraude"].mode-acheteur{--acc:#5FD3E6; --acc-fonce:#0E2629; --acc-texte:#031214}
-body[data-palette="orange"]{--h1:#FFD9B0; --h2:#FF9A3D; --h3:#F07A1A; --h4:#FFE8CC; --acc:#FFA24D; --acc-fonce:#3A2412; --acc-texte:#1E1004}
-body[data-palette="orange"].mode-acheteur{--acc:#FFCF6B; --acc-fonce:#33270E; --acc-texte:#1C1404}
+body[data-palette="bleu"]{--h1:#CAF0F8; --h2:#90E0EF; --h3:#00B4D8; --h4:#48CAE4; --acc:#48CAE4; --acc-fonce:#06203A; --acc-texte:#03045E}
+body[data-palette="bleu"].mode-acheteur{--acc:#90E0EF; --acc-fonce:#0A2633; --acc-texte:#03045E}
+body[data-palette="violet"]{--h1:#E0AAFF; --h2:#C77DFF; --h3:#9D4EDD; --h4:#7B2CBF; --acc:#C77DFF; --acc-fonce:#240046; --acc-texte:#10002B}
+body[data-palette="violet"].mode-acheteur{--acc:#E0AAFF; --acc-fonce:#2A0A4A; --acc-texte:#10002B}
+body[data-palette="rose"]{--h1:#FFCCD5; --h2:#FF8FA3; --h3:#FF4D6D; --h4:#FFB3C1; --acc:#FF758F; --acc-fonce:#3A0A18; --acc-texte:#590D22}
+body[data-palette="rose"].mode-acheteur{--acc:#FFB3C1; --acc-fonce:#3A101C; --acc-texte:#590D22}
+body[data-palette="emeraude"]{--h1:#CCFF33; --h2:#9EF01A; --h3:#70E000; --h4:#38B000; --acc:#70E000; --acc-fonce:#0E2A0E; --acc-texte:#004B23}
+body[data-palette="emeraude"].mode-acheteur{--acc:#9EF01A; --acc-fonce:#142C08; --acc-texte:#004B23}
+body[data-palette="orange"]{--h1:#FFB600; --h2:#FF9100; --h3:#FF6D00; --h4:#FFAA00; --acc:#FF9100; --acc-fonce:#3A1E06; --acc-texte:#1E0C00}
+body[data-palette="orange"].mode-acheteur{--acc:#FFAA00; --acc-fonce:#33240A; --acc-texte:#1C1000}
 body{--acc-clair:color-mix(in srgb, var(--acc) 48%, #fff); --acc-sombre:color-mix(in srgb, var(--acc) 64%, #000)}
 /* 28 oct 2026 (Mathieu : « enlever le gold et remplacer par le style de prism partout pour etre standard, sauf le badge Pro
    qui reste bien visible et gold ») : les touches « or » suivent l'accent de la palette (Prisme par defaut) ;
@@ -4699,7 +4700,7 @@ body.vd-ouverte::before{content:''; position:fixed; top:0; left:0; right:0; heig
   .ecran.bk-page > .entete::before{content:''; position:absolute; inset:-400px -100vmax -48px -100vmax; background:var(--fond); z-index:-1}
   #an-z > .an-fixe{position:sticky; z-index:17; background:var(--fond); box-shadow:0 0 0 100vmax var(--fond); clip-path:inset(0 -100vmax -1px -100vmax); padding-bottom:2px}
   #an-z > .an-fixe > :last-child{margin-bottom:10px !important}
-  .ecran.bk-page > .bk-fixe{top:var(--bk-t1, 140px) !important; clip-path:inset(0 -100vmax -1px -100vmax)} }
+  .ecran.bk-page > .bk-fixe{top:var(--bk-t1, 0px) !important; clip-path:inset(0 -100vmax -1px -100vmax)} }
 /* 20 nov 2026 : les achats d'avant les 90 jours d'eBay : a la main */
 .fa-vieux{display:flex; flex-direction:column; gap:6px; margin-top:14px; padding:12px 14px; border-radius:16px; border:1px solid color-mix(in srgb, var(--or) 40%, var(--ligne)); background:color-mix(in srgb, var(--or) 8%, var(--carte))}
 .fa-vieux b{font-size:15px} .fa-vieux span{font-size:13.5px; color:var(--doux)} .fa-vieux .btn{align-self:flex-start}
@@ -4842,6 +4843,9 @@ body[data-motif="prisme"] #mosaique{background-image:
   .onglets > a.on{background:rgba(255,255,255,.08) !important; color:var(--texte); font-weight:700}
   .onglets > a.on svg{color:var(--acc)}
   .onglets > a.on::before{display:none !important}
+  /* 28 nov 2026, 11 h 40 (Mathieu : « l'encadré coloré de la page active n'est pas centré, ça gosse à l'œil ») : le lien fait 52 px
+     de large, l'icône 26 ; avec 15 px à gauche, l'icône était 2,5 px à droite du centre de l'encadré. 12,5 px : centrée */
+  .onglets > a:not(.nav-sport):not(.nav-logo){padding-left:12.5px !important}
   /* fermee : les mots s'effacent, les icones restent */
   .onglets:is(.rail-ferme, :not(:hover):not(:has(:focus-visible))) > a{color:transparent !important}
   .onglets:is(.rail-ferme, :not(:hover):not(:has(:focus-visible))) .nav-admin svg{color:var(--or)}
@@ -7550,6 +7554,15 @@ html body .ecran .entete .titre:not(.moyen), html body .ecran .entete .titre.d-t
   html body .tete-fixe::before, html body .ecran.bk-page > .bk-fixe::before{content:''; position:absolute; z-index:-1; top:-200px; bottom:0; left:-100vw; right:-100vw;
     background:rgba(11,11,14,.72) !important; -webkit-backdrop-filter:blur(24px) saturate(1.5); backdrop-filter:blur(24px) saturate(1.5); box-shadow:none !important;
     border-bottom:1px solid rgba(255,255,255,.07); pointer-events:none}
+  /* 28 nov 2026, 11 h 41 (« pourquoi y'a deux entêtes ? », Breaks, autant « J'achète une place » que « Je fais un break ») : UNE
+     bande : la barre vide sous le titre ne prend plus de place, et le bloc du produit (produit, Joueurs/Équipes, recherche) continue
+     la même bande translucide ; la ligne du bas est sous la recherche, plus entre les deux */
+  html body .ecran.bk-page > .bk-fixe:has(> #an-rech:empty){padding-top:0 !important; padding-bottom:6px !important}
+  html body .ecran.bk-page:has(#an-z > .an-fixe) > .bk-fixe::before{display:none !important}
+  html body #an-z > .an-fixe{isolation:isolate}
+  html body #an-z > .an-fixe::before{content:''; position:absolute; z-index:-1; top:-220px; bottom:0; left:-100vw; right:-100vw;
+    background:rgba(11,11,14,.72); -webkit-backdrop-filter:blur(24px) saturate(1.5); backdrop-filter:blur(24px) saturate(1.5);
+    border-bottom:1px solid rgba(255,255,255,.07); pointer-events:none}
 }
 </style>
 <script>
@@ -8358,12 +8371,12 @@ try { localStorage.removeItem('lr_equipe'); } catch (e) {}
 const PALETTES = [                      // les couleurs (noms a nous)
   {k:'refractor', fr:'Prisme', en:'Prism', dfr:'par défaut', den:'default', c:['#9FE6D2', '#B9BEFF', '#F2B3D6', '#F1D58E']},
   {k:'silver', fr:'Argent', en:'Silver', dfr:'', den:'', c:['#FFFFFF', '#C9D0DA', '#E8ECF2', '#9FA9B8']},
-  {k:'bleu', fr:'Bleu', en:'Blue', dfr:'', den:'', c:['#CFE6FF', '#6FB1FF', '#3D8BEB', '#E3F1FF']},
-  {k:'emeraude', fr:'Vert', en:'Green', dfr:'', den:'', c:['#B8F5DC', '#34D399', '#10B981', '#D7FFF0']},
-  {k:'rouge', fr:'Rouge', en:'Red', dfr:'', den:'', c:['#FFC9C9', '#FF6B72', '#E0404C', '#FFE1DC']},
-  {k:'orange', fr:'Orange', en:'Orange', dfr:'', den:'', c:['#FFD9B0', '#FF9A3D', '#F07A1A', '#FFE8CC']},
-  {k:'violet', fr:'Violet', en:'Purple', dfr:'', den:'', c:['#E6D6FF', '#B48CFF', '#8B5CF6', '#F1E8FF']},
-  {k:'rose', fr:'Rose', en:'Pink', dfr:'', den:'', c:['#FFD6EA', '#FF8CC6', '#EC4899', '#FFE8F3']}];
+  {k:'bleu', fr:'Bleu', en:'Blue', dfr:'', den:'', c:['#CAF0F8', '#48CAE4', '#0096C7', '#023E8A']},
+  {k:'emeraude', fr:'Vert', en:'Green', dfr:'', den:'', c:['#CCFF33', '#70E000', '#38B000', '#007200']},
+  {k:'rouge', fr:'Rouge', en:'Red', dfr:'', den:'', c:['#EAA8A8', '#EC4040', '#DE1616', '#BB0000']},
+  {k:'orange', fr:'Orange', en:'Orange', dfr:'', den:'', c:['#FFB600', '#FF9100', '#FF6D00', '#FF4800']},
+  {k:'violet', fr:'Violet', en:'Purple', dfr:'', den:'', c:['#E0AAFF', '#C77DFF', '#9D4EDD', '#5A189A']},
+  {k:'rose', fr:'Rose', en:'Pink', dfr:'', den:'', c:['#FFCCD5', '#FF758F', '#FF4D6D', '#C9184A']}];
 const MOTIFS = [                        // les motifs des paralleles populaires (Upper Deck, Topps), en gris tres doux
   {k:'prisme', fr:'Prisme', en:'Prism', dfr:'éclats · par défaut', den:'shards · default'},
   {k:'glace', fr:'Glace craquée', en:'Cracked Ice', dfr:'éclats de glace', den:'ice shards'},
@@ -8380,6 +8393,28 @@ function appliquerPalette(k){
   const ok = clePalette(k);
   document.body.dataset.palette = ok;
   try { localStorage.setItem('lr_palette', ok); } catch (e) {}
+  teintesAccueil();
+}
+// 28 nov 2026, 11 h 56 (Mathieu : « utilise Coolors pour les palettes, pour garder une cohérence ; quand l'utilisateur prend orange,
+// les tuiles de l'accueil switchent toutes à orange, chacune avec un ton différent, aléatoire ; Prisme = l'arc-en-ciel, la base ») :
+// les tons de chaque palette (Coolors : Vibrant Tones, Vivid Nightfall, Fiery Orange Gradient, Bright Green, Cherry Blossom Bloom,
+// Ocean Blue Serenity, Firecracker Red), sans les plus pâles (grises sur le fond sombre) ; mélangés une fois par ouverture de l'app,
+// jamais deux tuiles pareilles. Argent garde les couleurs d'iOS.
+const TONS_PALETTE = {
+  refractor: ['#F94144', '#F3722C', '#F8961E', '#F9C74F', '#90BE6D', '#43AA8B', '#277DA1', '#577590', '#F9844A', '#4D908E'],
+  violet: ['#5A189A', '#7B2CBF', '#9D4EDD', '#C77DFF', '#E0AAFF', '#3C096C'],
+  orange: ['#FF4800', '#FF6000', '#FF7900', '#FF9100', '#FFAA00', '#FFB600', '#FF6D00'],
+  emeraude: ['#007200', '#008000', '#38B000', '#70E000', '#9EF01A', '#CCFF33', '#006400'],
+  rose: ['#A4133C', '#C9184A', '#FF4D6D', '#FF758F', '#FF8FA3', '#800F2F', '#590D22'],
+  bleu: ['#023E8A', '#0077B6', '#0096C7', '#00B4D8', '#48CAE4', '#90E0EF', '#03045E'],
+  rouge: ['#AA0000', '#BB0000', '#CD0000', '#DE1616', '#EF2B2B', '#E95555', '#E56B6B']};
+const ORDRE_TONS = (() => { const a = Array.from({length: 12}, (_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+function teintesAccueil(){
+  const z = document.getElementById('acc-ft'); if (!z) return;
+  const T = TONS_PALETTE[document.body.dataset.palette || 'refractor'], L = [...z.querySelectorAll(':scope > .ft-t')];
+  if (!T) { L.forEach(t => t.style.removeProperty('--tt')); return; }
+  const ordre = ORDRE_TONS.filter(i => i < T.length);
+  L.forEach((t, i) => t.style.setProperty('--tt', T[ordre[i % ordre.length]]));
 }
 try { const p0 = localStorage.getItem('lr_palette'); if (p0) appliquerPalette(p0); appliquerMotif(localStorage.getItem('lr_motif'), p0 || 'refractor'); } catch (e) {}
 // 27 oct 2026 - SlabCoach : le logo prend la couleur du niveau du compte (bronze gratuit, silver, gold Pro)
@@ -13196,7 +13231,11 @@ async function vueAnalyse(arg){
   // ou ils sont : chacun colle a sa propre position de depart, rien ne bouge
   { const sec = $('.bk-page'), en = sec && $('.bk-page > .entete'); if (sec && en && innerWidth >= 900) { const fx = () => {
       if (!en.isConnected) return removeEventListener('resize', fx);
-      if (scrollY > 2) return; sec.style.setProperty('--bk-t0', Math.round(en.getBoundingClientRect().top) + 'px'); const fe = $('.bk-page > .bk-fixe'); if (fe) sec.style.setProperty('--bk-t1', Math.round(fe.getBoundingClientRect().top) + 'px'); };
+      if (scrollY > 2) return; sec.style.setProperty('--bk-t0', Math.round(en.getBoundingClientRect().top) + 'px'); const fe = $('.bk-page > .bk-fixe');
+      // 28 nov 2026, 11 h 41 (Mathieu, Breaks : « pourquoi y'a deux entêtes ? ») : --bk-t1 se lisait sur la barre DEJA collée a sa
+      // valeur par défaut (140 px, plus bas que sa vraie place), donc 140 se recopiait lui-même : un trou de 27 px entre deux bandes.
+      // Le défaut est 0 maintenant (voir .bk-fixe) : la barre se lit a sa vraie place, et y reste au défilement.
+      if (fe) sec.style.setProperty('--bk-t1', Math.round(fe.getBoundingClientRect().top) + 'px'); };
     if (scrollY) scrollTo(0, 0); fx(); addEventListener('resize', fx); sec.addEventListener('animationend', fx); setTimeout(fx, 700); } }
   $$('[data-bkm]').forEach(b => b.onclick = () => choisirBreakMode(b.dataset.bkm));
   if (!A.produit || arg === 'choisir') return choisirProduitAnalyse();
@@ -13758,7 +13797,9 @@ async function rendreAnalyse(){
   // aussi, sous « J'achete / Je fais un break » ; seule la liste defile
   { const sl = $(':scope > .score-liste', z); if (sl) { const fx = document.createElement('div'); fx.className = 'an-fixe';
       [...z.children].filter(k => k !== sl && (k.compareDocumentPosition(sl) & Node.DOCUMENT_POSITION_FOLLOWING)).forEach(k => fx.appendChild(k)); z.prepend(fx);
-      const pose = () => { const f = $('.bk-page > .bk-fixe'); if (f && fx.isConnected) fx.style.top = Math.round(f.getBoundingClientRect().bottom - ptrY()) + 'px'; };
+      // 28 nov 2026 : sa VRAIE place (sans défilement), pas le bas de la barre au-dessus : sinon le bloc remontait de 16 px au
+      // premier défilement (l'écart entre les deux)
+      const pose = () => { const f = $('.bk-page > .bk-fixe'); if (f && fx.isConnected) { fx.style.top = ''; const b_ = f.getBoundingClientRect().bottom - ptrY(); fx.style.top = Math.round(innerWidth >= 900 ? Math.max(b_, fx.getBoundingClientRect().top - ptrY()) : b_) + 'px'; } };
       if (!scrollY) pose(); requestAnimationFrame(() => { if (!scrollY) pose(); }); } }
   $('#an-amp').onclick = () => { vibrer(); const tr = (TRIS_ANA().find(t => t[0] === (A.tri || 'place')) || TRIS_ANA()[0]);
     popOuvrir(`<button class="pop-x" id="amp-x" aria-label="${esc(tt('Fermer', 'Close'))}">${ICONES.x || '×'}</button>
@@ -16673,6 +16714,7 @@ function tuilesAccueil(d, a, h, gestes, admin){
       if (v) { v.textContent = argentCourt(b.reste); v.className = 'ft-v ' + (b.reste < 0 ? 'rouge' : b.pct > 80 ? 'or' : 'vert'); }
       if (s_) s_.textContent = tt(`reste sur ${argentCourt(b.budget)}`, `left of ${argentCourt(b.budget)}`); }).catch(() => {}); }
   if (S.tendAcc) tuileTendances(S.tendAcc);
+  teintesAccueil();
   ajusterFT();
   if (!S.ftResize) { S.ftResize = true; addEventListener('resize', () => { clearTimeout(S.tFT); S.tFT = setTimeout(ajusterFT, 120); }); }
 }
@@ -22783,7 +22825,7 @@ async function adminBanc(){
 }
 function blocIndiceJ(x){
   if (!x || x.erreur || !x.joueurs) return `<div class="sous">${tt('Premier calcul dans l’heure.', 'First run within the hour.')}</div>`;
-  const ligne = (j) => `<div class="rangee"><span class="milieu"><span class="nom">${esc(j.nom)}</span><span class="det">${pastillesIndice(j) || ''}</span></span><span class="droite"><b>${j.indice}</b></span></div>`;
+  const ligne = (j) => `<div class="rangee"><span class="milieu"><span class="nom">${esc(j.nom)}</span><span class="det">${pastillesIndice(j) || ''}</span></span><span class="droite"><b class="${famCl(lettre(j.indice))}">${esc(lettre(j.indice))}</b></span></div>`;
   return `<div class="sous">${tt(`${x.joueurs} joueurs notés · ${x.lus_aujourdhui} lus aujourd’hui (Highlightly) · ${x.avec_semaine} avec 7 jours de stats`, `${x.joueurs} players rated · ${x.lus_aujourdhui} read today (Highlightly) · ${x.avec_semaine} with 7 days of stats`)}</div>
     <div class="liste">${(x.top || []).map(ligne).join('')}</div>${(x.legendes || []).length ? `<div class="sous" style="margin-top:8px">${tt('Légendes', 'Legends')}</div><div class="liste">${x.legendes.map(ligne).join('')}</div>` : ''}
     ${(x.creux || []).length ? `<div class="sous" style="margin-top:8px">${tt('En creux · à surveiller', 'In a slump · worth watching')}</div><div class="liste">${x.creux.map(j => `<div class="rangee"><span class="milieu"><span class="nom">${esc(j.nom)}</span><span class="det">${j.creux ? `${j.creux.ppm} ${tt('pt/m vs', 'pts/g vs')} ${j.creux.avant_ppm} (${j.creux.ecart_pct} %)${j.creux.etat === 'rebond' ? ' · ' + tt('en sort', 'bouncing back') : ''}` : ''}</span></span><span class="droite"><b>${j.indice}</b></span></div>`).join('')}</div>` : ''}
@@ -23461,7 +23503,7 @@ async function pourquoiScore(x){
   if (c.grade) { const cie_ = String(c.grade).split(/\s+/)[0].toUpperCase(), lg_ = cie_ === 'PSA' ? 'A+' : /^(BGS|BECKETT|TAG)$/.test(cie_) ? 'A' : /^(SGC|CGC)$/.test(cie_) ? 'B+' : 'B';
     tuileB('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h5"/>', tt('La gradation', 'The grader'), lg_,
       cie_ === 'PSA' ? tt('PSA : la référence', 'PSA: the standard') : cie_ + tt(' : se vend moins qu’une PSA', ': sells below PSA')); }
-  if (!BQ && sp && sp.indice != null) tuileB('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-7 8-7s7 2.5 8 7"/>', tt('Le joueur', 'The player'), sp.indice, sp.rang && sp.sur ? `${ordinal(sp.rang)} ${tt('sur', 'of')} ${sp.sur}` : '');
+  if (!BQ && sp && sp.indice != null) tuileB('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-7 8-7s7 2.5 8 7"/>', tt('Le joueur', 'The player'), lettre(sp.indice), sp.rang && sp.sur ? `${ordinal(sp.rang)} ${tt('sur', 'of')} ${sp.sur}` : '');
   // 16 nov 2026 (Mathieu : « c'est quoi la difference entre la carte et la sorte ? ») : « Rareté » = le tirage, l'auto, le patch
   // (une YG non numérotée est courante, sans être mauvaise) ; « La sorte » = à quel point cette sorte de carte se vend
   // 16 nov 2026 (« /149 en E ? c'est plus D ») : la rarete = le tirage seulement (1/1 A+ ... /199 D ; plus, ou pas numerotee : E)
@@ -23741,7 +23783,7 @@ function expliquerSlabIQ(){
   ouvrirFeuille(`<div class="iqx iqx2"><div class="iqx-g">
     <div class="iqx-h">
       <div class="iqx-cad"><svg viewBox="0 0 120 120"><defs><linearGradient id="iqx-gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FE6D2"/><stop offset=".4" stop-color="#B9BEFF"/><stop offset=".75" stop-color="#F2B3D6"/><stop offset="1" stop-color="#F1D58E"/></linearGradient></defs>
-        <circle cx="60" cy="60" r="50" class="iqx-fd"/><circle cx="60" cy="60" r="50" class="iqx-arc" stroke="url(#iqx-gr)"/></svg><b id="iqx-n">0</b><small id="iqx-qui">/100</small></div>
+        <circle cx="60" cy="60" r="50" class="iqx-fd"/><circle cx="60" cy="60" r="50" class="iqx-arc" stroke="url(#iqx-gr)"/></svg><b id="iqx-n"></b><small id="iqx-qui"></small></div>
       <div class="iqx-t"><b>Slab<i>IQ</i></b><span>${tt('Une lettre. <em>Toute la réponse.</em>', 'One letter. <em>The whole answer.</em>')}</span><small id="iqx-top"></small></div>
     </div>
     <div class="iqx-hero" id="iqx-hero" hidden><b id="iqx-x"></b><span id="iqx-xt"></span></div>
@@ -23756,8 +23798,11 @@ function expliquerSlabIQ(){
   // compte de 0 a v (les chiffres « montent » comme un compteur)
   const compter = (el, v, fmt, ms) => { const t0 = performance.now(), pas = (t) => { const k = Math.min(1, (t - t0) / (ms || 1100)), e = 1 - Math.pow(1 - k, 3);
     if (!el.isConnected) return; el.textContent = fmt(v * e); if (k < 1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); };
+  // 28 nov 2026, 11 h 38 (Mathieu : « c'est quoi le 92 % ? on était supposés tout avoir switché pour des lettres ») : le cadran
+  // montre la LETTRE du joueur no 1 (A+), plus son indice sur 100 ; l'arc se remplit toujours selon sa note
   const remplir = (v) => { if (!arc) return; arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C;
-    requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = C * (1 - v / 100); })); compter($('#iqx-n'), v, Math.round); };
+    requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = C * (1 - v / 100); }));
+    const n_ = $('#iqx-n'); if (n_) { n_.textContent = v ? lettre(v) : '–'; n_.classList.add('iqx-l'); } };
   API.slabiq_chiffres().catch(() => ({})).then(d => {
     if (!fe.contains($('#iqx-ch'))) return;
     d = d || {};

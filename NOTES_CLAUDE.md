@@ -1955,3 +1955,21 @@ Mis à jour le 20 nov 2026 (transfert vers un nouveau compte Claude).
   fenêtre en plus serré : cadran 78 px, « 6× » 50–64 px, les 3 preuves sur UNE rangée, « Comment il pense » en rangées basses.
   Écran de 760 px de haut et moins : les titres seulement ; 700 px et moins (SE) : sans la légende sous les lettres. Vérifié
   sans défilement : iPhone 15, 15 Pro Max, SE, en français et en anglais. L'ordi ne change pas.
+- 11 h 38 (« c'est quoi le 92 % ? on était supposés tout avoir switché pour des lettres ») : le cadran de la fenêtre SlabIQ montre
+  la LETTRE du joueur no 1 (A+, #1), plus 92 ; la tuile « Le joueur » de la fiche d'une carte (sp.indice) et la liste admin de
+  l'indice des joueurs montrent aussi la lettre. Aucun autre chiffre d'indice joueur affiché trouvé dans l'app.
+- 11 h 40 (« l'encadré coloré de la page active n'est pas centré ») : rail de l'ordi, liens de 51 px, icône de 26 px avec 15 px à
+  gauche = 2,5 px à droite du centre ; padding-left 12,5 px (sauf le logo et la pastille du sport, déjà centrés).
+- 11 h 41 (« pourquoi y'a deux entêtes ? », Breaks, les deux modes) : à l'ordi, --bk-t1 avait 140 px par défaut, plus bas que la vraie
+  place de la barre ; il se relisait sur la barre déjà collée (140 recopié) : un trou de 27 px, deux bandes. Défaut 0 : la barre se lit
+  à sa vraie place. Le bloc du produit (#an-z > .an-fixe) porte maintenant la bande translucide (::before) et celle de .bk-fixe se cache
+  quand il est là : UNE bande, la ligne sous la recherche. pose() : à l'ordi, la vraie place du bloc (il remontait de 16 px au premier
+  défilement) ; au cell, comme avant.
+- 11 h 56 (Mathieu, 7 palettes Coolors : « utilise Coolors pour les couleurs de l'app, pour la cohérence ; quand l'utilisateur prend
+  orange, les tuiles de l'accueil switchent toutes à orange, chacune un ton différent, aléatoire ; Prisme = l'arc-en-ciel, la base ») :
+  * Les palettes (--h1..--h4, l'accent vendeur et acheteur, les pastilles du choix) viennent des palettes Coolors : violet Vivid
+    Nightfall, orange Fiery Orange Gradient, vert Bright Green, rose Cherry Blossom Bloom, bleu Ocean Blue Serenity, rouge
+    Firecracker Red. Prisme garde son reflet pastel (la marque) ; Argent ne change pas.
+  * Les tuiles de l'accueil : TONS_PALETTE (Prisme = Vibrant Tones, l'arc-en-ciel), sans les tons trop pâles ; ORDRE_TONS mélangé
+    une fois par ouverture de l'app (rien ne saute en naviguant), jamais deux tuiles pareilles ; teintesAccueil() au rendu de
+    l'accueil et à chaque changement de palette. Argent : les couleurs iOS d'avant (règle #acc-ft > #ft-*).
