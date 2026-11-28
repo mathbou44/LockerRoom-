@@ -1973,3 +1973,12 @@ Mis à jour le 20 nov 2026 (transfert vers un nouveau compte Claude).
   * Les tuiles de l'accueil : TONS_PALETTE (Prisme = Vibrant Tones, l'arc-en-ciel), sans les tons trop pâles ; ORDRE_TONS mélangé
     une fois par ouverture de l'app (rien ne saute en naviguant), jamais deux tuiles pareilles ; teintesAccueil() au rendu de
     l'accueil et à chaque changement de palette. Argent : les couleurs iOS d'avant (règle #acc-ft > #ft-*).
+- 12 h 13 (« les couleurs manquent un peu de punch ; le Radar pourrait être bleu, rose, violet, pas gros noir ») : Prisme perd ses tons
+  gris-bleu (#577590, #4D908E, #F8961E, #F9844A) et prend #0096C7, #7B2CBF, #C77DFF, #FF4D6D ; les tuiles teintées par une palette
+  (#acc-ft.tons) ont un halo 58 %, un fond 40→18 %, un contour 70 % (avant 34 / 24→10 / 48), et une ombre douce sous le texte.
+- 12 h 16 (Mathieu, le Bilan à l'ordi : « revoir la page complètement, beaucoup trop petit, n'optimise pas l'espace ; ça doit toujours
+  fitter cell et ordi ») : bil3. À l'ordi (≥ 1100) : deux colonnes qui remplissent l'écran (100dvh − 170 px) : à gauche le profit
+  (72–118 px), 3 tuiles de couleur (--t1..--t3 de la palette) et « Ton profit, mois par mois » (API.ventes_analyse('365') en même temps
+  que le bilan : 12 barres, vert/rouge, le mois ouvert plein, un toucher ouvre ce mois) ; à droite « Où va ton argent » en grand, puis
+  le bouton et les liens. Au cell : même ordre ; le graphique seulement si l'écran a 800 px de haut et plus. Mesuré sans débordement :
+  1870 x 860, 1366 x 768, 393 x 852, 375 x 667. Test mis à jour : test_bilan_grille_un_ecran.

@@ -4938,6 +4938,12 @@ body{--t1:var(--acc); --t2:color-mix(in oklab, var(--acc) 58%, #fff); --t3:color
     linear-gradient(160deg, color-mix(in srgb, var(--tt) 24%, color-mix(in srgb, var(--carte) 86%, transparent)), color-mix(in srgb, var(--tt) 10%, color-mix(in srgb, var(--carte) 70%, transparent)));
   border-color:color-mix(in srgb, var(--tt) 48%, var(--ligne))}
 .ft-t:active{transform:scale(.97)} @media (hover:hover){ .ft-t:hover{border-color:color-mix(in srgb, var(--acc) 45%, var(--ligne))} }
+/* 28 nov 2026, 12 h 13 (« les couleurs manquent un peu de punch ») : les tuiles teintées par la palette (Coolors) : la couleur plus
+   franche (le halo du coin, le fond, le contour) ; le texte reste blanc */
+html body #acc-ft.tons > .ft-t{background:radial-gradient(130% 100% at 0% 0%, color-mix(in srgb, var(--tt) 58%, transparent), transparent 66%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tt) 40%, color-mix(in srgb, var(--carte) 86%, transparent)), color-mix(in srgb, var(--tt) 18%, color-mix(in srgb, var(--carte) 72%, transparent)));
+  border-color:color-mix(in srgb, var(--tt) 70%, var(--ligne))}
+html body #acc-ft.tons > .ft-t :is(.ft-v, .ft-n, .ft-s){text-shadow:0 1px 10px rgba(0,0,0,.4)}
 /* 19 nov 2026 (Mathieu : « des couleurs differentes legeres dans les tuiles bento comme a l'accueil ; faire ce concept partout
    sur l'app ») : les grilles de tuiles (la cote SlabIQ, l'admin, les bilans, les achats) prennent les 4 teintes du theme */
 :is(.psb-g, .ceo-kpis, .achx-k, .adm-kpi2, .an-bilan, .bil-ks, .fjc-tr, .adm-grille2) > :not(.ak):nth-child(4n+1){--tt:var(--t1)} :is(.psb-g, .ceo-kpis, .achx-k, .adm-kpi2, .an-bilan, .bil-ks, .fjc-tr, .adm-grille2) > :not(.ak):nth-child(4n+2){--tt:var(--t2)}
@@ -6579,6 +6585,48 @@ html.tel-large .fen.fa .fen-img{max-height:calc(46vh / 1.12) !important}
 @media (max-width:699px) and (max-height:700px){ .bil2 .b2-tete{margin-bottom:4px} .bil2 .b2-tete .titre{font-size:26px} .b2-lib{display:none} .b2-heros{padding:7px 12px 7px} .bil2 .bil-eau{padding-top:7px; padding-bottom:7px; margin-top:6px} .bil2 .bil-av{margin-top:0; padding:4px 10px} .b2-n{font-size:34px} .b2-3{margin-top:5px; padding-top:5px} .b2-3 b{font-size:17px} .b2-3 span{font-size:11.5px}
   .bil2 .bil-l i{display:none} .bil2 .bil-l{grid-template-columns:minmax(0,1fr) auto} .bil2 .bil-eau{gap:2px} .bil2 .b2-go{height:42px; margin-top:6px} .bil2 .b2-liens{font-size:13px} }
 @media (min-width:900px){ .ecran.bil2 #b-corps{max-width:720px} }
+/* 28 nov 2026, 12 h 16 : le Bilan refait (bil3) */
+.bil3 .b3-g{display:flex; flex-direction:column} .bil3 .b3-c1, .bil3 .b3-c2{display:flex; flex-direction:column; min-width:0}
+.bil3 .b2-3{gap:8px; border-top:0; padding-top:0; margin-top:12px}
+.bil3 .b2-3 > div + div{border-left:0}
+.bil3 .b3-k{align-items:center; padding:10px 8px; border-radius:16px; background:linear-gradient(160deg, color-mix(in srgb, var(--tt) 34%, var(--carte2, var(--carte))), color-mix(in srgb, var(--tt) 12%, var(--carte2, var(--carte))));
+  border:1px solid color-mix(in srgb, var(--tt) 55%, var(--ligne))}
+.bil3 .b3-k:nth-child(1){--tt:var(--t1)} .bil3 .b3-k:nth-child(2){--tt:var(--t2)} .bil3 .b3-k:nth-child(3){--tt:var(--t3)}
+.bil3 .b3-k span{color:color-mix(in srgb, var(--texte) 78%, transparent)}
+.bil3 .b3-an{margin-top:12px; display:flex; flex-direction:column; gap:8px} .bil3 .b3-an[hidden]{display:none}
+.b3-bar{flex:1; min-height:84px; display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:6px; align-items:end}
+.b3-m{position:relative; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; padding:0; border:0; background:none; color:var(--doux); cursor:pointer; min-width:0}
+.b3-m i{display:block; width:100%; max-width:42px; border-radius:7px 7px 3px 3px; background:color-mix(in srgb, var(--vert) 45%, var(--carte2, #2a2a33)); min-height:3px}
+.b3-m i.neg{background:color-mix(in srgb, var(--rouge) 45%, var(--carte2, #2a2a33))}
+.b3-m.on i{background:var(--vert)} .b3-m.on i.neg{background:var(--rouge)} .b3-m.on small{color:var(--texte); font-weight:700}
+.b3-m small{font-size:11.5px; line-height:1; white-space:nowrap} .b3-v{font:700 11px var(--f-cond); color:var(--doux); white-space:nowrap; opacity:0}
+.b3-m.on .b3-v{opacity:1; color:var(--texte)} @media (hover:hover){ .b3-m:hover .b3-v{opacity:1} .b3-m:hover i{filter:brightness(1.25)} }
+@media (max-width:899px){ .bil3 .b3-an{display:none} .bil3 .b3-k{padding:7px 6px} .bil3 .b2-3{margin-top:10px} }
+@media (max-width:899px) and (max-height:700px){ .bil3 .b3-k{padding:4px 6px; border-radius:12px} .bil3 .b2-3{margin-top:6px; gap:6px} }
+@media (max-width:899px) and (min-height:800px){ .bil3 .b3-an:not([hidden]){display:flex} .b3-bar{min-height:70px; height:70px; gap:4px} .b3-m small{font-size:10px} .b3-v{display:none}
+  .bil3 .b3-an .bloc-t{display:none} .bil3 .b3-an{padding:10px 12px; margin-top:10px} }
+@media (min-width:1100px) and (min-height:640px){
+  html:not(.tel-large) .ecran.bil3 #b-corps{max-width:none}
+  html:not(.tel-large) .ecran.bil3 .b3-g{display:grid; grid-template-columns:minmax(0, 1.08fr) minmax(0, 1fr); gap:20px; height:calc(100dvh - 170px); min-height:520px}
+  html:not(.tel-large) .ecran.bil3 .b3-c1, html:not(.tel-large) .ecran.bil3 .b3-c2{gap:16px; min-height:0}
+  html:not(.tel-large) .ecran.bil3 .b2-heros{flex:none; padding:26px 24px 22px; border-radius:26px}
+  html:not(.tel-large) .ecran.bil3 .b2-lib{font-size:14px} html:not(.tel-large) .ecran.bil3 .b2-n{font-size:clamp(72px, 7.2vw, 118px); margin-top:4px} html:not(.tel-large) .ecran.bil3 .b2-ev{font-size:16px; margin-top:4px}
+  html:not(.tel-large) .ecran.bil3 .b2-3{margin-top:20px; gap:12px} html:not(.tel-large) .ecran.bil3 .b3-k{padding:16px 10px; border-radius:20px}
+  html:not(.tel-large) .ecran.bil3 .b2-3 b{font-size:clamp(28px, 2.4vw, 40px)} html:not(.tel-large) .ecran.bil3 .b2-3 span{font-size:15px}
+  html:not(.tel-large) .ecran.bil3 .b3-an{flex:1; min-height:0; margin:0; padding:18px 20px 16px; border-radius:24px}
+  html:not(.tel-large) .ecran.bil3 .b3-an .bloc-t{font-size:17px}
+  html:not(.tel-large) .ecran.bil3 .b3-m small{font-size:13px} html:not(.tel-large) .ecran.bil3 .b3-v{font-size:13px}
+  html:not(.tel-large) .ecran.bil3 .bil-eau{flex:1; margin:0; padding:24px 26px; gap:0; justify-content:space-between; border-radius:26px}
+  html:not(.tel-large) .ecran.bil3 .bil-eau .bloc-t{font-size:19px; margin-bottom:8px}
+  html:not(.tel-large) .ecran.bil3 .bil-l{grid-template-columns:150px minmax(0,1fr) 110px; gap:16px; font-size:17px; padding:6px 0}
+  html:not(.tel-large) .ecran.bil3 .bil-l i{height:14px; border-radius:7px} html:not(.tel-large) .ecran.bil3 .bil-l i em{border-radius:7px}
+  html:not(.tel-large) .ecran.bil3 .bil-l b{font-size:22px} html:not(.tel-large) .ecran.bil3 .bil-l.tot{padding-top:14px} html:not(.tel-large) .ecran.bil3 .bil-l.tot b{font-size:30px}
+  html:not(.tel-large) .ecran.bil3 .bil-l.tot span{font-size:19px}
+  html:not(.tel-large) .ecran.bil3 .bil-av{font-size:14.5px; padding:11px 14px; margin-top:10px}
+  html:not(.tel-large) .ecran.bil3 .b2-go{margin:0; height:58px; font-size:18px}
+  html:not(.tel-large) .ecran.bil3 .b2-liens{margin:0; font-size:16px}
+  html:not(.tel-large) .ecran.bil3 .bil-can, html:not(.tel-large) .ecran.bil3 .bil-p{margin:0}
+}
 @media (min-width:700px){ .bil-ks{grid-template-columns:repeat(4, minmax(0,1fr))} .bil-act{grid-template-columns:1.4fr 1fr 1fr} }
 @media (max-width:480px){ .bil-l{grid-template-columns:110px minmax(0,1fr) 72px; gap:8px; font-size:13.5px} .bil-c{grid-template-columns:minmax(0,1fr) 70px 70px} .bil-c small{display:none} }
 .sj{display:flex; flex-direction:column; gap:8px}
@@ -8400,8 +8448,10 @@ function appliquerPalette(k){
 // les tons de chaque palette (Coolors : Vibrant Tones, Vivid Nightfall, Fiery Orange Gradient, Bright Green, Cherry Blossom Bloom,
 // Ocean Blue Serenity, Firecracker Red), sans les plus pâles (grises sur le fond sombre) ; mélangés une fois par ouverture de l'app,
 // jamais deux tuiles pareilles. Argent garde les couleurs d'iOS.
+// 12 h 13 (« les couleurs manquent de punch ; le Radar pourrait être bleu, rose, violet, pas gros noir ») : Prisme perd ses tons
+// gris-bleu (#577590, #4D908E) et gagne du bleu, du violet et du rose ; les tuiles teintées par la palette sont plus franches (.tons)
 const TONS_PALETTE = {
-  refractor: ['#F94144', '#F3722C', '#F8961E', '#F9C74F', '#90BE6D', '#43AA8B', '#277DA1', '#577590', '#F9844A', '#4D908E'],
+  refractor: ['#F94144', '#F3722C', '#F9C74F', '#90BE6D', '#43AA8B', '#277DA1', '#0096C7', '#7B2CBF', '#C77DFF', '#FF4D6D'],
   violet: ['#5A189A', '#7B2CBF', '#9D4EDD', '#C77DFF', '#E0AAFF', '#3C096C'],
   orange: ['#FF4800', '#FF6000', '#FF7900', '#FF9100', '#FFAA00', '#FFB600', '#FF6D00'],
   emeraude: ['#007200', '#008000', '#38B000', '#70E000', '#9EF01A', '#CCFF33', '#006400'],
@@ -8412,7 +8462,8 @@ const ORDRE_TONS = (() => { const a = Array.from({length: 12}, (_, i) => i); for
 function teintesAccueil(){
   const z = document.getElementById('acc-ft'); if (!z) return;
   const T = TONS_PALETTE[document.body.dataset.palette || 'refractor'], L = [...z.querySelectorAll(':scope > .ft-t')];
-  if (!T) { L.forEach(t => t.style.removeProperty('--tt')); return; }
+  if (!T) { L.forEach(t => t.style.removeProperty('--tt')); z.classList.remove('tons'); return; }
+  z.classList.add('tons');
   const ordre = ORDRE_TONS.filter(i => i < T.length);
   L.forEach((t, i) => t.style.setProperty('--tt', T[ordre[i % ordre.length]]));
 }
@@ -24743,12 +24794,14 @@ async function vueBilan(){
   const moisCourt = (m) => { const [y, mo] = m.split('-').map(Number); const t = new Date(y, mo - 1, 15).toLocaleDateString(LOC(), {month: 'short', year: 'numeric'}); return t.charAt(0).toUpperCase() + t.slice(1); };
   const decale = (m, n) => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + n, 15); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   const ceMois = new Date().toISOString().slice(0, 7);
-  V().innerHTML = `<section class="ecran bil bil2">
+  V().innerHTML = `<section class="ecran bil bil2 bil3">
     <div class="entete b2-tete"><div class="titre">${tt('Bilan', 'Report')}</div>
       <div class="bil-m"><button class="rond" id="b-prec" aria-label="${esc(tt('Mois précédent', 'Previous month'))}">‹</button><b><span class="b2-ml">${esc(nomMois(S.mois))}</span><span class="b2-mc">${esc(moisCourt(S.mois))}</span></b><button class="rond" id="b-suiv" aria-label="${esc(tt('Mois suivant', 'Next month'))}" ${S.mois >= ceMois ? 'disabled' : ''}>›</button></div></div>
     <div id="b-corps">${roue}</div></section>`;
   $('#b-prec').onclick = () => { vibrer(); S.mois = decale(S.mois, -1); vueBilan(); };
   $('#b-suiv').onclick = () => { if (S.mois >= ceMois) return; vibrer(); S.mois = decale(S.mois, 1); vueBilan(); };
+  // 28 nov 2026, 12 h 16 : les 12 derniers mois (le graphique), en meme temps que le mois ; sans attendre si ca tarde
+  const pm_ = API.ventes_analyse('365').catch(() => null);
   const b = await essai(API.bilan(S.mois)); if (!b || !$('#b-corps')) return;   // parti ailleurs entre-temps
   const d = b.detail || {}, pr = b.precedent || null, nb = b.nb != null ? b.nb : Object.values(b.canaux).reduce((a, v) => a + v.nb, 0);
   const canaux = Object.entries(b.canaux).sort((a, c) => c[1].revenus - a[1].revenus);
@@ -24774,19 +24827,31 @@ async function vueBilan(){
   // comme toutes les autres ») : comme le resume d'une app d'Apple : UN chiffre en grand (le profit net du mois) et sa
   // tendance, trois reperes dessous (ventes, cartes, marge), puis « ou va ton argent » en lignes serrees, une seule action
   // pleine ; « depense » et « exporter » deviennent deux liens. Le titre et le mois partagent une rangee.
-  const rep3 = (val, lib) => `<div><b>${val}</b><span>${lib}</span></div>`;
+  // 28 nov 2026, 12 h 16 (Mathieu, l'ordi : « revoir la page complètement, beaucoup trop petit, n'optimise pas l'espace ; ça doit
+  // toujours fitter cell et ordi ») : à l'ordi, deux colonnes qui remplissent l'écran : à gauche le profit en très grand, trois
+  // tuiles de couleur (ventes, cartes, marge) et le profit des 12 derniers mois (un toucher sur un mois l'ouvre) ; à droite où va
+  // l'argent, en grand, et l'action. Au cell : le même ordre, tenu sur un écran (le graphique seulement s'il reste de la place).
+  const rep3 = (val, lib) => `<div class="b3-k"><b>${val}</b><span>${lib}</span></div>`;
   $('#b-corps').innerHTML = !nb && !b.depenses ? `<div class="vide">${phrase}</div>
     <div class="b2-liens ph-liens"><button id="b-dep">${ICONES.plus} ${tt('Ajouter une dépense', 'Add an expense')}</button></div><button id="b-csv" hidden></button>`
-    : `<div class="b2-heros"><span class="b2-lib">${tt('Profit net', 'Net profit')}</span>
+    : `<div class="b3-g"><div class="b3-c1"><div class="b2-heros"><span class="b2-lib">${tt('Profit net', 'Net profit')}</span>
       <b class="b2-n ${b.profit >= 0 ? 'vert' : 'rouge'}">${b.profit < 0 ? '−' : ''}${argent(Math.abs(b.profit), 0)}</b>
       <small class="b2-ev">${ev(vsP) || tt('après tout', 'after everything')}</small>
       <div class="b2-3">${rep3(argentKpi(b.revenus), tt('Ventes', 'Sales'))}${rep3(nb, tt(nb > 1 ? 'Cartes' : 'Carte', nb > 1 ? 'Cards' : 'Card'))}${rep3(marge == null ? '—' : pc(marge), tt('Marge', 'Margin'))}</div></div>
-    ${eau}
+    <div class="bloc b3-an" id="b3-an" hidden><div class="bloc-t">${tt('Ton profit, mois par mois', 'Your profit, month by month')}</div><div class="b3-bar" id="b3-bar"></div></div></div>
+    <div class="b3-c2">${eau}
     ${canaux.length > 1 ? `<div class="bloc bil-can"><div class="bloc-t">${tt('Par canal', 'By channel')}</div>${canaux.map(([k, v]) => `<div class="bil-c"><b>${esc(k)}</b><small>${v.nb} ${k === 'Breaks' ? 'break' + (v.nb > 1 ? 's' : '') : tt('vente' + (v.nb > 1 ? 's' : ''), 'sale' + (v.nb > 1 ? 's' : ''))}</small><span>${argent(v.revenus, 0)}</span><span class="${v.profit >= 0 ? 'vert' : 'rouge'}">${v.profit >= 0 ? '+' : '−'}${argent(Math.abs(v.profit), 0)}</span></div>`).join('')}</div>` : ''}
     ${b.taxes_percues || b.rachats ? `<div class="bil-p">${b.taxes_percues ? `<span>${tt('Taxes perçues au comptoir', 'Taxes collected at the counter')} <b>${argent(b.taxes_percues)}</b></span>` : ''}${b.rachats ? `<span>${tt('Rachats payés comptant', 'Cash buybacks')} <b>${argent(b.rachats)}</b></span>` : ''}</div>` : ''}
     <a class="btn b2-go" href="#ventes/${esc(S.mois)}">${tt('Voir mes ventes du mois', 'See this month’s sales')} ›</a>
-    <div class="b2-liens ph-liens"><button id="b-dep">${ICONES.plus} ${tt('Ajouter une dépense', 'Add an expense')}</button><button id="b-csv">${ICONES.export} ${tt('Exporter (CSV)', 'Export (CSV)')}</button></div>`;
+    <div class="b2-liens ph-liens"><button id="b-dep">${ICONES.plus} ${tt('Ajouter une dépense', 'Add an expense')}</button><button id="b-csv">${ICONES.export} ${tt('Exporter (CSV)', 'Export (CSV)')}</button></div></div></div>`;
   $('#b-dep').onclick = feuilleDepense;
+  // le profit des 12 derniers mois : une barre par mois (vert au-dessus de zero, rouge dessous), le mois ouvert en couleur pleine
+  pm_.then(r => { const z = $('#b3-bar'), bl = $('#b3-an'); if (!z || !r || !(r.par_mois || []).length) return;
+    const M = r.par_mois.slice(-12), mx = Math.max(1, ...M.map(m => Math.abs(m.profit || 0)));
+    z.innerHTML = M.map(m => { const v = m.profit || 0, h = Math.max(3, Math.round(100 * Math.abs(v) / mx));
+      return `<button class="b3-m ${m.mois === S.mois ? 'on' : ''}" data-b3m="${esc(m.mois)}" aria-label="${esc(nomMois(m.mois) + ' : ' + argent(v, 0))}"><span class="b3-v">${v ? (v < 0 ? '−' : '') + argentCourt(Math.abs(v)) : ''}</span><i class="${v < 0 ? 'neg' : ''}" style="height:${h}%"></i><small>${esc(moisCourt(m.mois).slice(0, 3).replace('.', ''))}</small></button>`; }).join('');
+    bl.hidden = false;
+    $$('[data-b3m]', z).forEach(x => x.onclick = () => { if (x.dataset.b3m === S.mois) return; vibrer(); S.mois = x.dataset.b3m; vueBilan(); }); });
   $('#b-csv').onclick = async () => { const r = await essai(API.bilan_csv(S.mois)); if (r) telecharger(r.nom, r.csv); };
   const sc = $('#b-sc'); if (sc) sc.onclick = () => { vibrer(); S.filtreV = 'sans'; location.hash = '#ventes/' + S.mois; };
 }

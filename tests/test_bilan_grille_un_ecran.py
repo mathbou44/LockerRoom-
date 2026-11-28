@@ -9,7 +9,11 @@ import os
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 s = open(os.path.join(RACINE, "source", "src_app.html"), encoding="utf-8").read()
 # -- le Bilan
-assert '<section class="ecran bil bil2">' in s and 'class="b2-heros"' in s and 'class="b2-3"' in s
+# 28 nov 2026, 12 h 16 (« revoir la page complètement, beaucoup trop petit ; ça doit toujours fitter cell et ordi ») : bil3, deux
+# colonnes à l'ordi (le profit, 3 tuiles, les 12 mois | où va l'argent, l'action) ; mesuré : 0 dépassement à 1870 x 860, 1366 x 768,
+# 393 x 852 et 375 x 667
+assert '<section class="ecran bil bil2 bil3">' in s and 'class="b2-heros"' in s and 'class="b2-3"' in s
+assert 'class="b3-g"' in s and 'id="b3-bar"' in s and "API.ventes_analyse('365')" in s and "data-b3m=" in s
 assert "tt('Profit net', 'Net profit')" in s and "rep3(argentKpi(b.revenus), tt('Ventes', 'Sales'))" in s
 assert 'class="btn b2-go" href="#ventes/' in s and 'class="b2-liens ph-liens"' in s
 assert s.count('id="b-dep"') == 2 and s.count('id="b-csv"') == 2            # etat vide et etat plein : les deux boutons existent toujours
