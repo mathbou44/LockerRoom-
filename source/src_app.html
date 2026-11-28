@@ -1001,6 +1001,15 @@ details.iqs-pt summary::-webkit-details-marker{display:none} details.iqs-pt summ
   .tiq-tf > .tiq-t .sous{display:none} .tiq-tf > .tiq-t .titre{font-size:32px !important; line-height:1}
   .tiq-tf > .tiq-rech{flex:1 1 auto; margin:0 !important; height:44px}
 }
+/* 28 nov 2026, 10 h 03 (Mathieu, capture de l'ordi : « l'entete de Trending, a mettre comme les autres ») : comme le Radar :
+   le titre a la meme taille, la recherche aussi haute et sans fond, le « ? » gris au bout de la rangee (plus le rond mauve colle au titre) */
+@media (min-width:1100px) and (min-height:640px){
+  html:not(.tel-large) .tiq-tf{padding-right:0 !important; column-gap:18px !important}
+  html:not(.tel-large) .tiq-tf > .tiq-t{display:contents}
+  html:not(.tel-large) body .ecran.tiq .tiq-tf .tiq-t .titre{font-size:clamp(30px, 2.4vw, 40px) !important; white-space:nowrap}
+  html:not(.tel-large) .tiq-tf > .tiq-rech{order:2; height:50px; background:none}
+  html:not(.tel-large) .tiq-tf #tiq-q{order:3; flex:none; width:28px; height:28px; padding:0; border-radius:50%; border:1px solid var(--ligne); background:var(--carte); color:var(--doux); font:700 14px var(--f-txt); box-shadow:none}
+}
 @media (max-width:899px){ .tiq-tf{position:sticky; top:var(--bm-h, 0px); z-index:18; margin:0 -18px 12px; padding:8px 18px 12px;
   background:color-mix(in srgb, var(--fond) 92%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)} .tiq-tf .tiq-rech{margin:0} } .tiq-g{display:flex; flex-direction:column; gap:6px; padding:14px; border-radius:20px; background:var(--carte); border:1px solid var(--ligne); margin-bottom:14px}
 .tiq-b{display:flex; align-items:center; gap:10px; border:0; background:none; color:var(--texte); font:inherit; text-align:left; padding:3px 0; cursor:pointer}
@@ -2187,6 +2196,11 @@ html body .ga-i svg{width:20px; height:20px; fill:none; stroke:currentColor; str
 html body .ga-l b{flex:1; min-width:0; font-size:16.5px; font-weight:700; line-height:1.2}
 html body .ga-l em{flex:none; font:700 12.5px var(--f-cond); font-style:normal; letter-spacing:.06em; text-transform:uppercase; color:var(--doux); white-space:nowrap}
 html body .ga-l em::after{content:' ›'}
+.leg{display:flex; flex-direction:column; gap:10px; margin:4px 0 12px} .leg-r{display:flex; align-items:center; gap:12px}
+.leg-i{flex:none; width:76px; display:flex; justify-content:flex-end; gap:4px}
+.leg-i > .sd-b, .ga-leg-i > .sd-b{width:26px; height:26px; padding:0; gap:0; justify-content:center; border-radius:50%} .leg-i > .sd-b svg, .ga-leg-i > .sd-b svg{width:14px; height:14px}
+.leg-i > .sr-aut{position:static} .leg-t{min-width:0; display:flex; flex-direction:column; gap:1px} .leg-t b{font-size:15px} .leg-t small{font-size:13px; color:var(--doux); line-height:1.3}
+.ga-leg-i{background:none !important}
 html body .ga-n{display:block; margin-top:4px; text-align:center; font-size:13px; color:var(--doux)}
 html body .haut-aide{display:flex; align-items:center; justify-content:center; width:44px; height:44px; border:none; border-radius:22px; background:transparent; color:var(--doux); cursor:pointer; padding:0} html body .haut-aide svg{width:24px; height:24px}
 html body .onglets > a.nav-aide{display:none !important}
@@ -4682,6 +4696,33 @@ body.vd-ouverte::before{content:''; position:fixed; top:0; left:0; right:0; heig
 .fa-vieux{display:flex; flex-direction:column; gap:6px; margin-top:14px; padding:12px 14px; border-radius:16px; border:1px solid color-mix(in srgb, var(--or) 40%, var(--ligne)); background:color-mix(in srgb, var(--or) 8%, var(--carte))}
 .fa-vieux b{font-size:15px} .fa-vieux span{font-size:13.5px; color:var(--doux)} .fa-vieux .btn{align-self:flex-start}
 /* 20 nov 2026 : le X des notifications ; le X des barres de recherche (des qu'il y a du texte) */
+/* 28 nov 2026 : les Notifications refaites (nx) : en-tete comme le Radar, groupes a la iOS */
+.notifs.nx .nx-tete{display:flex; align-items:center; gap:16px; margin:0 0 16px}
+.notifs.nx .nx-tete .titre{flex:none; margin:0; white-space:nowrap}
+.notifs.nx .nx-ong{flex:0 1 340px; min-width:0} .notifs.nx .nx-ong .nt-ong{margin:0; width:100%} .notifs.nx .nx-tete .nt-x{position:static; flex:none; width:40px; height:40px; margin-left:auto}
+.notifs.nx .nt-bloc{background:none; border:0; padding:0; margin:0; border-radius:0}
+.notifs.nx #nt-liste{display:block}
+.nx-g{break-inside:avoid; margin:0 0 18px} .nx-gt{margin:0 0 7px 4px; font:600 13px var(--f-txt); color:var(--doux); letter-spacing:0; text-transform:none}
+.nx-gl{border-radius:18px; background:var(--carte); border:1px solid var(--ligne); overflow:hidden}
+.notifs .nx-l{position:relative; display:flex; align-items:center; gap:12px; padding:12px 12px 12px 23px; border:0; border-top:1px solid var(--ligne); color:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.notifs .nx-l:first-child{border-top:0} .notifs .nx-l:active{background:rgba(255,255,255,.04)}
+.nx-ic{flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:var(--doux); background:color-mix(in srgb, currentColor 15%, transparent)}
+.nx-ic svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.nx-ic.vert, .nx-d em.vert{color:var(--vert)} .nx-ic.or, .nx-d em.or{color:var(--or, #F1D58E)} .nx-ic.rouge, .nx-d em.rouge{color:var(--rouge)} .nx-ic.acc, .nx-d em.acc{color:var(--acc)}
+.nx-m{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+.nx-h{display:flex; align-items:flex-start; gap:10px; min-width:0} .nx-h b{flex:1 1 auto; min-width:0; font-size:15.5px; line-height:1.25; font-weight:600; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden}
+.nx-h i{flex:none; font-style:normal; font-size:12.5px; line-height:1.55; color:var(--doux); font-variant-numeric:tabular-nums}
+.nx-d{font-size:14px; line-height:1.3; color:var(--doux); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden} .nx-d em{font-style:normal; font-weight:600}
+.nx-ph{flex:none; width:38px; height:50px; border-radius:6px; object-fit:cover; background:#101014}
+.nx-ch{flex:none; width:16px; height:16px; margin-left:-4px; fill:none; stroke:rgba(255,255,255,.28); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+.nx-pt{position:absolute; left:8px; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:var(--acc)}
+@media (min-width:1100px){
+  html:not(.tel-large) .notifs.nx .nx-tete{gap:22px; margin-bottom:22px} html:not(.tel-large) body .ecran.notifs.nx .nx-tete .titre{font-size:clamp(30px, 2.4vw, 40px) !important}
+  html:not(.tel-large) .notifs.nx #nt-liste{columns:2; column-gap:28px}
+  html:not(.tel-large) .notifs.nx .nx-h b{font-size:16.5px} html:not(.tel-large) .notifs.nx .nx-d{font-size:14.5px}
+  html:not(.tel-large) .notifs.nx .nx-ong .seg button{height:38px}
+}
+@media (max-width:899px){ .notifs.nx .nx-tete{flex-wrap:wrap; row-gap:12px} .notifs.nx .nx-ong{order:3; flex:1 0 100%} }
 .nt-tt{display:flex; align-items:center; justify-content:space-between; gap:12px} .nt-tt .nt-x{position:static; flex:none; width:40px; height:40px}
 .rech-x{flex:none; width:26px; height:26px; margin-left:auto; border-radius:50%; border:0; background:color-mix(in srgb, var(--texte) 16%, transparent); color:var(--texte);
   display:grid; place-items:center; padding:0; cursor:pointer} .rech-x[hidden]{display:none} .rech-x svg{width:12px; height:12px}
@@ -7036,6 +7077,20 @@ button.sd-b{cursor:pointer; margin:0; -webkit-appearance:none; appearance:none}
 .sd-b.b-vert{color:var(--vert)} .sd-b.b-rouge{color:var(--rouge)} .sd-b.b-or{color:#E8C26A} .sd-b.b-acc{color:var(--acc)} .sd-b.b-creux{color:#8EC9FF}
 .sd-b.b-cle, .sd-b.b-culte{border-color:transparent; background:linear-gradient(rgba(14,14,18,.9),rgba(14,14,18,.9)) padding-box, linear-gradient(120deg,#9FE6D2,#B79CF2,#F2B6D2,#E8C77A) border-box}
 .sd-b.b-cle{color:#E8C77A} .sd-b.b-cle svg{fill:currentColor; stroke-width:1.2} .sd-b.b-culte{color:#F4F2F8}
+/* 28 nov 2026, 9 h 53 (Mathieu, capture du Radar : « juste le petit feu, juste le graphique, juste le diamant, juste le trophee, en
+   petite pastille ronde sur le cote de la carte a droite ; l'etoile 20-30 % plus petite ; +6 listings plus court ») : sur la photo,
+   chaque pastille = un rond de 22 px avec son icone seule ; sa couleur dit le sens, un toucher l'explique (la meme fenetre
+   qu'avant). 10 h 00 (« mettre les icones a gauche, ca fait bcp trop charge a droite ; pour le grade it, seulement l'icone comme
+   les autres ; la legende dans le point d'interrogation ») : la colonne est a gauche, « A grader » en premier (rond vert plein) ;
+   la legende : guideApp -> feuilleLegende. */
+html body .sd-ph .sd-cs{left:6px; right:auto; top:6px; bottom:30px; align-items:flex-start; align-content:flex-start; flex-wrap:wrap; gap:3px; max-width:none; max-height:none; pointer-events:none}
+html body .sd-ph .sd-cs > *{pointer-events:auto}
+html body .sd-ph .sd-cs > .sd-b, html body .sd-ph .sd-cs > .sd-est{width:22px; height:22px; padding:0; gap:0; justify-content:center; border-radius:50%; font-size:0; letter-spacing:0}
+html body .sd-ph .sd-cs > .sd-b > span{display:none} html body .sd-ph .sd-cs > .sd-b svg{width:12px; height:12px}
+html body .sd-ph .sd-cs > .sd-b.sd-td svg{width:14px; height:12px} html body .sd-ph .sd-cs > .sd-est{font:800 13px/1 var(--f-cond); display:grid; place-items:center}
+html body .sd-ph .sd-cs > .sd-b, html body .sd-ph .sd-cs > .sd-est{position:relative} html body .sd-ph .sd-cs > .sd-b::after, html body .sd-ph .sd-cs > .sd-est::after{content:''; position:absolute; inset:-4px -6px}
+.sd-ph .sd-et{top:5px; right:5px; width:28px; height:28px} .sd-ph .sd-et svg{width:16px; height:16px} .sd-ph .sd-et::after{content:''; position:absolute; inset:-8px}
+.sr-aut{display:inline-flex; align-items:center; gap:3px; padding:3px 8px 3px 6px} .sr-aut svg{width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
 
 /* 25 nov 2026 (Mathieu : « tout sur une page sans scroll quand on clique sur la cote ; couleur fade, manque de vie ») : la fenetre
    SlabIQ : la couleur dit la note, la lettre dans une pastille pleine, une barre de niveau ; a l'ordi, deux colonnes */
@@ -7441,6 +7496,11 @@ html body .med3 b{font:800 34px/1 var(--f-cond); color:#fff} html body .med3 spa
    ou qu'on change de page, ils s'arretent (ils reprennent tout seuls 0,2 s apres) : tout le processeur va au mouvement. */
 html.defile body.pro .barre-mode::before, html.defile .badge-f.pro, html.defile .logo-lr::after, html.defile #nav-logo-nom,
 html.defile body.pro .titre, html.defile .rq-glow, html.defile .rq-glow span, html.defile .bz-l.on .bz-pt{animation-play-state:paused !important}
+/* 28 nov 2026, 9 h 49 : l'ecran « Ta carte » a l'ordi : 80 % de la largeur, deux moities, plus gros */
+@media (min-width:900px){ html body .ecran.choix-cam{max-width:none !important; width:80% !important; margin-left:auto !important; margin-right:auto !important}
+  html body .choix-cam .cam-2{gap:24px} html body .choix-cam .cam-t{min-height:0; border-radius:32px; gap:18px}
+  html body .choix-cam .cam-ic{width:110px; height:110px} html body .choix-cam .cam-ic svg{width:46px; height:46px}
+  html body .choix-cam .cam-t b{font-size:40px} html body .choix-cam .cam-t > span:last-child{font-size:18px; max-width:340px} }
 /* ===== 27 nov 2026 — LE STANDARD DES EN-TETES (PDF de Mathieu, points 1, 5, 6 et 7 : « l'entete doit etre translucide, tous les
    entetes dans le meme format, style, couleur, police [...] juste l'onglet Breaks a une entete fonctionnelle et ok, faire la meme
    pour tout le reste ») : UN titre (celui de Breaks : 32 px, condense, majuscules, blanc) sur toutes les pages, et a l'ordi une bande
@@ -9083,9 +9143,31 @@ function guideApp(auto){
   popOuvrir(`<button class="pop-x" id="ga-x" aria-label="${esc(tt('Fermer', 'Close'))}">${ICONES.x || '×'}</button>
     <div class="pop-tete"><span class="pop-sur">${auto ? tt('Bienvenue', 'Welcome') : 'SlabCoach'}</span><h3>${tt('Que veux-tu faire ?', 'What do you want to do?')}</h3></div>
     <div class="ga">${L.map(([k, ic, t, page]) => `<button class="ga-l" data-ga="${k}"><span class="ga-i">${icP(ic)}</span><b>${t}</b><em>${page}</em></button>`).join('')}
+      <button class="ga-l ga-leg" data-ga-leg><span class="ga-i ga-leg-i"><span class="sd-b b-vert">${'<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_BADGE.feu + '</svg>'}</span></span><b>${tt('Les pastilles des cartes', 'The card icons')}</b><em>${tt('Légende', 'Legend')}</em></button>
       ${auto ? `<small class="ga-n">${tt('Ce guide reste à un toucher : le « ? » en haut.', 'This guide stays one tap away: the “?” at the top.')}</small>` : ''}</div>`);
   $('#ga-x').onclick = popFermer;
   $$('[data-ga]').forEach(b => b.onclick = () => { vibrer(); const x = L.find(y => y[0] === b.dataset.ga); popFermer(); if (x) location.hash = x[4]; });
+  $('[data-ga-leg]').onclick = () => { vibrer(); popFermer(); setTimeout(feuilleLegende, 180); };
+}
+// 28 nov 2026 (Mathieu : « ajouter la legende dans le point d'interrogation pour les icones ») : chaque rond, tel qu'il est sur la carte
+function feuilleLegende(){
+  const r = (ic, ton, svg) => `<span class="sd-b b-${ton}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg || IC_BADGE[ic]}</svg></span>`;
+  const L = [[r('grade', 'ag'), tt('À grader', 'Worth grading'), tt('Si elle est belle, la grader devrait te rapporter.', 'If it’s clean, grading it should pay off.')],
+    [r('feu', 'vert'), tt('En feu', 'On fire'), tt('Le joueur connaît une des meilleures semaines de la ligue.', 'The player is having one of the league’s best weeks.')],
+    [r('', 'vert', '<path d="M3 17l6-6 4 4 8-8"/>') + r('', 'rouge', '<path d="M3 7l6 6 4-4 8 8"/>'), tt('Tendance de la carte', 'Card trend'), tt('Ses ventes des 30 derniers jours, en hausse ou en baisse.', 'Its sales over the last 30 days, up or down.')],
+    [r('etoile', 'cle') + r('gemme', 'culte'), tt('Carte clé · Set culte', 'Key card · Iconic set'), tt('LA carte du set que tout le monde veut, ou un des sets les plus collectionnés.', 'THE card of the set everyone wants, or one of the most collected sets.')],
+    [r('trophee', 'vert') + r('trophee', 'rouge'), tt('Chance de séries', 'Playoff chance'), tt('Son équipe : en vert, bien partie pour les séries ; en rouge, peu de chances.', 'His team: green, well on the way to the playoffs; red, slim chances.')],
+    [r('alerte', 'rouge'), tt('Mauvaise nouvelle · à vérifier', 'Bad news · check it'), tt('Blessure, absence, ou un prix à vérifier.', 'Injury, absence, or a price to check.')],
+    [r('hausse', 'vert') + r('creux', 'creux'), tt('Rebond · En creux', 'Bouncing back · Slump'), tt('Il reprend son rythme, ou il joue sous son niveau habituel.', 'He’s back on pace, or playing below his usual level.')],
+    [r('bas', 'vert'), tt('Bonne occasion', 'Buy low'), tt('Ses cartes se vendent sous leur niveau habituel.', 'His cards sell below their usual level.')],
+    [r('medaille', 'or') + r('etoile', 'or'), tt('Légende · Recrue', 'Legend · Rookie'), tt('Un grand de l’histoire, ou sa saison recrue.', 'An all-time great, or his rookie season.')],
+    [r('echange', 'acc') + r('buzz', 'acc') + r('moi', 'acc'), tt('Échangé · Buzz · Pour toi', 'Traded · Buzz · For you'), tt('Nouvelle équipe, on parle de lui, ou un joueur que tu suis.', 'New team, people talk about him, or a player you follow.')],
+    [`<span class="sr-aut"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="11" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg>+6</span>`, tt('Autres annonces', 'Other listings'), tt('La même carte est en vente ailleurs : touche la carte pour les voir.', 'The same card is listed elsewhere: tap the card to see them.')]];
+  ouvrirFeuille(`<h3>${tt('Les pastilles des cartes', 'The card icons')}</h3>
+    <div class="leg">${L.map(([i, t, d]) => `<div class="leg-r"><span class="leg-i">${i}</span><span class="leg-t"><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
+    <div class="sous">${tt('Sur une carte, touche une pastille : elle t’explique ce qu’elle veut dire pour ce joueur.', 'On a card, tap an icon: it explains what it means for that player.')}</div>
+    <button class="btn" id="aide-ok">${tt('Compris', 'Got it')}</button>`);
+  $('#aide-ok').onclick = fermerFeuille;
 }
 // une seule fois par compte, et jamais par-dessus autre chose (une autre fenetre, une feuille, le questionnaire)
 function guideAppAuto(essais = 0){
@@ -10094,7 +10176,9 @@ function choixCamera(){
 }
 function camRemplir(){
   const g = $('.choix-cam .cam-2'); if (!g) return;
-  if (matchMedia('(min-width:900px)').matches) { g.style.height = ''; return; }
+  // 28 nov 2026, 9 h 49 (Mathieu, a l'ordi : « ca fait bizarre ; les grossir pour qu'ils prennent 80 % de l'ecran, 50/50 ») : a l'ordi, les
+  // deux tuiles prennent 80 % de la largeur et descendent presque jusqu'en bas
+  if (matchMedia('(min-width:900px)').matches) { g.style.height = Math.max(360, Math.round(innerHeight * 0.92 - g.getBoundingClientRect().top)) + 'px'; return; }
   const nav = $('.onglets'), r = nav && nav.getBoundingClientRect(), bas = r && r.height && r.top > innerHeight / 2 ? r.top : innerHeight;
   g.style.height = Math.max(300, Math.round(bas - (g.getBoundingClientRect().top + scrollY) - 18)) + 'px';
 }
@@ -12851,7 +12935,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 // 27 nov 2026, 22 h 44 (Mathieu, l'inventaire : « tout fucké ») : une pastille touchable etait un <button> ; posee dans une tuile qui est
 // elle-meme un <button> (Inventaire), le navigateur fermait la tuile avant la pastille : « Buzz » sortait de sa carte et la grille se
 // cassait. Toujours un <span> (role bouton) : les touchers passent par data-np / data-cu / data-se, sur le document.
-const badgeSlab = (txt, ton, ic, attrs) => `<span class="sd-b b-${esc(ton || '')}" ${attrs ? attrs + ' role="button" tabindex="0"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC_BADGE[ic] || IC_BADGE.etoile}</svg><span>${esc(txt)}</span></span>`;
+const badgeSlab = (txt, ton, ic, attrs) => `<span class="sd-b b-${esc(ton || '')}" aria-label="${esc(txt)}" ${attrs ? attrs + ' role="button" tabindex="0"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC_BADGE[ic] || IC_BADGE.etoile}</svg><span>${esc(txt)}</span></span>`;
 // 27 nov 2026, 11 h 24 (Mathieu : « dans notre tableau trend ou si on a une pastille dans Radar, il faut vraiment, mais vraiment
 // que ce soit très, très simple pour le end user de comprendre rapidement qu'est-ce qui est à grader ou non ; on peut même mettre
 // cette pastille-là dans les cartes en inventaire, pas encore sur eBay, pour que la personne décide si elle l'affiche non gradée
@@ -12859,7 +12943,7 @@ const badgeSlab = (txt, ton, ic, attrs) => `<span class="sd-b b-${esc(ton || '')
 // au Radar, dans l'inventaire et dans les Tendances ; un toucher = une phrase. La règle est sur le serveur (a_grader.vaut_grader).
 // 27 nov 2026 : Pro, Platine et admin (les montants : admin et Platine seulement, règle des comps) ; le gratuit voit la pastille seule.
 const agDe = (x) => (x && (x.ag || (S.agParId || {})[String(x.item_id)])) || null;
-const agBadge = (ag, cls) => ag ? `<span class="sd-b b-ag ${cls || ''}" data-agp="${esc(JSON.stringify(ag))}" role="button" tabindex="0" aria-label="${esc(tt('À grader : voir pourquoi', 'Grade it: see why'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_BADGE.grade}</svg><span>${tt('À grader', 'Grade it')}</span></span>` : '';
+const agBadge = (ag, cls) => ag ? `<span class="sd-b b-ag ${cls || ''}" data-agp="${esc(JSON.stringify(ag))}" role="button" tabindex="0" aria-label="${esc(tt('À grader : voir pourquoi', 'Grade it: see why'))}" title="${esc(tt('À grader', 'Grade it'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_BADGE.grade}</svg><span>${tt('À grader', 'Grade it')}</span></span>` : '';
 function agTexte(a){
   const n = a.s > 0 ? Math.max(1, Math.floor(1 / a.s)) : 0, f = decFr((Math.round((a.r || 0) * 10) / 10).toFixed(1));
   const gain = a.g10 != null ? tt(`Si elle revient PSA 10 : +${argent(a.g10, 0)} de profit.`, `If it grades PSA 10: +${argent(a.g10, 0)} profit.`)
@@ -12879,7 +12963,7 @@ document.addEventListener('click', (e) => {
   notifPastille({ic: 'grade', ton: 'vert', titre: tt('À grader', 'Worth grading'), qui: [a.joueur, a.nom].filter(Boolean).join(' · '), texte: agTexte(a)});
 }, true);
 function pastillesCS(x, est){
-  const c = x.culte, se = x.series, td = badgeTend(x), ag = agBadge(agDe(x)); if (!c && !se && !td && !ag) return est && est.includes('sd-b') ? `<span class="sd-cs">${est}</span>` : est || '';
+  const c = x.culte, se = x.series, td = badgeTend(x), ag = agBadge(agDe(x)); if (!c && !se && !td && !ag) return est ? `<span class="sd-cs">${est}</span>` : '';
   return `<span class="sd-cs">${ag}${est || ''}${td}${c ? badgeSlab(c.cle ? tt('Clé', 'Key') : tt('Culte', 'Iconic'), c.cle ? 'cle' : 'culte', c.cle ? 'etoile' : 'gemme', `data-cu="${esc(c.set)}" data-cu-cle="${c.cle ? 1 : ''}"`) : ''}${se ? badgeSlab(se.p + ' %', se.ton, 'trophee', `data-se="${esc(JSON.stringify(se))}"`) : ''}</span>`;
 }
 // 25 nov 2026 (Mathieu : « quand tu cliques sur la pastille t'as l'explication ; inspire-toi d'Apple iOS pour le pop-up de la
@@ -23279,7 +23363,7 @@ function tuileRadar(x, src){
          x.encan ? [tt('Mises', 'Bids'), x.mises != null ? String(x.mises) : '—'] : [tt('Port', 'Ship'), x.port_cad != null ? (x.port_cad > 0 ? argentCourt(x.port_cad) : tt('Gratuit', 'Free')) : tt('Inclus', 'Incl.')],
          x.prix_max ? [tt('Ton prix', 'Yours'), argentCourt(x.prix_max), 'mx'] : [tt('Total', 'Total'), argentCourt(tout || x.total), tout ? 'mx' : '']],
     photo: x.photo,
-    puits: `${pastillesCS(x, t1 ? badgeSlab(t1[0], t1[1], t1[2], `data-np="${esc(t1k)}" data-np-j="${esc(x.joueur_n || x.joueur || '')}" data-np-l="${esc(t1[0])}"`) : '')}${boutonWatch(x)}${x.encan ? `<span class="sd-fin ${urgent ? 'urg' : ''}">${icH()}${finDans(x.fin)}</span>` : ''}${x.n_autres ? `<span class="sr-aut">+${x.n_autres} ${tt(x.n_autres > 1 ? 'annonces' : 'annonce', x.n_autres > 1 ? 'listings' : 'listing')}</span>` : ''}`})}${ligneAdminVendu(x)}</div>`;
+    puits: `${pastillesCS(x, t1 ? badgeSlab(t1[0], t1[1], t1[2], `data-np="${esc(t1k)}" data-np-j="${esc(x.joueur_n || x.joueur || '')}" data-np-l="${esc(t1[0])}"`) : '')}${boutonWatch(x)}${x.encan ? `<span class="sd-fin ${urgent ? 'urg' : ''}">${icH()}${finDans(x.fin)}</span>` : ''}${x.n_autres ? `<span class="sr-aut" aria-label="${esc('+' + x.n_autres + ' ' + tt(x.n_autres > 1 ? 'autres annonces' : 'autre annonce', x.n_autres > 1 ? 'other listings' : 'other listing'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="11" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg>+${x.n_autres}</span>` : ''}`})}${ligneAdminVendu(x)}</div>`;
 }
 // le toucher sur le score : « pourquoi ce score », bref et clair (la carte, puis le joueur), et comment SlabIQ fonctionne
 const _SC = {};
@@ -24228,7 +24312,11 @@ const ALARMES = () => [
 // simples (Nouveautés · Mes joueurs suivis · Ce que je reçois) ; la cloche du haut y mène aussi
 async function vueNotifs(arg){
   // 20 nov 2026 (Mathieu : « ou est le X pour quitter les notifications ») : un X revient a l'ecran d'avant
-  V().innerHTML = `<section class="ecran notifs"><div class="titre nt-tt">${tt('Notifications', 'Notifications')}<button class="pop-x nt-x" id="nt-x" aria-label="${esc(tt('Fermer', 'Close'))}">${ICONES.x || '×'}</button></div><div id="nt-z"><div class="lecture"><span class="roue"></span></div></div></section>`;
+  // 28 nov 2026, 10 h 08 (Mathieu : « revoir la section notifications, son design, comme les autres pages qu'on a modifiées ; elle a
+  // l'air archaïque et difficile à comprendre ») : l'en-tête comme le Radar (le titre, les onglets sur la même rangée, le X au bout) ;
+  // la liste en groupes à la iOS : « À faire maintenant » (encans en cours, deals, prix cibles), puis par jour ; plus de filtres
+  // (le serveur ne garde que l'utile : marche.utiles)
+  V().innerHTML = `<section class="ecran notifs nx"><div class="nx-tete"><div class="titre">${tt('Notifications', 'Notifications')}</div><span class="nx-ong" id="nx-ong"></span><button class="pop-x nt-x" id="nt-x" aria-label="${esc(tt('Fermer', 'Close'))}">${ICONES.x || '×'}</button></div><div id="nt-z"><div class="lecture"><span class="roue"></span></div></div></section>`;
   const [r, ra, p] = await Promise.all([API.alertes_liste().catch(() => ({alertes:[], notifications:[]})), API.alarmes_lire().catch(() => null), API.deals_profil_lire().catch(() => ({favoris:[], favoris_max:5}))]);
   const nx = $('#nt-x'); if (nx) nx.onclick = () => { vibrer(); if (history.length > 1) history.back(); else location.hash = '#accueil'; };
   const z = $('#nt-z'); if (!z) return;
@@ -24251,16 +24339,19 @@ async function vueNotifs(arg){
     const [lib, ic, cl] = SORTE[n.sorte] || SORTE.info, cle = String(n.item_id || ''), id = (cle.match(/^(?:deal|fav|fin|watch-fin|watch-seuil):(\d{9,15})$/) || [])[1] || (n.alerte_id != null ? cle : '');
     let sujet = /^\d{4}/.test(n.sujet || '') ? titreCourt(n.sujet) : (n.sujet || n.titre || '');
     if (sujet.length > 8 && sujet === sujet.toUpperCase()) sujet = sujet.toLowerCase().replace(/(^|[\s\-/])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());   // TITRE EN MAJUSCULES -> Titre Normal
-    const corps = `<span class="nt-ic ${cl}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL[ic] || IC_PIL.cloche}</svg></span>
-      <span class="nt-m"><span class="nt-h"><b>${esc(sujet)}</b><i>${n.le && jourDe(n.le) === tt('Plus tôt', 'Earlier') ? ilYa(n.le) : heure(n.le)}</i></span><span class="nt-d"><em class="${cl}">${lib}</em>${n.detail ? ' · ' + esc(n.detail) : ''}</span></span>
-      ${n.photo ? `<img class="nt-ph" src="${esc(n.photo)}" alt="" loading="lazy">` : ''}${n.lu ? '' : '<span class="nt-pt" aria-label="' + esc(tt('Nouvelle', 'New')) + '"></span>'}`;
-    return id ? `<div class="nt-l" ${attrsAnnonce({item_id:id, titre:n.sujet || n.titre, photo:n.photo, total:n.total, url:n.url && /^https?:/.test(n.url) ? n.url : 'https://www.ebay.ca/itm/' + id})}>${corps}</div>`
-      : `<a class="nt-l" href="${esc(urlSure(/^#/.test(n.url || '') ? n.url : '#notifs'))}">${corps}</a>`;
+    const corps = `${n.lu ? '' : '<span class="nx-pt" aria-label="' + esc(tt('Nouvelle', 'New')) + '"></span>'}<span class="nx-ic ${cl}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL[ic] || IC_PIL.cloche}</svg></span>
+      <span class="nx-m"><span class="nx-h"><b>${esc(sujet)}</b><i>${n.le && jourDe(n.le) === tt('Plus tôt', 'Earlier') ? ilYa(n.le) : heure(n.le)}</i></span><span class="nx-d">${n.sorte !== 'info' && !String(n.detail || '').toLowerCase().startsWith(String(lib).toLowerCase()) ? `<em class="${cl}">${lib}</em>${n.detail ? ' · ' : ''}` : ''}${esc(n.detail || '')}</span></span>
+      ${n.photo ? `<img class="nx-ph" src="${esc(n.photo)}" alt="" loading="lazy">` : ''}<svg class="nx-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+    return id ? `<div class="nt-l nx-l" ${attrsAnnonce({item_id:id, titre:n.sujet || n.titre, photo:n.photo, total:n.total, url:n.url && /^https?:/.test(n.url) ? n.url : 'https://www.ebay.ca/itm/' + id})}>${corps}</div>`
+      : `<a class="nt-l nx-l" href="${esc(urlSure(/^#/.test(n.url || '') ? n.url : '#notifs'))}">${corps}</a>`;
   };
   const peindreListe = (tout) => {
-    const l = notifs.filter(n => filtre === 'tout' || groupe(n.sorte) === filtre), max = tout ? 60 : 10;
-    let j0 = '', h = '';
-    for (const n of l.slice(0, max)) { const j = jourDe(n.le); if (j !== j0) { h += `<div class="nt-jour">${j}</div>`; j0 = j; } h += ligne(n); }
+    const l = notifs.filter(n => filtre === 'tout' || groupe(n.sorte) === filtre), max = tout ? 60 : 20;
+    // les groupes : ce qui se joue maintenant d'abord (un encan, un deal, un prix cible), puis par jour
+    const MAINT = ['encan', 'trop_cher', 'deal', 'prix'], G = [];
+    for (const n of l.slice(0, max)) { const k = MAINT.includes(n.sorte) ? tt('À faire maintenant', 'Act now') : jourDe(n.le);
+      let g = G.find(x => x[0] === k); if (!g) { g = [k, []]; if (MAINT.includes(n.sorte)) G.unshift(g); else G.push(g); } g[1].push(n); }
+    const h = G.map(([k, L]) => `<section class="nx-g"><h4 class="nx-gt">${esc(k)}</h4><div class="nx-gl">${L.map(ligne).join('')}</div></section>`).join('');
     // 20 nov 2026 (ergonomie : un ecran vide dit quoi faire, en une ligne et un bouton, comme iOS)
     $('#nt-liste').innerHTML = h || `<div class="sous nt-vide">${filtre === 'tout' ? `<span class="nt-vi">${icN('cloche')}</span><b>${tt('Tout est calme', 'All quiet')}</b><span>${tt('Suis tes joueurs : on te prévient quand ils sont en deal.', 'Follow your players: we’ll tell you when they’re on deal.')}</span><button class="btn petit" data-nt-reg>${tt('Choisir mes joueurs', 'Pick my players')}</button>` : tt('Rien dans cette catégorie.', 'Nothing in this category.')}</div>`;
     const pl = $('#nt-plus'); if (pl) pl.hidden = tout || l.length <= max;
@@ -24283,7 +24374,6 @@ async function vueNotifs(arg){
   z.innerHTML = `<div class="seg nt-ong">${[['liste', tt('Notifications', 'Notifications') + (r.non_lues ? ` <span class="nt-c">${r.non_lues}</span>` : '')], ['reglages', tt('Réglages', 'Settings')]].map(([k, t]) => `<button data-ong="${k}" class="${k === ong ? 'on' : ''}">${t}</button>`).join('')}</div>
     <div id="nt-p-liste">
     <div class="nt-bloc">
-      ${presents.size > 1 ? `<div class="pastilles defile nt-f">${FILTRES.filter(([k]) => k === 'tout' || presents.has(k)).map(([k, t]) => `<button class="chip ${k === 'tout' ? 'on' : ''}" data-ntf="${k}">${t}</button>`).join('')}</div>` : ''}
       <div id="nt-liste"></div><button class="btn ghost petit" id="nt-plus" hidden style="margin-top:8px">${tt('Voir plus', 'See more')}</button></div>
     </div><div id="nt-p-reg">
     <div class="acc-pils" id="nt-pils"></div>
@@ -24324,6 +24414,7 @@ async function vueNotifs(arg){
   } catch (e) {} };
   const montrer = (k) => { ong = k; $('#nt-p-liste').hidden = k !== 'liste'; $('#nt-p-reg').hidden = k !== 'reglages';
     $$('[data-ong]').forEach(x => x.classList.toggle('on', x.dataset.ong === k)); history.replaceState(null, '', k === 'reglages' ? '#notifs/reglages' : '#notifs'); };
+  { const o = $('.nt-ong'), sl = $('#nx-ong'); if (o && sl) sl.appendChild(o); }
   montrer(ong);
   $$('[data-ong]').forEach(b => b.onclick = () => { if (b.dataset.ong !== ong) { vibrer(); montrer(b.dataset.ong); window.scrollTo(0, 0); } });
   z.addEventListener('click', (e) => { if (e.target.closest('[data-nt-reg]')) { vibrer(); const b = z.querySelector('[data-ong="reglages"]'); if (b) b.click(); } });

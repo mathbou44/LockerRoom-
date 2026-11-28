@@ -1884,7 +1884,7 @@ Mis à jour le 20 nov 2026 (transfert vers un nouveau compte Claude).
 - 23 h 12 (l'écran « Ta carte ») : au téléphone, les deux tuiles descendent jusqu'à la barre du bas (camRemplir : hauteur mesurée,
   refaite au redimensionnement ; l'ordi ne change pas). Comp rapide : « Scanne la carte : ses ventes et sa médiane ». L'appareil
   photo du menu touché DEPUIS la page photo (#vendre…) repart des deux tuiles (V2 vidé, comme un refresh) ; venu d'une autre page,
-  il reprend où on était.
+  il reprend où on était. 28 nov, 9 h 49 : à l'ordi, les deux tuiles prennent 80 % de la largeur et ~92 % de la hauteur (camRemplir).
 - 23 h 21 (onglet Inventaire au téléphone : « List now first et le ? créent une rangée de plus pour rien ; flèche ? menu iOS ? ») : le tri =
   un bouton rond (deux flèches) dans la rangée des onglets, à gauche du bouton des filtres ; un <select> invisible par-dessus ouvre le menu
   natif de l'iPhone (triAchHtml / brancherTriAch ; TRIS_ACH() global, S.achPropose pour « Profit estimé »). Un point lavande quand le tri
@@ -1923,3 +1923,26 @@ Mis à jour le 20 nov 2026 (transfert vers un nouveau compte Claude).
 - 28 nov, 8 h 45 (Mathieu : « Go ») : CHANCE_REALISTE 0,7 -> 1,2, a_grader.VERSION 7. Une liste de la version 6 (mêmes mesures) n'est pas
   cachée : lire() la convertit en mémoire (_de_v6 : grader/grader_p rejugés, index ok/okp par _ok_court, n_grader) ; la liste de la
   semaine suivante s'écrit en v7. Rapport Docs mis à jour (section « 28 novembre : le garde-fou passe de 0,7 à 1,2 »).
+
+## p148 — 28 nov 2026, 10 h : les pastilles en ronds d'icône ; la légende dans le « ? » ; l'en-tête Tendances à l'ordi
+- Mathieu (capture du Radar, 9 h 53 puis 10 h 00) : sur la photo d'une tuile (pastillesCS : Radar et tuile-deal), chaque pastille
+  = un rond de 22 px, l'icône seule, en colonne À GAUCHE (« à droite, c'est trop chargé »). « À grader » aussi (rond vert plein, en
+  premier). Le texte reste dans aria-label (VoiceOver) ; un toucher ouvre la même fenêtre qu'avant (notifPastille). Au-delà de 4
+  ronds, la colonne passe sur une 2e colonne (flex-wrap) plutôt que de couvrir l'heure. L'étoile Watchlist : 40 -> 28 px (zone de
+  toucher gardée par ::after). « +6 listings » -> une pile de cartes et « +6 », en bas à droite.
+- La légende : guideApp (« ? » en haut) a une dernière ligne « Les pastilles des cartes » -> feuilleLegende().
+- 10 h 03 (« l'entête de Trending, à mettre comme les autres ») : ≥ 1100 px, comme le Radar : titre clamp(30–40 px), recherche de
+  50 px sans fond, le « ? » gris au bout de la rangée. Au cell, rien ne change.
+- Horaire des matchs (question de Mathieu) : pas bâti. L'API publique de NHL.com = usage personnel non commercial ; une source sous
+  licence (Sportradar, ou un forfait commercial) est la voie propre. Pas de logos d'équipes (marques). Attend sa décision.
+- 10 h 08 (Mathieu, capture des Notifications à l'ordi : « archaïque et difficile à comprendre ; trop de notifs c'est comme pas
+  assez ; juste ce qui est réellement utile ») :
+  * Serveur (marche.utiles, appelé par alertes_liste sur les 250 dernières) : un encan = sa notification la plus récente
+    (« dernière chance » remplace « place ta mise »), et plus rien une fois l'encan fini (minutes du titre + 20 min ; sans minutes :
+    24 h) ; un joueur = une nouvelle par semaine (la plus récente) ; « fait jaser » jamais montré ET plus envoyé (alarmes.verifier) ;
+    deals 48 h ; acheteurs 1 seule, 7 jours ; prix cibles 7 jours ; ventes et valeurs 30 jours. non_lues compté après le tri.
+  * decrire : watch-der, iqh et mb avaient la sorte « Info » ; maintenant encan, SlabIQ, occasion. fav : « −34 % sous sa valeur ».
+  * Écran (classe .nx) : le titre, les onglets Notifications / Réglages et le X sur une rangée (au cell, les onglets dessous) ;
+    plus de filtres ; des groupes à la iOS : « À faire maintenant » (encans, trop cher, deals, prix cibles), puis Aujourd'hui /
+    Hier / Plus tôt ; une carte par groupe, des rangées avec un rond teinté, le titre sur 2 lignes, le pourquoi, la photo, ›.
+    À l'ordi : 2 colonnes (CSS columns). Les Réglages ne changent pas. Test : tests/test_notifs_utiles.py.

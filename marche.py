@@ -130,12 +130,58 @@ def alertes_liste(api):
     c = _cx(api)
     try:
         al = _dicts(c.execute("SELECT id, q, prix_max, cree_le, verifie_le FROM alertes WHERE actif=1 ORDER BY id DESC"))
-        no = _dicts(c.execute("SELECT * FROM notifications ORDER BY id DESC LIMIT 60"))
+        no = _dicts(c.execute("SELECT * FROM notifications ORDER BY id DESC LIMIT 250"))
     finally:
         c.close()
+    no = utiles(no)[:60]
     for n in no:
         n.update(decrire(n))
     return {"ok": True, "alertes": al, "notifications": no, "non_lues": sum(1 for x in no if not x["lu"])}
+
+
+# 28 nov 2026, 10 h 08 (Mathieu : « trop de notifs, c'est comme pas assez ; on doit avoir juste ce qui est réellement utile ») :
+# la cloche ne garde que ce qui sert encore. Un encan : sa notification la plus récente seulement (« dernière chance » remplace
+# « place ta mise »), et plus rien quand l'encan est fini. Un joueur : une seule nouvelle par semaine (la plus récente). « Fait
+# jaser » : plus montré (rien à faire). Un deal : 2 jours (après, l'annonce est souvent partie). Les ventes et les valeurs : 30 jours.
+_PRE_ENCAN = ("fin", "watch-fin", "watch-der", "watch-seuil")
+_PRE_JOUEUR = ("feu", "buzz", "iqh", "iqn", "iqm", "iqo", "mb", "av")
+
+
+def utiles(no, maint=None):
+    maint = maint or datetime.now()
+    garde, items, joueurs, ach = [], set(), set(), False
+    for n in no:                                          # du plus récent au plus ancien
+        cle = str(n.get("item_id") or "")
+        pre, _, reste = cle.partition(":") if ":" in cle else ("", "", cle)
+        try:
+            age_h = (maint - datetime.fromisoformat(str(n.get("le") or "")[:19])).total_seconds() / 3600
+        except ValueError:
+            age_h = 0.0
+        if pre == "buzz":
+            continue
+        if pre in _PRE_ENCAN:
+            if reste in items:
+                continue
+            items.add(reste)
+            m = re.search(r"(\d+)\s*min", str(n.get("titre") or ""))
+            if age_h > ((int(m.group(1)) + 20) / 60 if m else 24):
+                continue
+        elif pre in _PRE_JOUEUR:
+            j = reste.split(":")[0]
+            if j in joueurs or age_h > 24 * 7:
+                continue
+            joueurs.add(j)
+        elif pre in ("deal", "fav"):
+            if age_h > 48:
+                continue
+        elif pre == "ach":
+            if ach or age_h > 24 * 7:
+                continue
+            ach = True
+        elif age_h > 24 * (7 if n.get("alerte_id") is not None else 30):
+            continue
+        garde.append(n)
+    return garde
 
 
 # 9 nov 2026 (Mathieu : « lourd a l'oeil, on ne distingue pas facilement le but de la notif ») : chaque notification
@@ -163,13 +209,20 @@ def decrire(n):
     if pre == "deal":
         s, m = apres(r"Deal\s*(−?\d+\s*%)?\s*:\s*")
         return {"sorte": "deal", "sujet": s, "detail": ((m.group(1) + " sous sa valeur") if m and m.group(1) else "Sous sa valeur") + (" · " + prix if prix else "")}
-    if pre == "fav":
-        return {"sorte": "deal", "sujet": tx.split(" · ")[0] if tx else t, "detail": t.replace(" : deal", " en deal") + (" · " + prix if prix else "")}
+    if pre == "fav":                                # 28 nov 2026 : « Lane Hutson · Deal · Lane Hutson en deal » -> « Deal · −34 % sous sa valeur »
+        m = re.search(r"deal\s*(−?\d+\s*%)", t)
+        return {"sorte": "deal", "sujet": tx.split(" · ")[0] if tx else t,
+                "detail": ((m.group(1) + " sous sa valeur") if m else "Ton joueur en deal") + (" · " + prix if prix else "")}
     if pre in ("fin", "watch-fin"):
         if pre == "fin":
             s, m = apres(r"Finit dans\s*(\d+)\s*min\s*:\s*")
             return {"sorte": "encan", "sujet": s, "detail": (f"Finit dans {m.group(1)} min" if m else "Finit bientôt") + " : place ta mise"}
         return {"sorte": "encan", "sujet": tx.split(" · ")[0] if tx else "Encan de ta watchlist", "detail": t}
+    if pre == "watch-der":
+        p = tx.split(" · ")
+        m = re.search(r"(\d+)\s*min", t)
+        return {"sorte": "encan", "sujet": p[0] if tx else "Encan de ta watchlist",
+                "detail": (f"Finit dans {m.group(1)} min : dernière chance" if m else "Dernière chance") + ("".join(" · " + x for x in p[1:]))}
     if pre == "watch-seuil":
         s, _ = apres(r"Mise max dépassée\s*:\s*")
         return {"sorte": "trop_cher", "sujet": s, "detail": "Dépasse ta mise max : plus rentable"}
@@ -179,6 +232,12 @@ def decrire(n):
     if pre in ("iqn", "iqm"):                       # 13 nov 2026 : SlabIQ, une nouvelle sur un joueur de tes cartes
         s, _ = apres(r"(Bonne|Mauvaise) nouvelle pour\s*")
         return {"sorte": "iq_bonne" if pre == "iqn" else "iq_mauvaise", "sujet": s, "detail": tx}
+    if pre == "iqh":                                # 28 nov 2026 : n'etait pas decrit (« Info »)
+        m = re.match(r"SlabIQ de\s+(.+?)\s*:\s*en hausse", t) or re.match(r"(.+?)\s+entre dans le haut", t)
+        return {"sorte": "iq_bonne", "sujet": m.group(1) if m else t, "detail": (lambda l: (f"En hausse cette semaine : maintenant {l.group(1)}" if l else tx) if "hausse" in t else tx)(re.search(r"maintenant\s+(\S+)", tx))}
+    if pre == "mb":
+        m = re.match(r"(.+?)\s*:\s*marché bas", t)
+        return {"sorte": "iq_occasion", "sujet": m.group(1) if m else t, "detail": tx or "Marché bas"}
     if pre == "iqo":
         s, _ = apres(r"Bonne occasion\s*:\s*")
         return {"sorte": "iq_occasion", "sujet": s, "detail": tx}

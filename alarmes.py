@@ -335,11 +335,8 @@ def verifier(api, maint=None):
                                  "#joueur/" + nom, maint=maint):
                         faits["en_feu"] = faits.get("en_feu", 0) + 1
                         break
-                elif "buzz" in p:
-                    if _notifier(api, etat, f"buzz:{k}:{semaine}", f"{nom} fait jaser",
-                                 "Tout le monde le cherche cette semaine (visites en forte hausse)" + fin_t, "#joueur/" + nom, maint=maint):
-                        faits["en_feu"] = faits.get("en_feu", 0) + 1
-                        break
+                # 28 nov 2026 (Mathieu : « juste ce qui est réellement utile ») : « fait jaser » n'est plus une notification
+                # (rien à faire avec) ; la pastille Buzz reste sur les cartes
         except Exception as e:
             print("Alertes en feu : " + repr(e), flush=True)
 
