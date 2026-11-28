@@ -32,19 +32,25 @@ def _chemin():
 
 
 def _lire():
+    # 28 nov 2026 (nuit, vitesse) : le tri du Radar appelait ceci une fois par annonce (un stat du disque chaque fois) ; la date
+    # du fichier n'est relue qu'a la seconde (le processus l'ecrit lui-meme : _ecrire vide la memoire tout de suite)
+    import time as _t
+    if _MEM["v"] is not None and _t.monotonic() - _MEM.get("vu", 0) < 1.0:
+        return _MEM["v"]
     ch = _chemin()
     try:
         mt = os.path.getmtime(ch)
     except OSError:
         return {"encans": {}, "stats": {}}
     if _MEM["v"] is not None and _MEM["mtime"] == mt:
+        _MEM["vu"] = _t.monotonic()
         return _MEM["v"]
     try:
         with open(ch, encoding="utf-8") as f:
             v = json.load(f)
     except (OSError, ValueError):
         v = {"encans": {}, "stats": {}}
-    _MEM.update(mtime=mt, v=v)
+    _MEM.update(mtime=mt, v=v, vu=_t.monotonic())
     return v
 
 
@@ -54,7 +60,7 @@ def _ecrire(v):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(v, f, ensure_ascii=False)
     os.replace(tmp, ch)
-    _MEM.update(mtime=None, v=None)
+    _MEM.update(mtime=None, v=None, vu=0)
 
 
 def groupe(x):

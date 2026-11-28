@@ -204,7 +204,21 @@ banque_psa._run_maj(statut="erreur", battement=time.time() - 3600)
 os.utime(a_grader._chemin(), (time.time() - 115 * 60,) * 2)
 assert a_grader.refaire_si_besoin() is None, "collecte arretee : retour au rythme de la semaine"
 # 26 nov, 16 h 36 : une regle de calcul change (les 60 derniers jours) : la liste faite avec l'ancienne regle est refaite seule, une fois
-assert a_grader.VERSION == 6 and a_grader.lire()["version"] == 6          # 5 : la pastille « A grader » (27 nov) ; 6 : vrais frais, PSA 8, confiance
+assert a_grader.VERSION == 7 and a_grader.lire()["version"] == 7          # 5 : la pastille « A grader » (27 nov) ; 6 : vrais frais, PSA 8, confiance ; 7 : garde-fou 1,2
+# 28 nov 2026 (« Go ») : une liste de la version 6 (memes mesures) est reprise, ses pastilles rejugees avec le garde-fou 1,2 ; rien ne disparait
+with open(a_grader._chemin(), encoding="utf-8") as f_:
+    v7 = json.load(f_)
+with open(a_grader._chemin(), "w", encoding="utf-8") as f_:
+    json.dump({**v7, "version": 6}, f_)
+os.utime(a_grader._chemin(), (time.time() - 30,) * 2)
+v6 = a_grader.lire()
+assert v6["version"] == 7 and v6.get("converti_de") == 6 and len(v6["cartes"]) == len(v7["cartes"]) and len(v6["index"]) == len(v7["index"])
+assert [x["grader"] for x in v6["cartes"]] == [a_grader.vaut_grader(x) for x in v7["cartes"]]
+assert [e["ok"] for e in v6["index"]] == [a_grader._ok_court(e) for e in v7["index"]]
+assert a_grader.refaire_si_besoin() is None, "la liste convertie n'est pas refaite avant sa semaine"
+with open(a_grader._chemin(), "w", encoding="utf-8") as f_:
+    json.dump(v7, f_)
+os.utime(a_grader._chemin(), (time.time() - 20 * 60,) * 2)
 with open(a_grader._chemin(), encoding="utf-8") as f_:
     anc = json.load(f_)
 anc.pop("version")

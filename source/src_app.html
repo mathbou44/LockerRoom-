@@ -479,7 +479,10 @@ body.fetes[data-palette], body.fetes{--h1:#FF8A8A; --h2:#F1D58E; --h3:#6FD99A; -
 .guirlande svg{position:absolute; inset:0 0 auto 0; width:100%; height:14px; overflow:visible}
 .guirlande path{fill:none; stroke:rgba(255,255,255,.18); stroke-width:.6; vector-effect:non-scaling-stroke}
 .guirlande i{position:absolute; width:6px; height:8px; margin-left:-3px; border-radius:50% 50% 45% 45%; background:var(--c); box-shadow:0 0 6px 1px var(--c); animation:ampoule 2.6s ease-in-out infinite}
-@keyframes ampoule{0%,100%{opacity:1; box-shadow:0 0 7px 1px var(--c)} 50%{opacity:.45; box-shadow:0 0 2px 0 var(--c)}}
+/* 28 nov 2026 (nuit, fluidite) : l'ampoule ne fait plus varier son ombre (une ombre qui bouge = la guirlande repeinte a chaque image,
+   sur toutes les pages, tout le temps) : seulement son opacite, que la carte graphique fait seule */
+@keyframes ampoule{0%,100%{opacity:1} 50%{opacity:.45}}
+.guirlande i, .lum-logo i{will-change:opacity}
 #lance .la-g{position:absolute; top:calc(var(--haut) + 6px); bottom:auto}
 .barre-mode{position:relative}
 .do-g{position:fixed; top:0; right:0; left:0; height:20px; z-index:30; pointer-events:none}
@@ -7371,14 +7374,12 @@ html body .ag-types{display:grid; grid-template-columns:repeat(auto-fill, minmax
 html body .ag-types > span{display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:14px; border:1.5px solid transparent; background:linear-gradient(160deg, #272631, #15151B) padding-box, var(--holo) border-box}
 html body .ag-types b{font-size:13.5px; color:#fff} html body .ag-types em{font-style:normal; font:800 22px/1 var(--f-cond); color:#30D158} html body .ag-types small{font-size:11.5px; color:rgba(255,255,255,.55)}
 /* 27 nov 2026, 21 h 51 : l'ecran photo en deux tuiles (Comp rapide / Inventaire · Collection) et la vitrine */
-html body .cam-2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px}
+html body .cam-2{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr; gap:14px; margin-top:18px}
 html body .cam-t{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:230px; padding:20px 14px; border-radius:24px; text-align:center; cursor:pointer; color:#fff;
   border:1.5px solid transparent; background:linear-gradient(160deg, #2A2933, #16161C) padding-box, var(--holo) border-box; box-shadow:0 12px 30px rgba(0,0,0,.4)}
 @media (max-width:899px){ html body .cam-t{min-height:38vh} } html body .cam-t:active{transform:scale(.98)} html body .cam-t b{font:800 22px/1.05 var(--f-cond); text-transform:uppercase; letter-spacing:.03em} html body .cam-t > span:last-child{font-size:13px; color:rgba(255,255,255,.65); line-height:1.3}
 html body .cam-ic{display:grid; place-items:center; width:64px; height:64px; border-radius:50%; border:1.5px solid transparent; background:linear-gradient(#1C1C22, #1C1C22) padding-box, var(--holo) border-box}
 html body .cam-ic svg{width:28px; height:28px; stroke:#fff; fill:none}
-html body .vitrine .vt-c{display:flex; gap:14px; align-items:flex-start; margin:14px 0} html body .vitrine .vt-c img{width:96px; border-radius:10px} html body .vitrine .vt-c b{display:block; font:800 22px/1.1 var(--f-cond); text-transform:uppercase}
-html body .vitrine .vt-c span{display:block; font-size:13.5px; color:rgba(255,255,255,.7); margin:4px 0 8px} html body .vitrine #vt-eb{width:100%; display:flex; gap:10px; justify-content:center; align-items:center; margin:6px 0 12px}
 html body .med3{display:grid; grid-template-columns:1fr auto; align-items:end; gap:2px 12px; margin:10px 0 14px; padding:14px 16px; border-radius:18px; border:1.5px solid transparent;
   background:linear-gradient(160deg, #272631, #15151B) padding-box, var(--holo) border-box} html body .med3 small{grid-column:1 / -1; font-size:12px; color:rgba(255,255,255,.62); text-transform:uppercase; letter-spacing:.06em}
 html body .med3 b{font:800 34px/1 var(--f-cond); color:#fff} html body .med3 span{font-size:13px; color:rgba(255,255,255,.62)}   /* 27 nov : la mediane 3 mois */
@@ -7424,6 +7425,22 @@ html body .med3 b{font:800 34px/1 var(--f-cond); color:#fff} html body .med3 spa
 .cpr-v.sq{cursor:default} .cpr-v.sq b.cpr-sq{height:17px; margin-bottom:5px} .cpr-i.cpr-sq{height:38px}
 @keyframes cpr-sq{from{background-position:100% 0} to{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.cpr-sq{animation:none}}
+/* 27 nov 2026, 23 h 21 — le tri de l'onglet Inventaire : un bouton rond dans la rangee des onglets (le menu natif de l'iPhone) */
+.i-filtres .i-tri{position:relative; overflow:hidden; cursor:pointer} .i-filtres .i-tri + .i-f-rond{margin-left:0}
+.i-filtres .i-tri select{position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; cursor:pointer; -webkit-appearance:none; appearance:none; border:0}
+.i-filtres .i-tri select option{background:#1B1B22; color:#F4F2EE}
+.i-filtres .i-tri.actif{color:var(--acc); border-color:color-mix(in srgb, var(--acc) 60%, transparent)}
+.i-filtres .i-tri.actif::after{content:''; position:absolute; top:6px; right:6px; width:7px; height:7px; border-radius:50%; background:var(--acc)}
+@media (max-width:440px){ html body .i-filtres:has(.i-tri){gap:4px !important} html body .i-filtres:has(.i-tri) .chip.i-f-rond{width:33px; height:33px}
+  html body .i-filtres:has(.i-tri) .chip:not(.i-f-rond){padding-left:7px !important; padding-right:7px !important} }
+@media (max-width:380px){ html body .i-filtres:has(.i-tri) .chip:not(.i-f-rond){font-size:12px !important; padding-left:6px !important; padding-right:6px !important} }
+.ach-k2[role=button]{cursor:pointer; -webkit-tap-highlight-color:transparent} .ach-k2[role=button]:active{transform:scale(.99)}
+.ach-k2 + .ach-bar{margin-top:-2px}
+/* 28 nov 2026 (nuit, Mathieu : « smooth comme iOS ; la lenteur = notre mort ») : cinq reflets tournent sans arret en haut de chaque page en
+   Pro (la bande du haut, le badge PRO, le logo, son nom, le titre) et chacun fait repeindre a chaque image. Pendant qu'on fait defiler
+   ou qu'on change de page, ils s'arretent (ils reprennent tout seuls 0,2 s apres) : tout le processeur va au mouvement. */
+html.defile body.pro .barre-mode::before, html.defile .badge-f.pro, html.defile .logo-lr::after, html.defile #nav-logo-nom,
+html.defile body.pro .titre, html.defile .rq-glow, html.defile .rq-glow span, html.defile .bz-l.on .bz-pt{animation-play-state:paused !important}
 /* ===== 27 nov 2026 — LE STANDARD DES EN-TETES (PDF de Mathieu, points 1, 5, 6 et 7 : « l'entete doit etre translucide, tous les
    entetes dans le meme format, style, couleur, police [...] juste l'onglet Breaks a une entete fonctionnelle et ok, faire la meme
    pour tout le reste ») : UN titre (celui de Breaks : 32 px, condense, majuscules, blanc) sur toutes les pages, et a l'ordi une bande
@@ -7457,7 +7474,10 @@ const LECTURES = new Set(['consig_details', 'achetees_tableau', 'accueil_tendanc
   'inventaire_tableaux', 'watch_liste', 'ventes_analyse']);
 // 11 nov 2026 (« ca lag quand je switch ») : carte_valeur (l'estimation en fond des cartes sans valeur) vidait la memoire a
 // chaque fois : chaque changement de vue de l'inventaire rechargeait tout du serveur
-const SANS_EFFET = new Set(['a_grader_annonces', 'consig_fichier', 'break_fichier', 'joueurs_en_main', 'carte_histoire', 'carte_valeur', 'activite_page', 'deals_etat', 'accueil_live', 'annonce_detail', 'carte_comps', 'valeur_carte', 'joueur_fiche', 'checklist',
+// 28 nov 2026 (nuit, vitesse) : a l'ouverture, accueil_progres, slabiq_questions et quoi_de_neuf passaient pour des ecritures : chacun
+// videait la memoire des lectures et l'accueil, le Radar et l'inventaire etaient redemandes 2 ou 3 fois (journal du serveur, 23 h 34).
+// Ils ne changent rien de ce que les autres ecrans montrent ; Comp rapide et la mediane 3 mois non plus.
+const SANS_EFFET = new Set(['photo_identifier', 'accueil_progres', 'slabiq_questions', 'quoi_de_neuf', 'comp_rapide', 'mediane_3mois', 'a_grader_annonces', 'consig_fichier', 'break_fichier', 'joueurs_en_main', 'carte_histoire', 'carte_valeur', 'activite_page', 'deals_etat', 'accueil_live', 'annonce_detail', 'carte_comps', 'valeur_carte', 'joueur_fiche', 'checklist',
   'catalogue_checklist', 'break_detail', 'photo_statut', 'demandes_reponses', 'demandes_mes', 'ebay_environnement', 'logo_lire', 'prix_auto_lire',
   // 28 oct 2026 (vitesse) : ces appels ne changent rien a ce que les ecrans affichent : ils ne vident plus la memoire
   'push_enregistrer', 'calculer_prix', 'calculer_catalogue', 'carte_lire', 'rachat_calculer', 'clients_liste', 'break_ventes_joueur',
@@ -10060,15 +10080,35 @@ const ICO_BIBLIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 // 27 nov 2026, 21 h 51 (Mathieu, l'ecran « Front photo » : « l'ecran devrait etre split en 2 boutons dans notre style : un cote pour comp
 // rapide et info sur la carte, l'autre pour inventaire/collection ; l'option comp ULTRA rapide, a jour et verifiee » ; 21 h 55 : « une
 // vitrine avec les resultats d'eBay dans notre app, le plus clean possible ») : avant la photo, deux grosses tuiles. Comp rapide = la
-// photo du devant seulement (pas de dos), la lecture, puis la vitrine (vitrineComp)
+// scanner devant + dos (22 h 11), puis la fenetre feuilleComp (22 h 38)
 function choixCamera(){
   V().innerHTML = `<section class="ecran vendre assist choix-cam"><div class="titre">${tt('Ta carte', 'Your card')}</div>
-    <div class="cam-2"><button class="cam-t" id="cam-comp"><span class="cam-ic">${ICO_VENDUS}</span><b>${tt('Comp rapide', 'Quick comp')}</b><span>${tt('Une photo : la carte et ses ventes eBay', 'One photo: the card and its eBay sales')}</span></button>
+    <div class="cam-2"><button class="cam-t" id="cam-comp"><span class="cam-ic">${ICO_VENDUS}</span><b>${tt('Comp rapide', 'Quick comp')}</b><span>${tt('Scanne la carte : ses ventes et sa médiane', 'Scan the card: its sales and median')}</span></button>
       <button class="cam-t" id="cam-inv"><span class="cam-ic">${ICONES.plus}</span><b>${tt('Inventaire · Collection', 'Inventory · Collection')}</b><span>${tt('Ajouter la carte chez toi', 'Add the card to your cards')}</span></button></div></section>`;
   // 27 nov, 22 h 11 (Mathieu : « pour les comps ce n'est pas une photo mais un scan devant et derriere ; lightning fast ») : le scanner en direct
   $('#cam-comp').onclick = () => { vibrer(); ouvrirScanner({but: 'comp'}); };
-  $('#cam-inv').onclick = () => { vibrer(); V2.choix = true; V2.comp = false; etapePhoto(0); };
+  $('#cam-inv').onclick = () => { vibrer(); V2.choix = true; etapePhoto(0); };
+  // 27 nov 2026, 23 h 12 (Mathieu : « allonger les deux boutons pour qu'ils prennent tout l'espace ; ça fait bizarre, le trou libre en
+  // dessous ») : au telephone, les deux tuiles descendent jusqu'a la barre du bas
+  requestAnimationFrame(camRemplir);
 }
+function camRemplir(){
+  const g = $('.choix-cam .cam-2'); if (!g) return;
+  if (matchMedia('(min-width:900px)').matches) { g.style.height = ''; return; }
+  const nav = $('.onglets'), r = nav && nav.getBoundingClientRect(), bas = r && r.height && r.top > innerHeight / 2 ? r.top : innerHeight;
+  g.style.height = Math.max(300, Math.round(bas - (g.getBoundingClientRect().top + scrollY) - 18)) + 'px';
+}
+addEventListener('resize', () => { if ($('.choix-cam')) camRemplir(); });
+// 27 nov 2026, 23 h 12 (Mathieu : « si tu recliques sur l'appareil photo du menu, ça doit te ramener aux boutons, comme un refresh ») :
+// l'appareil photo touche DEPUIS la page photo (#vendre...) repart des deux tuiles ; venu d'une autre page, il reprend ou on etait
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('.onglets a[data-onglet="vendre"]'); if (!a || !/^#vendre(\/|$)/.test(location.hash)) return;
+  e.preventDefault();
+  for (const k in V2) delete V2[k];
+  if ($('#fond-feuille') && !$('#fond-feuille').hidden) fermerFeuille();
+  if (location.hash !== '#vendre') history.replaceState(null, '', '#vendre');
+  scrollTo({top: 0}); vibrer(); choixCamera();
+});
 // 27 nov 2026, 22 h 13 (Mathieu : « une mediane du prix des ventes des 3 derniers mois » ; Pro aussi) : en haut de la fiche d'une
 // carte (#valeur/...), UN chiffre : la mediane des 90 derniers jours et le nombre de ventes
 async function medTroisMois(){
@@ -10082,21 +10122,6 @@ async function medTroisMois(){
   const t = ec.querySelector('.entete, .tete-fixe'); if (t) t.after(b); else ec.prepend(b);
 }
 addEventListener('hashchange', () => setTimeout(medTroisMois, 600));
-async function vitrineComp(){
-  const c = V2.champs || {}, titre = [c.annee, c.marque, c.set_nom, c.joueur, c.parallele, c.numero ? '#' + c.numero : '', c.grade].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-  V().innerHTML = `<section class="ecran vendre assist vitrine"><div class="titre">${tt('Comp rapide', 'Quick comp')}</div>
-    <div class="vt-c">${V2.photos && V2.photos[0] ? `<img src="${esc(V2.photos[0])}" alt="">` : ''}<div><b>${esc(c.joueur || tt('Carte', 'Card'))}</b><span>${esc(titre)}</span><div id="vt-ag"></div></div></div>
-    <button class="btn gros" id="vt-eb">${ICO_VENDUS}<span>${tt('Ses ventes sur eBay', 'Its sales on eBay')}</span></button>
-    <div class="boutons"><button class="btn ghost" id="vt-re">${tt('Autre carte', 'Another card')}</button><button class="btn" id="vt-aj">${tt('Ajouter chez moi', 'Add to my cards')}</button></div></section>`;
-  const ouvrir = () => { vibrer(); ouvrirDansApp(urlVendusEbay(requeteVendus(titre))); };
-  $('#vt-eb').onclick = ouvrir; ouvrir();                      // la vitrine eBay s'ouvre tout de suite : la plus rapide possible
-  $('#vt-re').onclick = () => { vibrer(); V2.photos = []; V2.champs = null; V2.comp = true; etapePhoto(0); };
-  $('#vt-aj').onclick = () => { vibrer(); V2.comp = false; etapeVerifier(); };
-  if (titre.length > 8 && !/psa|bgs|sgc|cgc/i.test(c.grade || '')) {
-    const g = await API.carte_grader(titre).catch(() => null), z = $('#vt-ag');
-    if (z && g && g.ok && g.source === 'liste') z.innerHTML = g.verdict === 'oui' ? `<div class="ag-type">${ICO_ETOILE}<span>${esc(agTexte({r: g.rendement, s: g.seuil_10, g10: g.gain, c: g.confiance}))}</span></div>` : '';
-  }
-}
 // 27 nov 2026, 22 h 38 (Mathieu, l'ecran apres un scan Comp rapide : « trop d'info, doit fitter dans une fenetre ; on doit voir le prix
 // des last comps de maniere zone grise avec eBay ; on skip l'etape de cliquer sur le lien vers eBay pour les comps, on leur montre direct
 // une fenetre ; si rien vendu dans les 3 derniers mois on fonce CompSniper ; encore plus rapide, c'est bcp trop long ») : UNE fenetre,
@@ -10231,7 +10256,7 @@ async function verifierPrise(i, fichier, apres){
     <div class="photo-controle"><img src="${esc(ph)}" alt=""><span class="pc-etat"><span class="roue"></span></span></div>
     <div class="sous" style="text-align:center">${tt('Vérification de la photo…', 'Checking the photo…')}</div></section>`;
   const q = await qualitePhoto(ph).catch(() => ({ok: true}));
-  const garder0 = () => { V2.photos[i] = ph; (apres || (() => i === 0 && !V2.comp ? etapePhoto(1) : lireVente()))(); };
+  const garder0 = () => { V2.photos[i] = ph; (apres || (() => i === 0 ? etapePhoto(1) : lireVente()))(); };
   const garder = () => choixFond(i, ph, garder0);
   if (q.ok) {
     const e = $('.pc-etat'); if (e) { e.innerHTML = '✓'; e.classList.add('ok'); }
@@ -10315,7 +10340,6 @@ async function continuerLecture(r, ph){
   V2.douteux = (r && r.a_verifier) || [];
   V2.notes = [...((r && r.notes) || []), r && r.conseil_photo].filter(Boolean);
   await studioPhotos(ph);
-  if (V2.comp) { vitrineComp(); return; }                    // 27 nov : Comp rapide -> la vitrine
   if ((r && r.ok) || V2.but === 'collection') etapeVerifier(); else await preparerVente();
 }
 // photo studio : les coins lus par l'IA -> carte redressee sur fond clair ; l'originale reste a cote
@@ -11445,24 +11469,6 @@ function pgBulle(){
 // une journee ») : « Etaler » = une carte par jour a l'heure choisie, sur tous les jours que permet eBay (21) ; s'il en
 // reste, un 2e tour repart du 2e jour, quelques heures plus tot (puis un 3e...), entre 10 h et l'heure choisie. Les
 // annonces restent ainsi le plus longtemps possible « nouvelles » dans les recherches, sans deux a la meme heure.
-const PG_MAX_J = 21;
-function planEtale(t0, n, maint = Date.now()){
-  const H = 3600000, lim = maint + PG_MAX_J * 24 * H - 10 * 60000, min = maint + 15 * 60000;
-  const D = Math.max(1, Math.floor((lim - t0) / (24 * H)) + 1);
-  if (n <= D) return Array.from({length: n}, (_, i) => new Date(t0 + i * 24 * H));
-  const h0 = new Date(t0).getHours() + new Date(t0).getMinutes() / 60, span = Math.max(3, Math.min(9, h0 - 10));
-  let R = 2; while (D + (R - 1) * D < n && R < 12) R++;
-  const out = [];
-  for (let k = 0; k < R && out.length < n; k++) {
-    const off = k ? Math.round(k * span / (R - 1) * 4) / 4 : 0;          // au quart d'heure
-    for (let d = k ? 1 : 0; d < D + (k ? 1 : 0) && out.length < n; d++) {
-      const t = t0 + ((d % D) * 24 - off) * H;
-      if (t >= min && t <= lim) out.push(new Date(t));
-    }
-  }
-  while (out.length < n) out.push(new Date(Math.min(lim, t0 + out.length * H)));   // (jamais en pratique : 60 cartes au plus)
-  return out;
-}
 function pgDates(){
   // 16 nov 2026 (Mathieu : « je ne comprends pas les 2 h, 6 h ; ca ne change rien dans le texte dessous ») : le rythme choisi
   // s'applique TOUJOURS ; « a la suite » commence apres la derniere annonce deja programmee, sinon a la date choisie
@@ -11768,16 +11774,6 @@ async function chargerForfait(){
   const ec = (location.hash || '#accueil').slice(1).split('/')[0];
   if (sportApp() === 'baseball' && !document.body.classList.contains('sport-bb') && window.VUES_BB && VUES_BB[ec]) route();
 }
-const AVANTAGES_PRO = () => [
-  [tt('Annonces illimitées depuis tes photos', 'Unlimited listings from your photos'), tt(`Gratuit : ${(S.forfait || {}).limites ? S.forfait.limites.annonces_mois : 5} par mois`, `Free: ${(S.forfait || {}).limites ? S.forfait.limites.annonces_mois : 5} per month`)],
-  [tt('Repère prix sur tout ton inventaire', 'Price check on your whole inventory'), tt('ton prix vs les mêmes cartes, d’un coup d’œil', 'your price vs the same cards, at a glance')],
-  [tt('Valeur d’une carte illimitée', 'Unlimited card values'), tt('Gratuit : 5 recherches par jour', 'Free: 5 searches per day')],
-  [tt('Tout le Radar SlabIQ, les meilleures cartes comprises', 'The full SlabIQ Radar, best cards included'), tt('Gratuit : 15 cartes, dont tes 3 meilleures', 'Free: 15 cards, including your 3 best')],
-  [tt('Analyse de breaks sur tous les produits', 'Break analysis on every product'), tt('Gratuit : 1 produit', 'Free: 1 product')],
-  [tt('Photos lues par l’IA illimitées', 'Unlimited AI photo reads'), ''],
-  [tt('Offres illimitées aux acheteurs intéressés', 'Unlimited offers to interested buyers'), tt('Gratuit : 3 par jour', 'Free: 3 per day')],
-  [tt('Prix eBay en automatique', 'Automatic eBay prices'), tt('ajustés chaque jour selon le marché, dans tes limites', 'adjusted daily to the market, within your limits')],
-  [tt('Le look Pro', 'The Pro look'), tt('les reflets de ta palette, partout dans l’app', 'your palette’s shine, all through the app')]];
 // 21 nov 2026 (Mathieu, fenetre « Go Pro » : « revoir le layout et le design, full Apple ; nos etudes et Apple ») : 9 lignes a
 // cocher, c'etait une liste a lire. Maintenant, comme les pages d'abonnement d'Apple : 3 avantages (une icone, un titre, une
 // ligne), puis UN petit tableau Gratuit / Pro (on compare d'un coup d'oeil, et on voit ce que le Gratuit garde pour toujours).
@@ -12782,7 +12778,6 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 // 19 nov 2026 (Mathieu : « comprendre en 1 seconde, visuellement leger ») : deux petites pastilles sur la photo, en haut a droite.
 // « ★ Clé » / « Culte » : un set tres collectionne (sets_cultes.py, pour tous) ; un trophee + % : la chance de series de l'equipe
 // (series.py, admin et Platine). Un tap explique en 2 lignes.
-const IC_TROPH = '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
 // 21 nov 2026 (Mathieu : « on fire, in a slump, buzz, etc. : les icones doivent toutes etre dans le meme format et style que
 // celui ecrit Key, un par-dessus l'autre, comme des badges ») : UNE seule forme de badge sur la photo du slab (une icone au
 // trait + un mot, la meme hauteur, le meme fond), empiles en haut a gauche. La couleur dit le sens.
@@ -14765,19 +14760,6 @@ const normQ = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g
 // sur la recherche (aucune donnee copiee)
 const lienFanatics = (q) => 'https://www.fanaticscollect.com/marketplace?type=WEEKLY' + (q ? '&q=' + encodeURIComponent(String(q).trim().slice(0, 60)) : '');
 const boutonFanatics = (q, style) => `<a class="lien-fc" href="${esc(lienFanatics(q))}" target="_blank" rel="noopener"${style ? ` style="${style}"` : ''}><span class="lien-fc-l">Fanatics Collect</span><span class="lien-fc-t">${tt('Enchères de la semaine', 'This week’s auctions')}${q ? ' · ' + esc(String(q).trim().slice(0, 40)) : ''}</span><i aria-hidden="true">↗</i></a>`;
-// 19 nov 2026 (Mathieu : « reduire la grosseur du titre et des cases de l'en-tete ; on ne voit pas assez les cartes, 3 rangees
-// au minimum ») : a l'ordinateur, l'en-tete du Radar tient sur UNE rangee (titre, onglets, recherche, $ ?) : la recherche y
-// est deplacee (ses gestes restent branches)
-// 19 nov 2026 (« l'info est empilee ») : tuiles couchees a l'ordi : les pastilles de la photo vont dans l'etiquette
-function coucherPastilles(racine){
-  if (!matchMedia('(min-width:1100px) and (min-height:640px)').matches || document.documentElement.classList.contains('tel-large')) return;
-  (racine || document).querySelectorAll(':is(#d-grille, .md-grille) .slab-u:not([data-pl])').forEach(t => {
-    t.dataset.pl = '1';
-    const ph = t.querySelector('.sd-ph'), lab = t.querySelector('.sd-lab'), trois = lab && lab.querySelector('.sd-3'); if (!ph || !lab || !trois) return;
-    const els = [...ph.querySelectorAll(':scope > .sd-cs, :scope > .sr-tag, :scope > .sd-fin, :scope > .sr-aut')]; if (!els.length) return;
-    const z = document.createElement('div'); z.className = 'bz-pl'; els.forEach(e => z.appendChild(e)); lab.insertBefore(z, trois);
-  });
-}
 // 19 nov 2026 (Mathieu : « pourquoi as-tu change le design slab 8 x 13,5 cm ? c'etait beaucoup plus beau ») : retour aux slabs debout ;
 // les tuiles couchees et le deplacement des pastilles sont retires (la fonction reste, inutilisee)
 function rangerRecherche(){
@@ -15699,7 +15681,6 @@ const DESC_IQ = () => ({acheter: descMarche('acheter'), vendre: descMarche('vend
   recrue: tt('Les recrues LNH de cette saison.', 'This season’s NHL rookies.'), en_hausse: tt('Ceux qui progressent le plus.', 'Those climbing the most.'),
   buzz: tt('Ceux que tout le monde cherche cette semaine.', 'Everyone’s searching for them this week.'), en_creux: tt('Bons joueurs en période difficile : à surveiller.', 'Good players in a rough patch: worth watching.'),
   top: tt('Leur cote de collection, plus un demi-cran s’ils sont en feu.', 'Their collector rating, plus half a step when on fire.'), legende: tt('Les icônes du hockey.', 'Hockey’s icons.')});
-const CATS_PRINC = ['acheter', 'vendre', 'en_feu', 'rebond', 'top'];
 const famCl = (l) => { const c = String(l || '')[0]; return c === 'A' ? 'fl-a' : c === 'B' ? 'fl-b' : c === 'C' ? 'fl-c' : 'fl-d'; };
 const CRIT_IQ = () => ({marche: tt('Marché de son équipe', 'Team market'), communaute: tt('Communauté', 'Community'), forme: tt('Forme', 'Form'), ascension: tt('Ascension', 'Rise'), rythme: tt('Rythme', 'Pace'), buzz: tt('Recherches', 'Searches'), notoriete: tt('Notoriété', 'Fame'),
   demande: tt('Demande', 'Demand'), actu: tt('Actualité', 'News'), legende: tt('Palmarès', 'Honours'), recrue: tt('Recrue', 'Rookie')});
@@ -16973,6 +16954,10 @@ function majVitre(){
   const h = b ? Math.round(b + 10) + 'px' : '0px'; if (v.style.height !== h) v.style.height = h;
 }
 addEventListener('scroll', majVitre, {passive: true}); addEventListener('resize', majVitre); addEventListener('hashchange', () => setTimeout(majVitre, 60));
+// 28 nov 2026 (nuit, fluidite) : pendant un defilement ou un changement de page, les reflets decoratifs s'arretent (html.defile)
+(() => { let t = 0; const H = document.documentElement;
+  const on = () => { if (!t) H.classList.add('defile'); else clearTimeout(t); t = setTimeout(() => { t = 0; H.classList.remove('defile'); }, 220); };
+  addEventListener('scroll', on, {passive: true}); addEventListener('touchmove', on, {passive: true}); addEventListener('hashchange', on); })();
 function rendreNouvelles(items){
   const z = $('#acc-news'); if (!z) return;
   // 21 nov 2026 (Mathieu : « aucun tips, rien que des nouvelles, pourquoi ? ») : une erreur (serveur occupe juste apres une mise a
@@ -17970,6 +17955,7 @@ function filtresBarreInv(){
   return (n || f === 'afinir' ? `<button class="chip chip-afinir ${f === 'afinir' ? 'on' : ''}" data-f="afinir">${LIB_FILTRE('afinir')}${n ? ` <b>${(S.nbAFinir || 0) + (S.lotGardeN || 0) || ''}</b>` : ''}</button>` : '')
     // 20 nov 2026 (Mathieu : « ou est parti l'onglet Bought et On eBay ? ») : les 5 filtres de tous les jours restent visibles
     + ['achetees', 'collection', 'listee', 'vendue'].map(k => `<button class="chip ${f === k ? 'on' : ''}" data-f="${k}">${LIB_FILTRE(k)}</button>`).join('')
+    + (f === 'achetees' ? triAchHtml() : '')
     + (autre || sp ? `<button class="chip on" id="i-plus-f">${autre ? LIB_FILTRE(f) : nomSport(sp)} ▾</button>`
       : `<button class="chip i-f-rond" id="i-plus-f" aria-label="${esc(tt('Plus de filtres', 'More filters'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.reglages}</svg></button>`);
 }
@@ -18070,7 +18056,25 @@ function tuilesVendues(){
   const b = $('#it-sans'); if (b && sans.length) { b.classList.toggle('on', S.filtreCle === 'sans');
     b.onclick = () => { vibrer(); const on = S.filtreCle !== 'sans'; S.filtreCle = on ? 'sans' : null; S.dortIds = on ? sans.map(c => c.id) : null; chargerInventaire(); }; }
 }
+// 27 nov 2026, 23 h 21 (Mathieu, l'onglet Inventaire au telephone : « trouve un autre design et emplacement pour le List now first et le
+// point d'interrogation ; il cree une rangee supplementaire pour rien ; fleche ? drop down ou menu iOS ? ») : le tri = un bouton rond (deux
+// fleches) dans la rangee des onglets ; le toucher ouvre le menu natif de l'iPhone (un <select> invisible par-dessus). Un point quand le
+// tri n'est pas celui de base. Le « ? » : toucher les 4 tuiles du haut.
+const TRIS_ACH = () => [['', tt('À mettre d’abord', 'List now first')], ['vieux', tt('Les plus anciennes', 'Oldest first')], ['recent', tt('Les plus récentes', 'Newest first')],
+  ['cout', tt('Prix payé', 'Price paid')], ['iq', tt('Score SlabIQ', 'SlabIQ score')], ...(S.achPropose ? [['profit', tt('Profit estimé', 'Est. profit')]] : [])];
+function triAchHtml(){
+  if (S.achTri == null) { try { S.achTri = localStorage.getItem('lr_ach_tri') || ''; } catch (e) { S.achTri = ''; } }
+  const T = TRIS_ACH(), k = T.some(t => t[0] === S.achTri) ? S.achTri : '', lib = (T.find(t => t[0] === k) || T[0])[1];
+  return `<label class="chip i-f-rond i-tri ${k ? 'actif' : ''}" aria-label="${esc(tt('Trier', 'Sort') + ' : ' + lib)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/></svg>
+    <select id="ach-tri" aria-label="${esc(tt('Trier', 'Sort'))}">${T.map(([v, t]) => `<option value="${v}" ${v === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+}
+function brancherTriAch(){
+  const at = $('#ach-tri'); if (!at) return;
+  at.onchange = () => { vibrer(); S.achTri = at.value; try { localStorage.setItem('lr_ach_tri', S.achTri); } catch (e) {}
+    const b = at.closest('.i-tri'); if (b) b.classList.toggle('actif', !!S.achTri); vueAchetees(); };
+}
 function brancherFiltresInv(){
+  brancherTriAch();
   $$('.i-filtres [data-f]').forEach(c => c.onclick = () => { if (S.filtreInv === c.dataset.f && !S.dortIds) return; vibrer();
     S.filtreInv = c.dataset.f; S.dortIds = null; S.filtreCle = null; $('.i-filtres').innerHTML = filtresBarreInv(); brancherFiltresInv();
     const z = $('#i-liste'); if (z) z.classList.add('i-charge');          // 11 nov 2026 : le changement se voit tout de suite
@@ -18569,10 +18573,9 @@ async function vueAchetees(){
   let L = (r.cartes || []).filter(x => !mots.length || (t => mots.every(m => t.includes(m)))(normQ([x.joueur, x.titre].join(' '))));
   const s = r.resume || {};
   // 21 nov 2026 (Mathieu, Achetées : « devrait nous donner une option de tri simple ») : un seul menu, 5 choix, garde sur l'appareil
-  const TRIS_ACH = [['', tt('À mettre d’abord', 'List now first')], ['vieux', tt('Les plus anciennes', 'Oldest first')], ['recent', tt('Les plus récentes', 'Newest first')],
-    ['cout', tt('Prix payé', 'Price paid')], ['iq', tt('Score SlabIQ', 'SlabIQ score')], ...(s.propose ? [['profit', tt('Profit estimé', 'Est. profit')]] : [])];
+  if (S.achPropose !== !!s.propose) { S.achPropose = !!s.propose; const t = $('.i-filtres .i-tri'); if (t) { t.outerHTML = triAchHtml(); brancherTriAch(); } }
   if (S.achTri == null) { try { S.achTri = localStorage.getItem('lr_ach_tri') || ''; } catch (e) { S.achTri = ''; } }
-  if (!TRIS_ACH.some(t => t[0] === S.achTri)) S.achTri = '';
+  if (!TRIS_ACH().some(t => t[0] === S.achTri)) S.achTri = '';
   { const n_ = (v, d) => v == null || isNaN(+v) ? d : +v;
     const cmp = {vieux: (a, b) => n_(b.jours, -1) - n_(a.jours, -1), recent: (a, b) => n_(a.jours, 1e9) - n_(b.jours, 1e9), cout: (a, b) => n_(b.cout, 0) - n_(a.cout, 0),
       iq: (a, b) => n_(b.score, -1) - n_(a.score, -1), profit: (a, b) => n_(b.profit, -1e9) - n_(a.profit, -1e9)}[S.achTri];
@@ -18581,19 +18584,17 @@ async function vueAchetees(){
   // 16 nov 2026 (Mathieu : « revoir le menu en haut : plus sexy, plus grosse ecriture, prism ; pas besoin des details en petite
   // ecriture ») : 4 tuiles prism, un mot et un chiffre ; la regle des 90 jours dans le « ? »
   const icA = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const kp = L.length ? `<div class="ach-k2">
+  const kp = L.length ? `<div class="ach-k2" id="ach-q" role="button" tabindex="0" aria-label="${esc(tt('Comment lire ces chiffres', 'How to read these numbers'))}">
       <div class="ak vert"><span class="ak-h"><span class="ak-i">${icA('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>')}</span><span class="ak-l">${tt('À mettre', 'List now')}</span></span><b class="ak-v">${s.maintenant || 0}</b></div>
       <div class="ak acc"><span class="ak-h"><span class="ak-i">${icA('<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/>')}</span><span class="ak-l">${tt('Prêtes', 'Ready')}</span></span><b class="ak-v">${s.pretes || 0}</b></div>
       <div class="ak bleu"><span class="ak-h"><span class="ak-i">${icA('<rect x="3.5" y="6" width="17" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>')}</span><span class="ak-l">${tt('Payé', 'Paid')}</span></span><b class="ak-v">${argentCourt(s.paye || 0)}</b></div>
-      ${s.propose ? `<div class="ak or"><span class="ak-h"><span class="ak-i">${icA('<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>')}</span><span class="ak-l">${tt('Profit estimé', 'Est. profit')}</span></span><b class="ak-v">${(s.profit >= 0 ? '+' : '−') + argentCourt(Math.abs(s.profit || 0))}</b></div>` : ''}</div>
-    <div class="ach-bar">${s.a_ajouter ? `<button class="ach-aj" id="ach-aj">+ ${tt(`Ajouter ${s.a_ajouter} achat${s.a_ajouter > 1 ? 's' : ''}`, `Add ${s.a_ajouter} purchase${s.a_ajouter > 1 ? 's' : ''}`)}</button>` : '<span></span>'}
-      <label class="ach-tri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/></svg><select id="ach-tri" aria-label="${esc(tt('Trier', 'Sort'))}">${TRIS_ACH.map(([k, t]) => `<option value="${k}" ${k === S.achTri ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-      <button class="md-iq-q" id="ach-q" aria-label="${esc(tt('Comment lire', 'How to read'))}">?</button></div>` : '';
+      ${s.propose ? `<div class="ak or"><span class="ak-h"><span class="ak-i">${icA('<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>')}</span><span class="ak-l">${tt('Profit est.', 'Est. profit')}</span></span><b class="ak-v">${(s.profit >= 0 ? '+' : '−') + argentCourt(Math.abs(s.profit || 0))}</b></div>` : ''}</div>
+    ${s.a_ajouter ? `<div class="ach-bar"><button class="ach-aj" id="ach-aj">+ ${tt(`Ajouter ${s.a_ajouter} achat${s.a_ajouter > 1 ? 's' : ''}`, `Add ${s.a_ajouter} purchase${s.a_ajouter > 1 ? 's' : ''}`)}</button></div>` : ''}` : '';
   z.innerHTML = kp + (L.length ? `<div class="grille-c">${L.map(tuileAchetee).join('')}</div>`
     : mots.length ? `<div class="vide">${tt('Aucune carte achetée pour', 'No bought card for')} « ${esc(S.rechInv)} »</div>`
     : `<div class="vide">${r.ebay ? tt('Aucune carte achetée en attente : tout est sur eBay ou dans ta collection.', 'No bought card waiting: everything is on eBay or in your collection.') : tt('Connecte ton compte eBay pour voir tes achats, ou ajoute le prix payé à tes cartes.', 'Connect your eBay account to see your purchases, or add the price paid to your cards.')}</div>`);
   const aj = $('#ach-aj'); if (aj) aj.onclick = () => { vibrer(); feuilleAchats(); };
-  const at = $('#ach-tri'); if (at) at.onchange = () => { vibrer(); S.achTri = at.value; try { localStorage.setItem('lr_ach_tri', S.achTri); } catch (e) {} vueAchetees(); };
+  brancherTriAch();
   const aq = $('#ach-q'); if (aq) aq.onclick = () => { vibrer(); popOuvrir(`<button class="pop-x" id="achq-x" aria-label="${esc(tt('Fermer', 'Close'))}">${ICONES.x || '×'}</button>
     <div class="pop-tete"><span class="pop-sur">${tt('Achetées', 'Bought')}</span><h3>${tt('Tes cartes achetées', 'Your bought cards')}</h3></div>
     <div class="pop-corps an-ampc"><p><b>${tt('À mettre', 'List now')}</b> · ${tt(`achetées il y a ${s.apres_j || 90} jours et plus, et en forte demande.`, `bought ${s.apres_j || 90}+ days ago, in high demand.`)}</p>
@@ -20871,19 +20872,6 @@ async function promoCarte(c, r){
   };
   peindre(r);
   if (!r) peindre(await API.annonce_promotion(c.id).catch(e => ({ok:false, erreur:e.message})));
-}
-// 5 nov 2026 (Mathieu : « quand je gagne des cartes, elles devraient se retrouver dans une zone achats de l'inventaire ») :
-// les achats et encans gagnes sur eBay (90 jours), un tap pour les mettre dans l'inventaire avec le vrai prix paye
-async function banniereAchats(){
-  const z = $('#i-achats'); if (!z) return;
-  const r = await API.achats_liste().catch(() => null);
-  // 5 nov 2026 (Mathieu : « ou est l'onglet achat ebay ? ») : la zone a un nom clair et reste visible meme quand tout est ajoute
-  if (!$('#i-achats') || !r || !r.ok || !(r.achats || []).length) { if (z) z.innerHTML = ''; return; }
-  const n = r.a_ajouter || 0, dep = r.depuis ? dateCourte(r.depuis) : '';
-  z.innerHTML = `<button class="acc-pil i-ach" id="i-ach-b"><span class="ap-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>
-    <span class="ap-t"><b>${tt('Mes achats eBay', 'My eBay purchases')}${n ? ` <em class="i-ach-n">${n}</em>` : ''}</b>
-    <small>${n ? tt(`${n} en cours d’ajout`, `${n} being added`) : tt('Ajoutés tout seuls avec le prix payé', 'Added automatically with the price paid')}${dep ? tt(` · avant le ${dep} : à la main`, ` · before ${dep}: by hand`) : ''}</small></span><i aria-hidden="true">›</i></button>`;
-  $('#i-ach-b').onclick = () => { vibrer(); feuilleAchats(); };
 }
 async function feuilleAchats(){
   ouvrirFeuille(`<h3>${tt('Mes achats eBay', 'My eBay purchases')}</h3><div id="fa-z">${roue}</div>`);
@@ -25290,7 +25278,6 @@ route();
 prechargerOnglets();
 /* I18N APP DEBUT */
 // 24 oct 2026 - langue et devise : gardees aussi sur le compte (memes choix sur tous tes appareils) + taux du jour
-function prefSauver(l, d){ return API.reglages_sauver({langue:l, devise:d}); }
 reglages().then(r => {
   let local = null; try { local = localStorage.getItem('lr_langue'); } catch (e) {}
   if (r && r.langue && !local) {

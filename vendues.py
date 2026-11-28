@@ -827,7 +827,48 @@ def _noter_erreur(q, err):
     _DERNIERE.update(erreur=err, le=time.time())
 
 
+# 28 nov 2026 (nuit, Mathieu : « la lenteur = notre mort ») : les piles du Radar (deals_liste 5 a 20 s) etaient presque toutes ICI :
+# une lecture de TOUTE la table des ventes (titre LIKE '%nom%') par deal, a chaque ouverture, puis le tri titre par titre. Les
+# archives grossissent une fois de temps en temps : les lignes lues pour un nom sont gardees 10 minutes, et le resultat pour une
+# carte aussi (le meme Radar rouvert, ou dix annonces du meme joueur, ne relisent plus rien).
+_ARCH_LIGNES = {}
+_ARCH_RES = {}
+ARCH_S = 600.0
+_ARCH_VERROU = threading.Lock()
+
+
+def _arch_cle(cib):
+    try:
+        return repr(sorted((str(k), repr(sorted(v)) if isinstance(v, (set, frozenset)) else repr(v)) for k, v in (cib or {}).items()))
+    except Exception:
+        return None
+
+
 def archives(cib, jours=365, max_=400, ignorer=()):
+    if _coupe():
+        return []
+    k = _arch_cle(cib)
+    try:
+        import base_ventes
+        import comptes
+        gen = (comptes.DONNEES, base_ventes.GEN[0])
+    except Exception:
+        gen = None
+    cle = (k, jours, max_, tuple(ignorer or ()), gen) if k is not None else None
+    if cle is not None:
+        e = _ARCH_RES.get(cle)
+        if e and time.monotonic() - e[0] < ARCH_S:
+            return [dict(v) for v in e[1]]
+    out = _archives0(cib, jours, max_, ignorer)
+    if cle is not None:
+        with _ARCH_VERROU:
+            if len(_ARCH_RES) > 4000:
+                _ARCH_RES.clear()
+            _ARCH_RES[cle] = (time.monotonic(), [dict(v) for v in out])
+    return out
+
+
+def _archives0(cib, jours=365, max_=400, ignorer=()):
     """7 nov 2026 (Mathieu : une Nazar Future Watch Auto Inscribed « aucune vente trouvee », 130point en a 6 : eBay et
     SoldComps ne montrent que les 90 derniers jours de ventes) : les ventes de la MEME carte gardees dans nos archives
     (base_ventes : chaque recherche y depose toutes ses ventes), jusqu'a un an. Rien n'est appele : aucun credit."""
@@ -844,13 +885,22 @@ def archives(cib, jours=365, max_=400, ignorer=()):
         ch = os.path.join(comptes.DONNEES, "base_ventes.sqlite")
         if not os.path.exists(ch):
             return []
-        base_ventes._cx().close()                           # les tables (une fois par processus)
-        c = sqlite3.connect(ch, timeout=3)                  # une lecture : jamais 30 s d'attente derriere une ecriture du chasseur
-        try:
-            l = c.execute("SELECT titre, prix, le, photo, url, offre FROM ventes WHERE le >= ? AND titre LIKE ? "
-                          "ORDER BY le DESC LIMIT ?", (depuis, "%" + nom[-1].lower() + "%", max_ * 5)).fetchall()
-        finally:
-            c.close()
+        cle_l = (ch, nom[-1].lower(), depuis, max_ * 5, base_ventes.GEN[0])
+        e = _ARCH_LIGNES.get(cle_l)
+        if e and time.monotonic() - e[0] < ARCH_S:
+            l = e[1]
+        else:
+            base_ventes._cx().close()                           # les tables (une fois par processus)
+            c = sqlite3.connect(ch, timeout=3)                  # une lecture : jamais 30 s d'attente derriere une ecriture du chasseur
+            try:
+                l = c.execute("SELECT titre, prix, le, photo, url, offre FROM ventes WHERE le >= ? AND titre LIKE ? "
+                              "ORDER BY le DESC LIMIT ?", (depuis, "%" + nom[-1].lower() + "%", max_ * 5)).fetchall()
+            finally:
+                c.close()
+            with _ARCH_VERROU:
+                if len(_ARCH_LIGNES) > 3000:
+                    _ARCH_LIGNES.clear()
+                _ARCH_LIGNES[cle_l] = (time.monotonic(), l)
     except Exception:
         return []
     out, vus = [], set()
@@ -1109,7 +1159,33 @@ def memes_annonce(titre, q=None, n=24, fond=False):
     return memes(titre, requete=False, n=n, fond=fond)
 
 
+_MC = {}
+MC_S = 180.0
+
+
 def memes_cache(titre, q=None, n=16, age_max=14 * 86400):
+    """Voir _memes_cache0 ; 28 nov 2026 (nuit, vitesse) : le resultat d'un titre est garde 3 minutes (le Radar, la fiche et
+    l'inventaire demandent souvent les memes cartes coup sur coup)."""
+    try:
+        import base_ventes
+        import comptes
+        gen = (comptes.DONNEES, base_ventes.GEN[0])
+    except Exception:
+        gen = None
+    cle = (str(titre or ""), str(q or ""), n, age_max, gen)
+    e = _MC.get(cle)
+    if e and time.monotonic() - e[0] < MC_S:
+        r = e[1]
+    else:
+        r = _memes_cache0(titre, q, n, age_max)
+        if len(_MC) > 4000:
+            _MC.clear()
+        _MC[cle] = (time.monotonic(), r)
+    return {**r, **({"ventes": [dict(v) for v in r["ventes"]]} if r.get("ventes") else {}),
+            **({"points": [list(p) for p in r["points"]]} if r.get("points") else {})}
+
+
+def _memes_cache0(titre, q=None, n=16, age_max=14 * 86400):
     """8 nov 2026 (Mathieu : « accelerer la vitesse a laquelle on voit les comps ») : les ventes de la MEME carte deja connues,
     SANS aucun appel (le cache des recherches, souvent rempli par le chasseur de deals, et nos archives) : la fiche les
     montre tout de suite, pendant que la vraie recherche se fait. -> {ventes, mediane, nb} (ventes vides si rien)."""

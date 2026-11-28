@@ -40,11 +40,22 @@ def ouvrir(req, *a, **k):
     return urllib.request.urlopen(req, *a, **k)
 
 
+_SURS = {}
+
+
 def chemin_sur(base, nom):
     """20 nov 2026 (Aikido « Potential file inclusion attack via reading file ») : un fichier de donnees reste DANS son dossier :
-    pas de chemin absolu, pas de « .. » ; sinon ValueError."""
-    base = os.path.realpath(base)
-    p = os.path.realpath(os.path.join(base, str(nom or "")))
-    if os.path.isabs(str(nom or "")) or not (p == base or p.startswith(base + os.sep)):
+    pas de chemin absolu, pas de « .. » ; sinon ValueError.
+    28 nov 2026 (vitesse : 2 realpath par lecture, lus dans les piles du Radar) : un (dossier, nom) deja accepte est garde."""
+    cle = (base, nom)
+    p = _SURS.get(cle)
+    if p is not None:
+        return p
+    b = os.path.realpath(base)
+    p = os.path.realpath(os.path.join(b, str(nom or "")))
+    if os.path.isabs(str(nom or "")) or not (p == b or p.startswith(b + os.sep)):
         raise ValueError("Chemin refusé : " + str(nom)[:80])
+    if len(_SURS) > 5000:
+        _SURS.clear()
+    _SURS[cle] = p
     return p

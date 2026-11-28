@@ -816,7 +816,7 @@ class Api:
     # ouvrait la base du compte sous le verrou commun a tout le serveur (et relisait le logo pour en faire l'empreinte). Ils
     # sont maintenant gardes 2 secondes par base ; toute ecriture (reglages_sauver, logo_sauver) vide la garde tout de suite.
     _REGL = {}
-    REGL_S = 2.0
+    REGL_S = 30.0         # 28 nov 2026 (nuit) : un seul processus et toute ecriture vide la garde : 30 s sans risque
 
     def _reglages_oublier(self):
         Api._REGL.pop(self.chemin_db, None)
@@ -2010,17 +2010,31 @@ class Api:
             if x.get("valeur_source") in Api.DEAL_ESTIMES:
                 continue
             t, v = str(x.get("titre") or ""), _float(x.get("valeur"))
+            # 28 nov 2026 (nuit, vitesse) : le verdict d'un titre a sa valeur est garde 15 min d'un Radar a l'autre
+            dq = Api._DQ.get((t, v)) if t and v else None
+            if dq is not None and time.monotonic() - dq[0] < Api.DQ_S:
+                if not dq[1]:
+                    continue
+                out.append(x)
+                continue
             if t and v and time.time() - t0 < delai_s:
                 try:
                     if t not in memo:
                         memo[t] = vendues.memes_cache(t, n=40, age_max=400 * 86400)
                     vc = memo[t] or {}
-                    if (vc.get("nb") or 0) >= 3 and vc.get("mediane") and v > 2.5 * float(vc["mediane"]):
+                    garde = not ((vc.get("nb") or 0) >= 3 and vc.get("mediane") and v > 2.5 * float(vc["mediane"]))
+                    if len(Api._DQ) > 20000:
+                        Api._DQ.clear()
+                    Api._DQ[(t, v)] = (time.monotonic(), garde)
+                    if not garde:
                         continue
                 except Exception:
                     pass
             out.append(x)
         return out
+
+    _DQ = {}
+    DQ_S = 900.0
 
     VERIF_CHER = 0.20
 
@@ -11395,7 +11409,7 @@ class Api:
 
     _PH_ACH_VUS = {}                               # {base du compte: {item_id: quand on l'a cherche dans les archives}}
 
-    def _photos_achats_locales(self, ids):
+    def _photos_achats_locales(self, ids, attendre=False):
         """14 nov 2026 (Mathieu : « pourquoi on n'a pas les photos ? on doit aller les chercher », dans « Achetees ») : eBay ne
         rend plus la photo d'une annonce terminee depuis plus de 90 jours. On la cherche chez nous, par son numero d'annonce :
         la watchlist, le Radar, les deals vus par le chasseur, nos archives de ventes (ta carte achetee est une vente).
@@ -11432,27 +11446,52 @@ class Api:
                 pass
         # 21 nov 2026 (vitesse : 2 a 4 s a CHAQUE ouverture d'« Achetees ») : chercher 60 numeros dans 800 000 archives lit toute
         # la table ; un numero deja cherche sans succes n'est recherche qu'aux 6 heures (les archives grossissent 1 fois/jour)
+        # 28 nov 2026 (nuit : encore 5 a 9 s par ouverture d'Inventaire apres chaque mise a jour, lu dans les piles) : cette lecture
+        # se fait maintenant EN FOND ; une photo trouvee est gardee avec l'achat et l'onglet se redessine seul (photos_en_route)
         vus = Api._PH_ACH_VUS.setdefault(self.chemin_db, {})
         m_ = time.time()
         reste = [i for i in ids if i not in out and m_ - vus.get(i, 0) > 6 * 3600][:60]
         for i in reste:
             vus[i] = m_
-        if reste:
-            try:
-                import base_ventes
-                c = base_ventes._cx()
-                try:
-                    q = " OR ".join("url LIKE ?" for _ in reste)
-                    for url, ph in c.execute(f"SELECT url, photo FROM ventes WHERE photo IS NOT NULL AND photo <> '' AND ({q}) LIMIT 200",
-                                             [f"%{i}%" for i in reste]):
-                        for i in reste:
-                            if i in str(url or "") and ok(ph):
-                                out.setdefault(i, ph)
-                finally:
-                    c.close()
-            except Exception as e:
-                print("Photos d'achats (archives) : " + repr(e)[:120], flush=True)
+        if reste and attendre:
+            out.update(self._photos_achats_archives(reste))
+        elif reste:
+            import comptes
+            comptes.fil(self._photos_achats_archives, reste, nom="photos-achats")
         if out:                                        # trouvee : gardee avec l'achat (plus besoin de chercher)
+            try:
+                with _verrou:
+                    c = self._db()
+                    try:
+                        self._achats_table(c)
+                        c.executemany("UPDATE achats_ebay SET photo=? WHERE item_id=? AND (photo IS NULL OR photo='' OR photo='-')",
+                                      [(ph, i) for i, ph in out.items()])
+                        c.commit()
+                    finally:
+                        c.close()
+            except Exception:
+                pass
+        return out
+
+    def _photos_achats_archives(self, reste):
+        """La photo d'achats introuvables ailleurs, cherchee dans nos archives de ventes par numero d'annonce (en fond)."""
+        ok = lambda u: isinstance(u, str) and u.startswith("http")
+        out = {}
+        try:
+            import base_ventes
+            c = base_ventes._cx()
+            try:
+                q = " OR ".join("url LIKE ?" for _ in reste)
+                for url, ph in c.execute(f"SELECT url, photo FROM ventes WHERE photo IS NOT NULL AND photo <> '' AND ({q}) LIMIT 200",
+                                         [f"%{i}%" for i in reste]):
+                    for i in reste:
+                        if i in str(url or "") and ok(ph):
+                            out.setdefault(i, ph)
+            finally:
+                c.close()
+        except Exception as e:
+            print("Photos d'achats (archives) : " + repr(e)[:120], flush=True)
+        if out:
             try:
                 with _verrou:
                     c = self._db()
@@ -12369,7 +12408,8 @@ class Api:
     # et la requete tombait. Maintenant : au plus VAL_BUDGET_S de calcul par requete ; le reste se calcule en arriere-plan
     # (un seul fil, doucement) et apparait a la prochaine ouverture. Les valeurs sont gardees 1 h (ventes en cache : 3 jours).
     VAL_CACHE_S = 3600
-    VAL_BUDGET_S = 0.2                 # 4 nov 2026 (vitesse) : le reste se calcule en fond
+    VAL_BUDGET_S = 0.0                 # 4 nov 2026 (vitesse) : le reste se calcule en fond. 28 nov 2026 : rien dans la requete (un seul
+    #                                    calcul prenait parfois 3 s) ; server._radar_chaud les prepare toutes les 5 minutes
     _VAL_FIL = {"en_cours": False}
 
     @classmethod

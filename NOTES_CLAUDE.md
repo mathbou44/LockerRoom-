@@ -1881,3 +1881,45 @@ Mis à jour le 20 nov 2026 (transfert vers un nouveau compte Claude).
 - BOGUE TROUVÉ : la médiane 3 mois livrée à 22 h 29 ne sortait RIEN pour un compte Pro (vendues._coupe -> comps_permis = admin/Platine).
   lockerroom._comp_pro_ouvert() (fil local) ouvre le verrou pour CE geste seulement (mediane_3mois, comp_rapide, la recherche d'avance) ;
   tout le reste des comps reste admin/Platine. comp_rapide et mediane_3mois ajoutés aux gestes lourds (_LOURDS : plafond par minute).
+- 23 h 12 (l'écran « Ta carte ») : au téléphone, les deux tuiles descendent jusqu'à la barre du bas (camRemplir : hauteur mesurée,
+  refaite au redimensionnement ; l'ordi ne change pas). Comp rapide : « Scanne la carte : ses ventes et sa médiane ». L'appareil
+  photo du menu touché DEPUIS la page photo (#vendre…) repart des deux tuiles (V2 vidé, comme un refresh) ; venu d'une autre page,
+  il reprend où on était.
+- 23 h 21 (onglet Inventaire au téléphone : « List now first et le ? créent une rangée de plus pour rien ; flèche ? menu iOS ? ») : le tri =
+  un bouton rond (deux flèches) dans la rangée des onglets, à gauche du bouton des filtres ; un <select> invisible par-dessus ouvre le menu
+  natif de l'iPhone (triAchHtml / brancherTriAch ; TRIS_ACH() global, S.achPropose pour « Profit estimé »). Un point lavande quand le tri
+  n'est pas celui de base. Le « ? » : toucher les 4 tuiles du haut (.ach-k2 role=button). La rangée ach-bar ne reste que pour
+  « + Ajouter N achats ». La rangée des onglets tient sans glisser de 360 à 430 px, en français et en anglais.
+- 23 h 28 : la tuile « Profit estimé » s'écrit « Profit est. » en français (« esti », coupé, c'est un sacre : jamais ça).
+
+## p145 — nuit du 27 au 28 nov 2026 : la vitesse (« la lenteur = notre mort »), le code mort, la fluidité, le grading
+- Mesuré dans les journaux de Render (« Lent : » et « Pile : ») : deals_liste 5 à 20 s, achetees_tableau 4 à 12 s, accueil jusqu'à
+  17 s quand l'app ouvre ~13 appels d'un coup, annonce_detail 2 à 7 s. Les piles disaient où : (1) vendues.archives (une lecture de
+  toute la table des ventes « titre LIKE '%nom%' » par deal, puis le tri titre par titre), (2) catalogue (un realpath par fichier et
+  par produit cherché : charger parcourait tous les fichiers pour chaque produit), (3) le calcul en direct de la valeur des encans
+  suivis, (4) la photo des achats cherchée dans 2 M de ventes à chaque ouverture après une mise à jour, (5) reglages_lire sous le verrou.
+- Fait : vendues.archives garde 10 min les lignes lues par nom et le résultat par carte (repart à neuf après une recherche d'un
+  utilisateur : base_ventes.GEN) ; memes_cache gardé 3 min ; _deals_qualite garde son verdict 15 min (Api._DQ) ; catalogue : la liste
+  des fichiers 3 s, chaque chemin vérifié une fois (_REEL), charger(pid) va droit à son fichier (_PID ; catalogue.oublier() après un
+  ajout/retrait) ; reseau.chemin_sur garde les chemins acceptés ; chances._lire relit la date du fichier au plus 1 fois/s ;
+  REGL_S 2 -> 30 s (un seul processus, toute écriture vide la garde) ; VAL_BUDGET_S 0 (rien dans la requête) ; server._radar_chaud :
+  toutes les 5 min, quand aucun client n'attend, juge les deals et valorise les encans suivis d'avance ; _photos_achats_locales :
+  les archives lues EN FOND (comptes.fil), la photo gardée avec l'achat (attendre=True pour les tests).
+  Banc sur la copie des ventes (1,97 M) : une carte rare = 1,1 s de lecture ; ensuite 0,01 s.
+- Interface : les reflets décoratifs (bande Pro, badge PRO, logo, nom, titre, Radar) s'arrêtent pendant un défilement ou un changement
+  de page (html.defile, 0,22 s) ; l'ampoule de la guirlande n'anime plus son ombre (opacité seulement). Mesure (mesure.py, iPhone x4
+  plus lent) : gels 987 -> 582 ms, images perdues 49 -> 34 sur 22 gestes.
+- Code mort retiré : planEtale, AVANTAGES_PRO, coucherPastilles, banniereAchats, prefSauver, vitrineComp (+ V2.comp et le CSS .vitrine),
+  PG_MAX_J, IC_TROPH, CATS_PRINC. Les fonctions Python « jamais appelées » de server.py sont des routes (décorateurs) : gardées.
+- À grader (« personne ne doit être meilleur que nous ») : la correspondance titre -> carte mesurée tient (98,5 % de 6 074 titres raw ;
+  les ratés sont d'autres numéros = d'autres cartes). Ce qui retient la pastille : le garde-fou de la chance (CHANCE_REALISTE 0,7).
+  Banc (mois gardés oct 2025 -> avr 2026, puis mai-juin 2026), acheteur, confiance >= 0,85 :
+    k=0,7 (en service) : 32 pastilles, tenue 96,9 % (>= 89,5) | mai-juin 23, 95,7 % (>= 86,4)
+    k=1,0             : 54, 94,4 % (>= 88,0)                  | 37, 97,3 % (>= 92,3)
+    k=1,2             : 58, 94,8 % (>= 88,7)                  | 42, 97,6 % (>= 92,7)
+  Gauthier Young Guns 2024-25 (raw 43 $, PSA 10 498 $) : seuil 29 % de 10 nécessaires, 0,7 x part des 10 vendus ≈ 20 % -> pas de pastille.
+  DÉCISION À PRENDRE PAR MATHIEU (règle d'argent : pas changée la nuit) : passer CHANCE_REALISTE à 1,2 (environ 1,8 fois plus de
+  pastilles, la tenue récente meilleure). Fichiers : /tmp/ag_passe/garde_k.py et garde_k.json (pas dans le dépôt).
+- 28 nov, 8 h 45 (Mathieu : « Go ») : CHANCE_REALISTE 0,7 -> 1,2, a_grader.VERSION 7. Une liste de la version 6 (mêmes mesures) n'est pas
+  cachée : lire() la convertit en mémoire (_de_v6 : grader/grader_p rejugés, index ok/okp par _ok_court, n_grader) ; la liste de la
+  semaine suivante s'écrit en v7. Rapport Docs mis à jour (section « 28 novembre : le garde-fou passe de 0,7 à 1,2 »).

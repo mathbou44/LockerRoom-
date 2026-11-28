@@ -50,7 +50,7 @@ JOURS = 365                          # 26 nov, 18 h 50 (Mathieu : « besoin de p
 RAW_MIN = 5
 P10_MIN = 5                          # 4 -> 5 des le premier essai : a 4 ventes, une PSA 10 d'une autre parallele suffit a fausser la mediane
 P9_MIN = 3
-VERSION = 6                          # 2 = la regle des 60 derniers jours (26 nov) ; 3 = les titres ecrits comme l'etiquette PSA ; 4 = 12 mois, les fausses raw jetees ; 5 = la pastille « A grader » (27 nov) ;
+VERSION = 7                          # 2 = la regle des 60 derniers jours (26 nov) ; 3 = les titres ecrits comme l'etiquette PSA ; 4 = 12 mois, les fausses raw jetees ; 5 = la pastille « A grader » (27 nov) ;
                                      # une liste d'une autre version est refaite seule
 NUM_MIN = 5                          # titre « etiquette » : la carte doit deja avoir 5 ventes qui disent ce numero...
 NUM_NOTE_MIN = 3                     # ... dont 3 de la meme note, et le prix doit etre de 0,4 a 2,5 fois leur mediane
@@ -111,7 +111,11 @@ CONFIANCE_MIN = 0.85
 #    PSA 10 2 543 $) avait 98 % de confiance alors que 8 % seulement de ses gradees vendues sont des 10. La part de 10 qu'il faut ne doit
 #    pas depasser CHANCE_REALISTE x la part des 10 parmi les gradees vendues de la carte (reduite : on revend plus souvent un 10 qu'un 8,
 #    comme grader.py). Mois gardes : la promesse a tenu 97 % (acheteur, borne basse 89 %) et 99 % (deja a soi, borne basse 98 %).
-CHANCE_REALISTE = 0.7
+CHANCE_REALISTE = 1.2
+# 6. 28 nov 2026, 8 h 45 (Mathieu : « Go », sur le banc de la nuit) : le garde-fou passe de 0,7 a 1,2. Rejoue sur les memes mois, acheteur,
+#    confiance >= 0,85 : oct 2025 -> avr 2026 : 32 -> 58 pastilles, tenue 96,9 % -> 94,8 % (borne basse 89,5 -> 88,7) ; mai-juin 2026 :
+#    23 -> 42 pastilles, tenue 95,7 % -> 97,6 % (borne basse 86,4 -> 92,7). Deja a soi : 120 -> 146 (99,2 -> 97,3 %), 75 -> 86 (98,7 -> 97,7 %).
+#    VERSION 7 ; une liste de la version 6 (memes mesures) est reprise telle quelle, ses pastilles rejugees avec la nouvelle regle.
 VARIABLES = ("marge9", "seuil", "marge10", "cout", "marge_n10", "age", "n10", "c10", "et10", "et_raw", "elan", "part10", "part9", "fenetre",
              "a9", "elan_joueur", "n_cartes_joueur", "saisons", "young_guns")
 _MODELE = {"v": None, "essaye": False}
@@ -856,11 +860,36 @@ def lire():
         v = {}
     # 27 nov 2026, 18 h 20 : une liste faite par une AUTRE version de la regle n'est jamais montree (ses pastilles suivaient l'ancienne
     # regle) : rien jusqu'a ce que la nouvelle soit calculee (refaire_si_besoin la refait au premier tour de la boucle)
+    if v and v.get("version") == 6 and VERSION == 7:
+        v = _de_v6(v)
     if v and v.get("version") != VERSION:
         v = {"version": v.get("version")}
     with _verrou:
         _MEM.update(mtime=mt, v=v)
     return v
+
+
+def _ok_court(e, proprio=False):
+    """La pastille d'une carte de l'index (sa forme courte), jugee avec la regle d'aujourd'hui (meme formule que vaut_grader)."""
+    try:
+        g, c, s_ = e.get("g10p" if proprio else "g10"), e.get("cp" if proprio else "c"), e.get("sp" if proprio else "s")
+        return (g is not None and c is not None and s_ is not None and float(g) >= PASTILLE_PROFIT and float(c) >= CONFIANCE_MIN
+                and float(s_) <= CHANCE_REALISTE * float(e.get("pt") or 0.0))
+    except (TypeError, ValueError):
+        return False
+
+
+def _de_v6(v):
+    """28 nov 2026 : la liste de la version 6 a les memes mesures ; seul le garde-fou de la chance change (0,7 -> 1,2). Ses pastilles sont
+    rejugees en memoire, a chaque lecture du fichier ; la liste suivante (chaque semaine) s'ecrit en version 7. Rien ne disparait."""
+    for x in v.get("cartes") or []:
+        x["grader"], x["grader_p"] = vaut_grader(x), vaut_grader(x, proprio=True)
+    idx = v.get("index") or []
+    for e in idx:
+        e["ok"], e["okp"] = _ok_court(e), _ok_court(e, proprio=True)
+    if idx:
+        v["n_grader"] = sum(1 for e in idx if e["ok"])
+    return {**v, "version": VERSION, "converti_de": 6}
 
 
 def lancer():

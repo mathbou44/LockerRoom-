@@ -84,20 +84,29 @@ import base_ventes, watchlist
 c = watchlist._cx(api); c.execute("INSERT OR REPLACE INTO watchlist (item_id, titre, photo) VALUES ('123456789012', 't', 'https://i.ebayimg.com/w.jpg')"); c.commit(); c.close()
 base_ventes.noter("joe ordinaire young guns", [{"titre": "x", "prix": 12, "le": "2026-08-01", "photo": "https://i.ebayimg.com/v.jpg",
                                                  "url": "https://www.ebay.ca/itm/987654321098"}], sport="hockey")
-ph = api._photos_achats_locales(["123456789012", "987654321098", "111"])
+ph = api._photos_achats_locales(["123456789012", "987654321098", "111"], attendre=True)
 assert ph == {"123456789012": "https://i.ebayimg.com/w.jpg", "987654321098": "https://i.ebayimg.com/v.jpg"}, ph
+# 28 nov 2026 (nuit, vitesse) : sans attendre, la reponse part tout de suite avec ce qui est deja chez nous ; les archives sont lues
+# en fond (un fil), et la photo trouvee est gardee avec l'achat
+lockerroom.Api._PH_ACH_VUS.clear()
+import threading as _th, time as _tm
+ph = api._photos_achats_locales(["123456789012", "987654321098"])
+assert ph == {"123456789012": "https://i.ebayimg.com/w.jpg"}, ph
+for _f in [f for f in _th.enumerate() if f.name == "photos-achats"]:
+    _f.join(5)
+lockerroom.Api._PH_ACH_VUS.clear()
 print("PHOTOS LOCALES OK")
 # 21 nov 2026 (vitesse) : un numero cherche sans succes dans les archives n'est pas recherche a chaque ouverture (6 heures)
 _vrai_cx = base_ventes._cx; _n_cx = []
 base_ventes._cx = lambda *a, **k: (_n_cx.append(1), _vrai_cx(*a, **k))[1]
 try:
-    assert api._photos_achats_locales(["555555555555"]) == {} and len(_n_cx) == 1
-    assert api._photos_achats_locales(["555555555555"]) == {} and len(_n_cx) == 1, "pas deux fois de suite"
-    assert api._photos_achats_locales(["555555555555", "666666666666"]) == {} and len(_n_cx) == 2, "un nouveau numero : cherche"
+    assert api._photos_achats_locales(["555555555555"], attendre=True) == {} and len(_n_cx) == 1
+    assert api._photos_achats_locales(["555555555555"], attendre=True) == {} and len(_n_cx) == 1, "pas deux fois de suite"
+    assert api._photos_achats_locales(["555555555555", "666666666666"], attendre=True) == {} and len(_n_cx) == 2, "un nouveau numero : cherche"
     lockerroom.Api._PH_ACH_VUS.clear()                      # 6 heures plus tard (ou un redemarrage)
     base_ventes.noter("joe ordinaire young guns", [{"titre": "y", "prix": 15, "le": "2026-08-02", "photo": "https://i.ebayimg.com/z.jpg",
                                                      "url": "https://www.ebay.ca/itm/555555555555"}], sport="hockey")
-    assert api._photos_achats_locales(["555555555555"]) == {"555555555555": "https://i.ebayimg.com/z.jpg"}
+    assert api._photos_achats_locales(["555555555555"], attendre=True) == {"555555555555": "https://i.ebayimg.com/z.jpg"}
 finally:
     base_ventes._cx = _vrai_cx
 print("PHOTOS LOCALES : PAS DE RECHERCHE REPETEE OK")

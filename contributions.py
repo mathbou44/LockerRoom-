@@ -169,4 +169,5 @@ def retirer(pid):
         return {"ok": False, "erreur": "Ce produit n’a pas été ajouté par un utilisateur"}
     _deplacer(ch, "retire-" + os.path.basename(ch))
     catalogue._CACHE.pop(ch, None)
+    catalogue.oublier()
     return {"ok": True}

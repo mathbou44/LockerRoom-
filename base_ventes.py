@@ -201,9 +201,13 @@ def noter_plus_tard(q, ventes, sport=None):
         return noter(q, ventes, sport)
 
 
+GEN = [0]        # 28 nov 2026 : monte apres chaque ecriture d'un geste de l'utilisateur (vendues.archives : sa memoire repart a neuf)
+
+
 def _noter_sur(q, ventes, sport):
     try:
         noter(q, ventes, sport)
+        GEN[0] += 1
     except Exception as e:
         print("Archives (plus tard) : " + repr(e), flush=True)
 

@@ -2520,6 +2520,7 @@ def _rechauffer_worker():
                 deals.valide(g)
             api.catalogue_liste()
             print(f"Rechauffage du worker (pid {os.getpid()}) : deals et catalogue prets", flush=True)
+            threading.Thread(target=_radar_chaud, daemon=True, name="radar-chaud").start()
             # 21 nov 2026 (suivi vitesse) : le calcul d'un break est garde 20 min EN MEMOIRE ; le rechauffage des breaks tournait
             # dans le maitre, donc le worker calculait quand meme le premier break demande par un client (jusqu'a 15 s le matin).
             # Les 12 produits les plus recents, doucement (apres 4 min, 20 s entre chaque, jamais pendant qu'un client attend).
@@ -2537,6 +2538,37 @@ def _rechauffer_worker():
             print(f"Rechauffage du worker (pid {os.getpid()}) : {n_b} breaks prets", flush=True)
     except Exception as e:
         print("Rechauffage du worker : " + repr(e)[:200], flush=True)
+
+
+RADAR_CHAUD_S = int(os.environ.get("LR_RADAR_CHAUD_S") or 300)
+
+
+def _radar_chaud():
+    """28 nov 2026 (nuit, Mathieu : « on doit etre le plus rapide possible partout ; la lenteur = notre mort ») : le Radar (deals_liste)
+    prenait 5 a 20 s, presque tout dans le jugement de chaque deal (ses ventes deja connues) et la valeur des encans suivis. Toutes les
+    5 minutes, quand aucun client n'attend, le worker juge d'avance les deals du moment et valorise les encans suivis : l'ecran ne
+    fait plus que lire ce qui est pret."""
+    import lockerroom
+    while True:
+        try:
+            with comptes.systeme():
+                import deals as _d
+                dd = _d.lire_vite() or {}
+                items = [x for x in [*(dd.get("deals") or []), *(dd.get("pres") or [])] if isinstance(x, dict)]
+                t0, n = time.time(), 0
+                for i in range(0, len(items), 15):
+                    _attendre_calme(20)
+                    lockerroom.Api._deals_qualite(items[i:i + 15], delai_s=30)
+                    n += len(items[i:i + 15])
+                suivis = [x for x in (dd.get("suivis") or []) if isinstance(x, dict) and not x.get("valeur")]
+                for i, x in enumerate(suivis[:600]):
+                    if i % 10 == 0:
+                        _attendre_calme(20)
+                    lockerroom.Api._valeur_en_cache(x, calculer=True)
+                print(f"Radar chaud : {n} deals juges, {min(len(suivis), 600)} encans suivis valorises en {time.time() - t0:.0f} s", flush=True)
+        except Exception as e:
+            print("Radar chaud : " + repr(e)[:200], flush=True)
+        time.sleep(RADAR_CHAUD_S)
 
 
 def _worker_assurer():

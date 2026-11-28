@@ -15,12 +15,12 @@ import a_grader as ag
 # ---- 1. la regle (une seule)
 v = ag.vaut_grader
 # v6 : au moins 40 $ si elle revient 10 ET une confiance d'au moins 85 % que la promesse tienne au retour de PSA
-B = {"seuil": 0.10, "seuil_p": 0.05, "c10": 10, "c9": 8, "c8": 2, "c7": 0}            # 50 % des gradees vendues sont des 10 : x 0,7 = 35 %
+B = {"seuil": 0.10, "seuil_p": 0.05, "c10": 10, "c9": 8, "c8": 2, "c7": 0}            # 50 % des gradees vendues sont des 10 : x 1,2 = 60 %
 assert v(dict(B, reste10=500, conf=0.9)) and v(dict(B, reste10=40, conf=0.85))
 assert not v(dict(B, reste10=39.9, conf=0.99)), "moins de 40 $ si elle revient 10 : pas la peine"
 assert not v(dict(B, reste10=900, conf=0.84)) and not v(dict(B, reste10=900, conf=None)), "pas assez sur"
 assert v(dict(B, reste10_p=60, conf_p=0.9), proprio=True) and not v(dict(B, reste10=60, conf=0.9), proprio=True), "la carte deja a soi : ses propres chiffres"
-assert v(dict(B, reste10=500, conf=0.99, seuil=0.35)) and not v(dict(B, reste10=500, conf=0.99, seuil=0.36)), "garde-fou : 0,7 x 50 % des 10 vendues"
+assert v(dict(B, reste10=500, conf=0.99, seuil=0.60)) and not v(dict(B, reste10=500, conf=0.99, seuil=0.61)), "garde-fou : 1,2 x 50 % des 10 vendues (28 nov)"
 assert not v(dict(B, reste10=1800, conf=0.98, seuil=0.14, c10=5, c9=14, c8=34, c7=9)), "la Gretzky 1987 : 8 % de 10 parmi les gradees vendues"
 assert not v(dict(B, reste10=500, conf=0.99, seuil=None)), "elle perd meme en 10"
 assert not v({}) and not v({"reste10": "x"})
@@ -142,7 +142,7 @@ try:
     assert lockerroom.Api.a_grader_annonces(Faux(), "x y", 2024)["ok"] is False and lockerroom.Api.a_grader_annonces(Faux(), "a b c", "abc")["ok"] is False
 finally:
     ebay_compte.rechercher = vrai
-for bout in ("async function agVente(x){", "API.a_grader_annonces(x.q, x.annee, x.num, x.serie)", "agVente(x); };", "const SANS_EFFET = new Set(['a_grader_annonces', ",
+for bout in ("async function agVente(x){", "API.a_grader_annonces(x.q, x.annee, x.num, x.serie)", "agVente(x); };", "'mediane_3mois', 'a_grader_annonces', ",
              "Aucune raw de cette carte en vente en ce moment.", "target=\"_blank\" rel=\"noopener\"", '<div class="agv" id="ag-v">'):
     assert bout in app, bout
 print("PASTILLE A GRADER OK (en vente)")

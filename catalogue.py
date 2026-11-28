@@ -11,6 +11,7 @@ combien de chaque sorte sortent par boite, et calcule la liste de prix.
                           attendus dans N boites
 """
 import json
+import time
 from datetime import datetime
 import os
 import re
@@ -25,7 +26,31 @@ def dossier_ajouts():
     return os.path.join(base, "catalogue_ajouts")
 
 
+# 28 nov 2026 (nuit, Mathieu : « la lenteur = notre mort ») : les piles du serveur montraient le catalogue relu a chaque geste
+# (accueil, Radar, admin) : un realpath par fichier ET par produit cherche (charger parcourait tous les fichiers pour chacun).
+# La liste des fichiers est gardee 3 s, chaque chemin n'est verifie qu'une fois, et charger(pid) va droit a son fichier.
+_FICH = {"t": 0.0, "l": None}
+_FICH_S = 3.0
+_REEL = {}
+_PID = {"fs": None, "idx": {}}
+
+
+def oublier():
+    """Apres un ajout, un retrait ou un deplacement de fichier : la liste est relue au prochain appel."""
+    _FICH.update(t=0.0, l=None)
+    _PID.update(fs=None, idx={})
+
+
 def _fichiers():
+    l = _FICH["l"]
+    if l is not None and time.monotonic() - _FICH["t"] < _FICH_S:
+        return list(l)
+    l = _fichiers0()
+    _FICH.update(t=time.monotonic(), l=l)
+    return list(l)
+
+
+def _fichiers0():
     """Chemins des produits ; un produit importe remplace celui livre avec l'app (meme nom de fichier)."""
     out = {}
     for d in (DOSSIER, dossier_ajouts()):
@@ -48,9 +73,17 @@ def _fichiers():
 
 
 def _dans(chemin, *bases):
-    """18 nov 2026 (Aikido, inclusion de fichier) : le chemin reel reste DANS un des dossiers permis."""
-    r = os.path.realpath(chemin)
-    return any(r == os.path.realpath(b) or r.startswith(os.path.realpath(b) + os.sep) for b in bases)
+    """18 nov 2026 (Aikido, inclusion de fichier) : le chemin reel reste DANS un des dossiers permis.
+    28 nov 2026 : chaque (chemin, dossiers) n'est resolu qu'une fois par processus (le meme texte donne la meme reponse)."""
+    cle = (chemin, bases)
+    v = _REEL.get(cle)
+    if v is None:
+        r = os.path.realpath(chemin)
+        v = any(r == os.path.realpath(b) or r.startswith(os.path.realpath(b) + os.sep) for b in bases)
+        if len(_REEL) > 20000:
+            _REEL.clear()
+        _REEL[cle] = v
+    return v
 
 
 def _lire(chemin):
@@ -77,6 +110,7 @@ def enregistrer_ajout(prod):
                   f, ensure_ascii=False, indent=1)
     os.replace(tmp, chemin)
     _CACHE.pop(chemin, None)
+    oublier()
     return chemin
 
 
@@ -322,17 +356,42 @@ def etat_cotes(prod):
 
 
 def charger(pid):
+    fs = _fichiers()
+    if _PID["fs"] != fs:                     # 28 nov 2026 : l'index id -> fichier, refait quand la liste des fichiers change
+        idx = {}
+        for f in fs:
+            try:
+                idx.setdefault(_lire(f).get("id"), f)
+            except (OSError, ValueError):
+                continue
+        _PID.update(fs=fs, idx=idx)
+    f = _PID["idx"].get(pid)
+    if f is not None:
+        try:
+            d = _lire(f)
+        except (OSError, ValueError):
+            d = None
+        if d is not None and d.get("id") == pid:
+            return _charger_pret(d) if d.get("cartes") else None
+        oublier()                            # le fichier a change d'id ou a disparu : la recherche complete, une fois
     for f in _fichiers():
-        d = _lire(f)
+        try:
+            d = _lire(f)
+        except (OSError, ValueError):
+            continue
         if d.get("id") == pid and d.get("cartes"):
-            if "_par_se" not in d or "_taux" not in d:
-                par = {}
-                for c in d["cartes"]:
-                    par.setdefault(c.get("sous_ensemble"), []).append(c)
-                taux = taux_par_boite(d)          # 27 oct 2026 (revue) : calcules d'abord, poses ensemble (autre fil : pas de KeyError)
-                d.update(_taux=taux, _par_se=par)
-            return d
+            return _charger_pret(d)
     return None
+
+
+def _charger_pret(d):
+    if "_par_se" not in d or "_taux" not in d:
+        par = {}
+        for c in d["cartes"]:
+            par.setdefault(c.get("sous_ensemble"), []).append(c)
+        taux = taux_par_boite(d)          # 27 oct 2026 (revue) : calcules d'abord, poses ensemble (autre fil : pas de KeyError)
+        d.update(_taux=taux, _par_se=par)
+    return d
 
 
 _LISTE = {"cle": None, "l": []}
