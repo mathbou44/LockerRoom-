@@ -1951,3 +1951,7 @@ Mis à jour le 20 nov 2026 (transfert vers un nouveau compte Claude).
 - 10 h 32 (Inventaire à l'ordi : « la barre de recherche est drôlement positionnée ; mieux utiliser l'espace, peut-être moins en
   prendre ») : ≥ 1100 px, UNE rangée : titre, filtres (jamais rétrécis), un espace, la recherche à droite (180 à 520 px), ⋯ et + ;
   les tuiles dessous. Avant, la recherche commençait à la largeur des filtres de la 2e rangée.
+- 11 h 06 (Mathieu, la fenêtre SlabIQ au cell : « j'adore ; mais sur une page, pas de scroll ») : au cell (< 900 px), la même
+  fenêtre en plus serré : cadran 78 px, « 6× » 50–64 px, les 3 preuves sur UNE rangée, « Comment il pense » en rangées basses.
+  Écran de 760 px de haut et moins : les titres seulement ; 700 px et moins (SE) : sans la légende sous les lettres. Vérifié
+  sans défilement : iPhone 15, 15 Pro Max, SE, en français et en anglais. L'ordi ne change pas.
