@@ -2059,3 +2059,11 @@ Test : tests/test_audit_28nov.py.
   anciennes cartes d'exemple (sans photo) et les cartes source='demo', ajoute les 6 (source='demo'). _DEMO_V = 2 : un compte
   démo déjà créé les reçoit à sa prochaine entrée (comptes.maj demo_v). Coûts et prix demandés = des exemples (pas d'eBay).
 - Test : test_audit_28nov (section 9) ; test_demo_apple passe.
+
+## p163 — 29 nov 2026 · Retouches vues sur les captures App Store de Mathieu (iPhone 14 Pro Max)
+- Comp rapide : la tuile « ≈ valeur pondérée » est TOUJOURS à côté de la vente (Mathieu : « je pensais que tu avais ajouté une
+  tuile à côté »). 2 ventes suffisent (avant 3) et la tuile dit « pondérée · N ventes » ; avec 1 seule vente, une tuile grise
+  « — · 1 seule vente ». Ex. Dustin Wolf (81, 123, 427 $ : 427 écarté, > 2× la médiane) → ≈ 95 $ · 2 ventes.
+- Bilan : « Coût des car… » coupé (colonne 92 → 116 px) ; une livraison facturée plus que payée (+187 $) s'affichait sans signe,
+  comme un coût → « +187 $ » en vert.
+- Tendances : « Tu en as 2   Au plus haut en 7 m » coupé net → la suite passe à la ligne.

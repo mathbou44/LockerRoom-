@@ -6556,7 +6556,7 @@ html.tel-large .fen.fa .fen-img{max-height:calc(46vh / 1.12) !important}
 .bil-eau{display:flex; flex-direction:column; gap:8px}
 .bil-l{display:grid; grid-template-columns:minmax(120px, 190px) minmax(0,1fr) 90px; gap:12px; align-items:center; font-size:14.5px}
 .bil-l i{display:block; height:10px; border-radius:99px; background:var(--carte2); overflow:hidden} .bil-l i em{display:block; height:100%; border-radius:99px}
-.bil-l.v i em{background:linear-gradient(90deg,#9FE6D2,#B9BEFF)} .bil-l.c i em{background:color-mix(in srgb, var(--rouge) 65%, transparent)} .bil-l.c b{color:var(--doux)}
+.bil-l.v i em{background:linear-gradient(90deg,#9FE6D2,#B9BEFF)} .bil-l.c i em{background:color-mix(in srgb, var(--rouge) 65%, transparent)} .bil-l.c b{color:var(--doux)} .bil-l.c b.vert{color:var(--vert)} /* 29 nov 2026 : livraison facturee > payee = un gain, en vert avec + */
 .bil-l b{font:700 17px var(--f-cond); text-align:right; white-space:nowrap}
 .bil-l.tot{padding-top:8px; border-top:1px solid var(--ligne)} .bil-l.tot span{font-weight:700} .bil-l.tot b{font-size:21px} .bil-l.tot i em{background:var(--vert)} .bil-l.tot i em.neg{background:var(--rouge)}
 .bil-av{margin-top:4px; padding:9px 12px; border-radius:12px; border:1px dashed color-mix(in srgb, var(--or) 50%, var(--ligne)); background:none; color:var(--or); font:inherit; font-size:13.5px; text-align:left; cursor:pointer}
@@ -6578,7 +6578,7 @@ html.tel-large .fen.fa .fen-img{max-height:calc(46vh / 1.12) !important}
 .b2-3 > div{display:flex; flex-direction:column; gap:1px; min-width:0} .b2-3 > div + div{border-left:1px solid var(--ligne)}
 .b2-3 b{font:700 22px/1.1 var(--f-cond)} .b2-3 span{font-size:12.5px; color:var(--doux)}
 .bil2 .bil-eau{margin-top:12px; gap:7px; padding-top:14px; padding-bottom:14px} .bil2 .bil-eau .bloc-t{margin-bottom:2px}
-.bil2 .bil-l{grid-template-columns:92px minmax(0,1fr) 74px; gap:10px; font-size:14px} .bil2 .bil-l span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.bil2 .bil-l{grid-template-columns:116px minmax(0,1fr) 74px; gap:10px; font-size:14px} .bil2 .bil-l span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .bil2 .bil-l i{height:8px} .bil2 .bil-l b{font-size:16px} .bil2 .bil-l.tot{padding-top:7px} .bil2 .bil-l.tot b{font-size:19px}
 .bil2 .bil-av{margin-top:2px; padding:8px 12px; text-align:left}
 .bil2 .b2-go{margin-top:12px} .bil2 .b2-liens{display:flex; justify-content:center; gap:22px; margin-top:6px}
@@ -7060,6 +7060,8 @@ html body .ecran .md-rech.tiq-rech, html:not(.tel-large) body .tete-fixe:has(.d-
 .tiq-br{display:inline-flex; align-items:flex-end; gap:2px; height:11px; margin-right:7px} .tiq-br i{display:block; width:3px; border-radius:1px; background:rgba(255,255,255,.2)} .tiq-br i:nth-child(1){height:5px} .tiq-br i:nth-child(2){height:8px} .tiq-br i:nth-child(3){height:11px}
 .tiq-br.n1 i:nth-child(1), .tiq-br.n2 i:nth-child(-n+2), .tiq-br.n3 i{background:var(--texte)}
 .tiq-mn small em.tiq-ai{font:700 13.5px var(--f-txt, inherit); font-style:normal; color:var(--texte); white-space:nowrap; margin-right:8px}
+/* 29 nov 2026 (captures App Store) : « Tu en as 2   Au plus haut en 7 m » etait coupe net : la suite passe sur la ligne d'en dessous */
+.tiq-mn small:has(em.tiq-ai){flex-wrap:wrap; white-space:normal; row-gap:1px}
 .tiq-sp{flex:none; width:64px; height:26px; overflow:visible} .tiq-sp path{fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round} .tiq-sp.h path{stroke:var(--vert)} .tiq-sp.b path{stroke:var(--rouge)} .tiq-sp.h circle{fill:var(--vert)} .tiq-sp.b circle{fill:var(--rouge)}
 .tiq-lm .tiq-m{border-bottom:0; padding:11px 0} .tiq-lm .tiq-m + .tiq-m{border-top:1px solid rgba(255,255,255,.06)} .tiq-mn b{font-size:19px} .tiq-pc{border-radius:10px; min-width:74px; padding:8px 8px; font-size:17.5px}
 .tiq-seg{display:none; margin:0 0 12px} .tiq-kr2{margin:0 0 10px}
@@ -7567,7 +7569,7 @@ html body .med3 b{font:800 34px/1 var(--f-cond); color:#fff} html body .med3 spa
   color:var(--texte); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent}
 .cpr-p .cpr-pi{grid-area:i; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; color:var(--acc); background:color-mix(in srgb, var(--acc) 18%, transparent)}
 .cpr-p .cpr-pi svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
-.cpr-p b{grid-area:v; font:800 22px/1 var(--f-cond); color:var(--texte)} .cpr-p small{grid-area:t; font-size:11px; color:var(--doux); text-transform:none; letter-spacing:0}
+.cpr-p b{grid-area:v; font:800 22px/1 var(--f-cond); color:var(--texte)} .cpr-p0{opacity:.55; cursor:default} .cpr-p0 .cpr-pi{color:var(--doux); background:var(--carte2)} .cpr-p small{grid-area:t; font-size:11px; color:var(--doux); text-transform:none; letter-spacing:0}
 .cpr-lt{display:flex; justify-content:space-between; align-items:baseline; margin-top:2px}
 .cpr-lt span{font:700 15px var(--f-cond); text-transform:uppercase; letter-spacing:.05em; color:var(--texte)} .cpr-lt small{font-size:12px; color:var(--pale)}
 .cpr-l{display:flex; flex-direction:column; border-radius:16px; background:var(--carte); overflow:hidden}
@@ -10468,15 +10470,17 @@ function compHtml(r, q){
   // 28 nov 2026, 14 h 47 (Mathieu : « à côté de la vente, une moyenne pondérée où les ventes récentes pèsent plus, pour aider à
   // décider du prix ») : la valeur pondérée du serveur (vendues.valeur_ponderee), à droite du gros chiffre ; un toucher l'explique
   const P_ = r.ponderee, pond = P_ && P_.valeur ? `<button class="cpr-p" data-cpp="${esc(JSON.stringify(P_))}" aria-label="${esc(tt('Valeur pondérée : comment elle se calcule', 'Weighted value: how it is computed'))}">
-      <span class="cpr-pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 20h14M6 8l-3 6h6zM18 8l-3 6h6zM6 8h12"/></svg></span><b>≈ ${argent(P_.valeur, P_.valeur < 10 ? 2 : 0)}</b><small>${tt('valeur pondérée', 'weighted value')}</small></button>` : '';
+      <span class="cpr-pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 20h14M6 8l-3 6h6zM18 8l-3 6h6zM6 8h12"/></svg></span><b>≈ ${argent(P_.valeur, P_.valeur < 10 ? 2 : 0)}</b><small>${tt('pondérée', 'weighted')} · ${P_.n} ${tt('ventes', 'sales')}</small></button>`
+    // 29 nov 2026 (Mathieu : « je pensais que tu avais ajouté une tuile à côté ») : la tuile est TOUJOURS à côté ; avec une seule vente, elle le dit
+    : `<div class="cpr-p cpr-p0"><span class="cpr-pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 20h14M6 8l-3 6h6zM18 8l-3 6h6zM6 8h12"/></svg></span><b>—</b><small>${tt('1 seule vente', 'only 1 sale')}</small></div>`;
   // une recherche en erreur (fournisseur en panne, plafond du jour) n'est pas « aucune vente » : on ne le dit pas
   if (!L.length && r.erreur) return `<div class="cpr-vide"><b>${tt('Ventes indisponibles pour l’instant', 'Sales unavailable right now')}</b><button class="lien-doux" id="cpr-rs">${tt('Réessayer', 'Retry')}</button></div>`;
   if (!L.length) return `<div class="cpr-vide"><b>${tt('Aucune vente de cette carte depuis un an', 'No sale of this card in the last year')}</b><span>${tt('Vérifie la carte (✎ Préciser) ou regarde les vendues sur eBay.', 'Check the card (✎ Refine) or look at sold listings on eBay.')}</span><button class="lien-doux" id="cpr-eb">${tt('Vendues sur eBay', 'Sold on eBay')} ›</button></div>`;
   const per = r.periode === '12 mois' ? tt('12 derniers mois', 'last 12 months') : tt('3 derniers mois', 'last 3 months');
   const v0 = L[0], dec = (p) => p < 10 ? 2 : 0;
   const m = r.mediane != null
-    ? `<div class="cpr-m ${pond ? 'avp' : ''}"><small>${tt('Médiane', 'Median')} · ${per}</small><b>${argent(r.mediane, dec(r.mediane))}</b><span>${r.n} ${tt('ventes', 'sales')} · ${note}</span>${pond}${r.periode === '12 mois' ? `<em>${tt('Aucune vente dans les 3 derniers mois', 'No sale in the last 3 months')}</em>` : ''}</div>`
-    : `<div class="cpr-m ${pond ? 'avp' : ''}"><small>${tt('Dernière vente', 'Last sale')} · ${note}</small><b>${argent(v0.prix, dec(v0.prix))}</b><span>${dateCourte(v0.le)}</span>${pond}${r.periode !== '3 mois' ? `<em>${tt('Aucune vente dans les 3 derniers mois', 'No sale in the last 3 months')}</em>` : ''}</div>`;
+    ? `<div class="cpr-m avp"><small>${tt('Médiane', 'Median')} · ${per}</small><b>${argent(r.mediane, dec(r.mediane))}</b><span>${r.n} ${tt('ventes', 'sales')} · ${note}</span>${pond}${r.periode === '12 mois' ? `<em>${tt('Aucune vente dans les 3 derniers mois', 'No sale in the last 3 months')}</em>` : ''}</div>`
+    : `<div class="cpr-m avp"><small>${tt('Dernière vente', 'Last sale')} · ${note}</small><b>${argent(v0.prix, dec(v0.prix))}</b><span>${dateCourte(v0.le)}</span>${pond}${r.periode !== '3 mois' ? `<em>${tt('Aucune vente dans les 3 derniers mois', 'No sale in the last 3 months')}</em>` : ''}</div>`;
   const ligne = (v) => `<${v.url ? `button data-cv="${esc(v.url)}"` : 'div'} class="cpr-v"><span class="cpr-i">${SVG_CARTE}${v.photo ? `<img src="${esc(photoNet(v.photo, 140))}" alt="" loading="lazy" decoding="async" data-oe="rm">` : ''}</span>
     <span class="cpr-t"><b>${argent(v.prix, dec(v.prix))}<i>${dateCourte(v.le)}${v.offre ? ' · ' + tt('offre acceptée', 'best offer') : ''}</i></b><small>${esc(v.titre)}</small></span>${v.url ? '<span class="cpr-go">›</span>' : ''}</${v.url ? 'button' : 'div'}>`;
   return `${m}<div class="cpr-lt"><span>${tt('Dernières ventes', 'Latest sales')}</span><small>${tt('Ventes eBay', 'eBay sales')}</small></div>
@@ -24946,7 +24950,7 @@ async function vueBilan(){
     [tt('Dépenses', 'Expenses'), -(b.depenses || 0), 'c']].filter(([, v], i) => i === 0 || Math.abs(v) >= 0.5);
   const mx = Math.max(1, b.revenus, ...lignes.map(([, v]) => Math.abs(v)));
   const eau = `<div class="bloc bil-eau"><div class="bloc-t">${tt('Où va ton argent', 'Where your money goes')}</div>
-    ${lignes.map(([l, v, k]) => `<div class="bil-l ${k}"><span>${l}</span><i><em style="width:${(100 * Math.abs(v) / mx).toFixed(1)}%"></em></i><b>${v < 0 ? '−' : ''}${argent(Math.abs(v), 0)}</b></div>`).join('')}
+    ${lignes.map(([l, v, k]) => `<div class="bil-l ${k}"><span>${l}</span><i><em style="width:${(100 * Math.abs(v) / mx).toFixed(1)}%"></em></i><b class="${k === 'c' && v > 0 ? 'vert' : ''}">${v < 0 ? '−' : k === 'c' && v > 0 ? '+' : ''}${argent(Math.abs(v), 0)}</b></div>`).join('')}
     <div class="bil-l tot"><span>${tt('Profit net', 'Net profit')}</span><i><em class="${b.profit >= 0 ? '' : 'neg'}" style="width:${(100 * Math.abs(b.profit) / mx).toFixed(1)}%"></em></i><b class="${b.profit >= 0 ? 'vert' : 'rouge'}">${b.profit < 0 ? '−' : ''}${argent(Math.abs(b.profit), 0)}</b></div>
     ${d.sans_cout ? `<button class="bil-av" id="b-sc">${tt(`${d.sans_cout} vente${d.sans_cout > 1 ? 's' : ''} sans coût d’achat : le profit est trop haut tant qu’il manque`, `${d.sans_cout} sale${d.sans_cout > 1 ? 's' : ''} with no purchase cost: profit is too high until it’s added`)} ›</button>` : ''}</div>`;
   const phrase = nb ? tt(`En ${nomMois(S.mois).toLowerCase()}, tu as vendu <b>${nb} carte${nb > 1 ? 's' : ''}</b> pour <b>${argent(b.revenus, 0)}</b> et gardé <b class="${b.profit >= 0 ? 'vert' : 'rouge'}">${argent(b.profit, 0)}</b> de profit.`,

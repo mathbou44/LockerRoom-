@@ -1109,11 +1109,12 @@ def valeur_ponderee(ventes, demi_vie=DEMI_VIE_J, maint=None):
         age = (maint - d).days
         if p_ > 0 and 0 <= age <= 365:
             pts.append((p_, age))
-    if len(pts) < 3:
+    # 29 nov 2026 (Mathieu) : 2 ventes suffisent (la tuile dit combien) ; avant 3
+    if len(pts) < 2:
         return None
     m = statistics.median(p_ for p_, _ in pts)
     pts = [(p_, a) for p_, a in pts if 0.5 * m <= p_ <= 2 * m]
-    if len(pts) < 3:
+    if len(pts) < 2:
         return None
     w = [(p_, 0.5 ** (a / demi_vie)) for p_, a in pts]
     tot = sum(x for _, x in w)
