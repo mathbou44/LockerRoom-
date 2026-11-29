@@ -2026,3 +2026,16 @@ du site = celles de l'app (5 recherches/jour, Radar 15 cartes + 20 recherches/se
 À décider (Mathieu) : le Pro a un plafond de 800 lectures de photos par mois (vision.QUOTA_PRO) mais le site et la fenêtre Pro
 disent « illimitées ». Le compte /demo (pour Apple) a 6 cartes sans photo.
 Test : tests/test_audit_28nov.py.
+
+## p160 — 29 nov 2026 · Pro : 300 photos lues par mois (décision de Mathieu)
+- Le Pro avait un plafond caché de 800 lectures de photos par mois, et le site disait « illimitées ». Coût estimé (prix codés dans
+  vision.py) : ~0,03 $ US par lecture ; 800 = ~24 $ US pour 8,99 $ CA d'abonnement. Mathieu : « 300 ».
+- vision.QUOTA_PRO = 300 (LR_VISION_PRO le change sans code). Le forfait envoie photos_pro. Site (accueil, vitrine, tarifs) :
+  « Annonces illimitées, 300 photos lues par mois » + une rangée « Photos lues par l'IA : 25 / 300 par mois » dans le tableau
+  des tarifs. App : rangée « Photos lues / mois 25 | 300 » dans la feuille Pro (compacte sous 700 px de haut : tient sur un SE),
+  « Pro : 300 photos par mois » dans Mon forfait.
+- Ce qui compte : identifier() (scan Comp rapide, ajout d'une carte, annonce à partir d'une photo) ; une photo déjà lue (cache)
+  ne compte pas. L'analyse d'état IA a son propre quota (3 gratuit / 30 Pro).
+- Le plafond du SERVEUR (LR_VISION_PLAFOND_USD, 50 $ US par mois par défaut, ~1 600 lectures pour tous) est mensuel : les
+  messages disaient « en pause pour quelques heures » → « jusqu'au début du mois prochain ». À monter dans Render par Mathieu.
+- Tests : test_paiements (300), test_audit_28nov (section 8).

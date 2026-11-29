@@ -61,3 +61,14 @@ assert t == ["Series 1 Young Guns Exclusives #201 /100 RC", "Series 1 Young Guns
 A = open(os.path.join(RACINE, "ui", "site_accueil.html"), encoding="utf-8").read()
 assert not re.search(r'(?<!<span class="en")>\$[0-9]', A), "un prix « $N » sans sa version francaise"
 print("OK audit 28 nov")
+
+# 8. 29 nov 2026 (Mathieu : « 300 ») : le Pro lit 300 photos par mois (pas illimite, pas 800) ; le site et l'app le disent ; le
+# plafond du serveur est mensuel (plus de « quelques heures »)
+V = open(os.path.join(RACINE, "vision.py"), encoding="utf-8").read()
+assert 'QUOTA_PRO = int(os.environ.get("LR_VISION_PRO") or 300)' in V and "en pause pour quelques heures" not in V and "jusqu’au début du mois prochain" in V
+for f in ("site_accueil.html", "vitrine.html", "site_tarifs.html"):
+    T = open(os.path.join(RACINE, "ui", f), encoding="utf-8").read()
+    assert "lectures de photos illimitées" not in T and "300 photos lues par mois" in T, f
+assert "Pro : photos illimitées${prix" not in S and "[tt('Photos lues / mois', 'Photo reads / mo')" in S
+assert '"photos_pro": vision.QUOTA_PRO' in L
+print("OK photos Pro 300")

@@ -7026,6 +7026,9 @@ html body .ecran .md-rech.tiq-rech, html:not(.tel-large) body .tete-fixe:has(.d-
 .pro-tab .pt-l span:nth-child(2){color:var(--doux)} .pro-tab span.pro{color:#E8C77A; font-weight:700}
 .pro-tab .pt-g{border-top:1px solid var(--ligne); padding:8px 14px; font-size:12.5px; line-height:1.3; color:var(--doux); text-align:center}
 .feuille .pro-tete{gap:6px} .feuille .pro-tete h3{margin:0}
+/* 29 nov 2026 : la rangee « Photos lues / mois » ajoutee ; sur un petit iPhone (SE), la feuille Pro tient encore sans defiler */
+@media (max-height:700px){ .pro-av{gap:7px; margin:8px 2px 10px} .pro-av .pa-i{width:32px; height:32px; border-radius:10px} .pro-av .pa-t span{font-size:13px}
+  .pro-tab .pt-l{min-height:30px} .pro-tab .pt-h{min-height:26px} .pro-tab .pt-g{padding:6px 14px} .feuille .pro-tete .badge-f, .feuille .pro-tete .pro-b{transform:scale(.9)} }
 @media (min-width:900px){ html:not(.tel-large) .pro-corps{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.12fr); gap:20px; align-items:center; margin:14px 0 14px}
   html:not(.tel-large) .pro-corps .pro-av{margin:0; gap:16px} html:not(.tel-large) .pro-corps .pro-tab{margin:0}
   html:not(.tel-large) .pro-corps .pro-tab .pt-h, html:not(.tel-large) .pro-corps .pro-tab .pt-l{grid-template-columns:minmax(0, 1fr) 76px 54px; padding:0 12px} }
@@ -12080,11 +12083,12 @@ function proCorpsHtml(){
   const L = (S.forfait || {}).limites || {}, n = (k, d) => L[k] != null ? L[k] : d;
   const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const AV = [[IC_PIL.deals || IC_PIL.etiquette, tt('Tout le Radar', 'The full Radar'), tt('Toutes les cartes, recherches illimitées.', 'Every card, unlimited searches.')],
-    [IC_PIL.photo, tt('Annonces illimitées', 'Unlimited listings'), tt('De tes photos à eBay, sans compter.', 'From your photos to eBay, no counting.')],
+    [IC_PIL.photo, tt('Annonces illimitées', 'Unlimited listings'), tt('De tes photos à eBay.', 'From your photos to eBay.')],
     [IC_PIL.graphe, tt('Prix automatiques', 'Automatic prices'), tt('Tes prix eBay suivent le marché.', 'Your eBay prices follow the market.')]];
   const T = [[tt('Cartes du Radar', 'Radar cards'), n('radar_cartes', 15), tt('Toutes', 'All')],
     [tt('Recherches Radar', 'Radar searches'), n('radar_semaine', 20) + tt(' / sem.', ' / wk'), '∞'],
     [tt('Annonces eBay', 'eBay listings'), n('annonces_mois', 10) + tt(' / mois', ' / mo'), '∞'],
+    [tt('Photos lues / mois', 'Photo reads / mo'), (S.forfait || {}).gratuit_photos || 25, (S.forfait || {}).photos_pro || 300],   // 29 nov 2026 : le Pro n'est pas illimite en photos
     [tt('Offres aux acheteurs', 'Offers to buyers'), n('offres_jour', 3) + tt(' / jour', ' / day'), '∞'],
     [tt('Analyse de breaks', 'Break analysis'), n('breaks_produits', 1) + tt(' produit', ' product'), tt('Tous', 'All')]];
   return `<div class="pro-corps"><div class="pro-av">${AV.map(([d, t, x]) => `<div class="pa"><span class="pa-i">${ic(d)}</span><span class="pa-t"><b>${esc(t)}</b><span>${esc(x)}</span></span></div>`).join('')}</div>
@@ -25485,7 +25489,7 @@ async function rendreForfait(retourPaiement){
     ${f.mode_paiement === 'test' ? '<div class="r-note"><span class="capsule or">Mode test</span> aucun vrai paiement : carte 4242 4242 4242 4242</div>' : ''}
     ${pro ? `<div class="r-note">${esc(photos)}${fin ? (f.annule ? ' · se termine le ' + fin : ' · renouvelé le ' + fin) : ''}${f.statut === 'past_due' ? ' · paiement refusé : mets ta carte à jour' : ''}</div>
       ${f.client ? '<button class="btn ghost petit" id="g-gerer">Gérer mon abonnement</button>' : ''}`
-    : `<div class="r-note">${esc(photos)}. Pro : photos illimitées${prix ? ', ' + prix : ''}. Annule en tout temps.</div>
+    : `<div class="r-note">${esc(photos)}. Pro : ${f.photos_pro || 300} photos par mois${prix ? ', ' + prix : ''}. Annule en tout temps.</div>
       ${f.paiements ? `<button class="btn" id="g-pro">Passer à Pro${prix ? ' · ' + prix : ''}</button>` : '<div class="r-note">Le forfait Pro arrive bientôt.</div>'}`}`;
   const ouvrir = async (appel, b) => {
     b.disabled = true; const fen = window.open('', '_blank');

@@ -44,7 +44,7 @@ MAX_OCTETS_EXAMEN = 8_000_000         # 5 nov 2026 : la camera native HD (jusqu'
 QUOTA_GRATUIT = int(os.environ.get("LR_VISION_GRATUIT") or 25)        # photos / mois / compte gratuit
 # 3 nov 2026 (revue de securite) : un plafond d'usage raisonnable aussi pour le Pro et l'essai (sinon un seul compte, ou des
 # comptes d'essai crees en serie, epuisaient le plafond du serveur pour tout le monde)
-QUOTA_PRO = int(os.environ.get("LR_VISION_PRO") or 800)              # photos / mois / compte Pro
+QUOTA_PRO = int(os.environ.get("LR_VISION_PRO") or 300)              # photos / mois / compte Pro (29 nov 2026, Mathieu : 300, pas 800)
 QUOTA_ESSAI = int(os.environ.get("LR_VISION_ESSAI") or 150)          # photos / mois pendant l'essai gratuit
 _EN_COURS = {}                                                        # appels payants en cours, par compte (contre les rafales)
 PLAFOND_SERVEUR_USD = float(os.environ.get("LR_VISION_PLAFOND_USD") or 50)
@@ -238,7 +238,8 @@ def _verifier_quotas():
             raise Erreur(f"Tes {lim} photos gratuites du mois sont utilisées : passe au forfait Pro pour continuer.")
         raise Erreur(f"Tu as utilisé tes {lim} lectures de photos de ce mois : remplis la fiche à la main jusqu’au mois prochain.")
     if (_lire(serveur).get(_mois()) or {}).get("usd", 0) >= PLAFOND_SERVEUR_USD:
-        raise Erreur("La reconnaissance photo est en pause pour quelques heures : remplis la fiche à la main.")
+        # 29 nov 2026 : le plafond du serveur est MENSUEL ; « quelques heures » etait faux
+        raise Erreur("La lecture des photos est en pause jusqu’au début du mois prochain : remplis la fiche à la main.")
 
 
 def _noter(usage):
@@ -598,7 +599,7 @@ def trier(photos):
     if len(photos) < 2:
         return []
     if (_lire(_chemin_serveur()).get(_mois()) or {}).get("usd", 0) >= PLAFOND_SERVEUR_USD:
-        raise Erreur("La reconnaissance photo est en pause pour quelques heures.")
+        raise Erreur("La lecture des photos est en pause jusqu’au début du mois prochain.")
     contenu = []
     for i, p in enumerate(photos):
         b, typ = _decoder(p, max_octets=600_000)
@@ -649,7 +650,7 @@ def verifier_paires(paires):
     if not paires:
         return []
     if (_lire(_chemin_serveur()).get(_mois()) or {}).get("usd", 0) >= PLAFOND_SERVEUR_USD:
-        raise Erreur("La reconnaissance photo est en pause pour quelques heures.")
+        raise Erreur("La lecture des photos est en pause jusqu’au début du mois prochain.")
     contenu = []
     for k, (a, b) in enumerate(paires):
         contenu.append({"type": "text", "text": f"Paire {k + 1} - devant puis dos :"})
@@ -854,7 +855,7 @@ def _verifier_etat():
                      f" : passe au Pro pour en avoir {ETAT_PRO} par mois") + ".")
     _s = _chemin_serveur()
     if (_lire(_s).get(_mois()) or {}).get("usd", 0) >= PLAFOND_SERVEUR_USD:
-        raise Erreur("L'analyse photo est en pause pour quelques heures : réessaie plus tard.")
+        raise Erreur("L'analyse photo est en pause jusqu’au début du mois prochain.")
 
 
 def _noter_etat(usage):

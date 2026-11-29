@@ -89,7 +89,7 @@ SCRIPT = textwrap.dedent('''
     assert i["forfait"] == "pro" and i["stripe_client"] == "cus_1" and i["forfait_fin"] == 1790000000, i
     assert envoyer(paye).get_json()["recu"] == "déjà traité"
     f = c.post("/api/forfait", json=[]).get_json()
-    assert f["forfait"] == "pro" and f["photos_limite"] == 800 and f["client"], f      # 3 nov 2026 : plafond d'usage Pro
+    assert f["forfait"] == "pro" and f["photos_limite"] == 300 and f["client"], f      # 3 nov 2026 : plafond d usage Pro ; 29 nov 2026 : 300 (Mathieu), plus 800
     assert c.post("/api/abonnement_gerer", json=[]).get_json()["url"].startswith("https://billing.stripe.com")
 
     # annulation demandee : Pro jusqu'a la fin de la periode, puis gratuit

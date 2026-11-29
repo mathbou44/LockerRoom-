@@ -960,7 +960,7 @@ class Api:
                 "prix_annuel": _prix_annuel(), "plan": info.get("forfait_plan") or "mensuel",
                 "engage": _engage(info), "engagement_fin": info.get("engagement_fin"), "annulation_demandee": bool(info.get("annulation_demandee")),
                 "photos_mois": photos.get("ce_mois"), "photos_limite": photos.get("limite"),
-                "gratuit_photos": vision.QUOTA_GRATUIT, "ios": est_ios(), "demo": bool(info.get("demo")),
+                "gratuit_photos": vision.QUOTA_GRATUIT, "photos_pro": vision.QUOTA_PRO, "ios": est_ios(), "demo": bool(info.get("demo")),
                 "push": __import__("apns").actif(),
                 # 26 oct 2026 (Mathieu : « bronze pour la version de base, gold pour Pro, eventuellement silver ») :
                 # la couleur du logo et du badge ; « silver » est pret pour un futur forfait intermediaire
