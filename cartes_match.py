@@ -365,6 +365,7 @@ def _decoder_memo(titre):
 # 6 nov 2026 (Mathieu : une Dobes « Future Watch Auto /999 » sans « SP Authentic » : ses 5 ventes etaient refusees, la carte
 # passait pour « sans comps » a -25 %) : Future Watch est l'insert des recrues de SP Authentic
 IMPLIQUES = {"exquisite": {"cup"}, "watch": {"authentic"}}
+MATIERE = ("patch", "patches", "jersey", "relic", "relics", "swatch", "swatches", "memorabilia", "rpa", "fabric", "material", "materials")
 
 
 _RE_CODE_DIESE = re.compile(r"#\s?([A-Za-z]{2,5})-([A-Za-z0-9]{1,5})\b")
@@ -428,6 +429,11 @@ def raisons_refus(c, titre, appris=None):
     for mot, parents in IMPLIQUES.items():         # « Future Watch » sans « SP Authentic » : la meme carte
         if _a_mot(c["texte"], mot) and _a_mot(t, mot):
             manque = [m for m in manque if m not in parents]
+    # 29 nov 2026 (Mathieu, Dustin Wolf SP Authentic « Limited Auto Material » : eBay en montre 5 en 3 mois, le Comp rapide 1) :
+    # les vendeurs ecrivent « Limited Patch Auto » ou « Auto Patch » pour la meme « Auto Material ». « material » est satisfait
+    # par un mot de matiere (patch, jersey, relic, swatch...) ; « sans patch » reste verifie a part
+    if any(m in ("material", "materials") for m in manque) and any(_a_mot(t, w) for w in MATIERE):
+        manque = [m for m in manque if m not in ("material", "materials")]
     if manque:
         r.append("autre carte (" + " ".join(manque[:3]) + " absent)")
     if _a_mot(t, "poe") != _a_mot(c["texte"], "poe"):          # 21 nov 2026 : une POE ne se compare qu'a une POE
@@ -590,6 +596,10 @@ def requete_ebay(c):
     if c["grade"]:
         m.append((c["grade"]["cie"] + " " + (c["grade"]["note"] or "")).strip())
     # 12 nov 2026 (Hasek Premier Focus Auto Gold : « ... focus auto gold auto ») : un mot ne revient jamais deux fois
+    # 29 nov 2026 : « material » hors de la recherche (eBay exige tous les mots ; la moitie des vendeurs ecrivent « patch ») : le tri
+    # le verifie (voir MATIERE dans raisons_refus)
+    if c.get("patch"):
+        m = [w for w in " ".join(m).split() if w not in ("material", "materials")]
     vus, mots = set(), []
     for w in " ".join(m).split():
         if w not in vus:

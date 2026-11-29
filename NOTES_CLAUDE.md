@@ -2067,3 +2067,18 @@ Test : tests/test_audit_28nov.py.
 - Bilan : « Coût des car… » coupé (colonne 92 → 116 px) ; une livraison facturée plus que payée (+187 $) s'affichait sans signe,
   comme un coût → « +187 $ » en vert.
 - Tendances : « Tu en as 2   Au plus haut en 7 m » coupé net → la suite passe à la ligne.
+
+## p164 — 29 nov 2026 · Comp rapide : toutes les ventes des 3 derniers mois · Tendances : un menu au lieu des pastilles
+- Comp rapide (Mathieu : « s'assurer qu'on a toutes les ventes comp des 3 derniers mois », Dustin Wolf SP Authentic Limited
+  Auto Material /100 : eBay en montre 5). Trois trous : (1) un titre « Patch » était refusé faute du mot « Material » →
+  cartes_match.MATIERE (patch, jersey, relic, swatch, memorabilia, rpa, fabric, material) : l'un vaut l'autre, et la requête
+  eBay n'exige plus « material » quand la carte est un patch ; (2) les archives (base de ventes) n'étaient jamais jointes
+  (joueur None) → joueur tiré du titre, archives TOUJOURS ajoutées ; (3) une vente vue deux fois (même titre, même jour, prix
+  à 3 %) comptait double → dédoublée. Dustin Wolf : 4 ventes en 3 mois + 30 août (médiane 119 $, pondérée ≈ 125 $). Ses ventes
+  du 19 nov (la sienne, 67 $) et du 12 sept (offre acceptée) ne sont pas dans la copie de la base du 27 nov.
+- Tendances › Joueurs au cell (Mathieu : « les pastilles en feu en bas coupent le tableau ; un tri style iOS à côté de Rising /
+  Falling ; l'espace libre pour plus de joueurs ») : UN menu natif (En hausse, En baisse | Listes : En feu, Sortent du creux,
+  Recrues, Buzz, En creux, Plus recherchés, Légendes, chacune avec son nombre) ; la liste choisie remplit le même tableau
+  (« Voir les N › » ouvre tout). Plus de pastilles dessous ; rangées 8 px au lieu de 11 ; la note du bas part avant un joueur ;
+  ajusterTiq remesure une fois les polices chargées (il cachait une rangée de trop). 14 Pro Max : 6 joueurs (avant 5 + pastilles),
+  390×844 : 4 (avant 3), SE : 3 (avant 2). L'ordi ne change pas. Test : tests/test_tendances_barre.py (section 5).

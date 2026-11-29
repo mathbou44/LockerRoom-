@@ -166,3 +166,14 @@ assert _p2["n"] == 5 and _p2["valeur"] < 100, _p2                               
 _src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendues.py"), encoding="utf-8").read()
 assert '"note_eq": note_eq' in _src and '"ponderee": pond' in _src and "titre LIKE ? AND titre LIKE ?" in _src
 print("OK valeur ponderee, note sous 9, archives d'une vedette")
+
+# ---------- 29 nov 2026 : Dustin Wolf SP Authentic « Limited Auto Material » (eBay : 5 ventes en 3 mois ; nous : 1) ----------
+import cartes_match as _cm
+_c = _cm.cible("Dustin Wolf 2025-26 SP Authentic Limited Auto Material #40 /100 Auto")
+assert "material" not in _cm.requete_ebay(_c).split(), _cm.requete_ebay(_c)           # les vendeurs ecrivent aussi « patch »
+assert not _cm.raisons_refus(_c, "2025 UPPER DECK SP AUTHENTIC #40 DUSTIN WOLF LIMITED PATCH AUTO /100")
+assert _cm.raisons_refus(_c, "2025 UPPER DECK SP AUTHENTIC #40 DUSTIN WOLF LIMITED AUTO")             # sans patch : une autre carte
+_src2 = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendues.py"), encoding="utf-8").read()
+assert 'jr = cib.get("joueur") or cartes_match.joueur_du_titre(cib.get("texte") or "")' in _src2     # les archives trouvent le joueur
+assert "prix a 3 % pres" in _src2 and _src2.index("ventes += archives(cib, jours=365, max_=200)") < _src2.index("if not any(str(v[\"le\"])[:10] >= d90 for v in ventes):")
+print("OK comp : toutes les ventes (archives toujours, patch = material, doublons)")

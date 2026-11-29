@@ -2126,6 +2126,24 @@ html body .tiq-p2d[open] > summary{margin-bottom:8px}
   html body .tiq-seg ~ .tiq-av:is([data-on="joueurs"], [data-on="cartes"]) > .tiq-col{display:block !important}
   html body .tiq-seg ~ .tiq-av[data-on="joueurs"] > .tiq-col > .tiq-gc, html body .tiq-seg ~ .tiq-av[data-on="cartes"] > .tiq-col > .tiq-gj{display:none !important}
 }
+/* 29 nov 2026 : Tendances › Joueurs au cell : un menu natif (style iOS) au lieu des puces En hausse / En baisse et des pastilles du bas ;
+   la liste choisie remplit le tableau ; le tableau prend la hauteur libre (jusqu'à 10 joueurs) */
+.tiq-x{display:none} .tiq-segm{display:none}
+@media (max-width:1099px){
+  html body .tiq-segm{display:flex !important; overflow:visible}
+  html body .tiq-segm .tiq-mnu{position:relative; display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 14px 0 18px; border-radius:999px; background:var(--carte2); border:1px solid var(--ligne); font:700 16px var(--f-txt, inherit); color:var(--texte)}
+  html body .tiq-segm .tiq-mnu em{font-style:normal; font:700 15px var(--f-cond); color:var(--doux)}
+  html body .tiq-segm .tiq-mnu svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; color:var(--doux)}
+  html body .tiq-segm select{position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; cursor:pointer}
+  html body .tiq-segm ~ .tiq-av[data-on="x"] > .tiq-pan.tiq-x{display:flex !important}
+  html body .tiq-segm ~ .tiq-av[data-on="x"] > .tiq-col{display:none !important}
+  html body .tiq-s:has(.tiq-segm) .tiq-kr2{display:none !important}
+  html body .tiq-s:has(.tiq-segm) .tiq-av .tiq-lm .tiq-m:nth-child(n+6){display:flex}
+  html body .tiq-s:has(.tiq-segm) .tiq-av .tiq-lm .tiq-m:nth-child(n+11){display:none}
+  html body .tiq-s:has(.tiq-segm) .tiq-av .tiq-lm .tiq-m:nth-child(5){border-bottom:1px solid rgba(255,255,255,.06)}
+  html body .tiq-s:has(.tiq-segm) .tiq-av .tiq-lm .tiq-m{padding-top:8px; padding-bottom:8px}
+  html body .ecran.tiq.tiq-s:has(.tiq-segm){padding-bottom:4px}
+}
 /* 22 nov 2026 (Mathieu : « chaque page de l'inventaire pareille : des petites cases une a cote de l'autre, de la meme grosseur ») :
    au cell, TOUS les onglets de l'inventaire (Tout, Collection, Sur eBay, Achetees, Vendues) ont la meme rangee de tuiles : un mot,
    un filet, un chiffre ; autant de colonnes egales que de tuiles */
@@ -16242,6 +16260,8 @@ async function vueTendancesIQ(arg){
     if (innerWidth >= 1100) return;
     const deb = () => document.documentElement.scrollHeight - innerHeight > 1;
     let vis = R.filter(x => x.offsetParent);
+    // 29 nov 2026 (Mathieu : « utiliser l'espace libre pour rajouter des joueurs ») : avec le menu, un joueur de plus passe avant la note du bas
+    if (deb() && note && $('.tiq-segm', z)) note.style.display = 'none';
     while (deb() && vis.length > 3) { vis.pop().style.display = 'none'; }
     if (deb() && note) note.style.display = 'none';
     // 25 nov 2026 : un petit ecran deborde encore : les rangees se serrent, puis une rangee part. 27 nov : JAMAIS la barre des
@@ -16251,6 +16271,9 @@ async function vueTendancesIQ(arg){
     while (deb() && vis.length > 2) { vis.pop().style.display = 'none'; } }
   if (!window.__tiqFit) { window.__tiqFit = 1; let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => ajusterTiq($('#tiq-z')), 150); }); }
   requestAnimationFrame(() => setTimeout(() => ajusterTiq($('#tiq-z')), 400));
+  // 29 nov 2026 : mesuré trop tôt (polices pas chargées), le tableau cachait une rangée de trop : on remesure une fois tout chargé
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(() => ajusterTiq($('#tiq-z')), 60));
+  setTimeout(() => ajusterTiq($('#tiq-z')), 1300);
   let ouvert = false;                         // 16 nov 2026 : 12 joueurs, puis « Voir les N › »
   let plusOuvert = false;
   const peindre = () => {
@@ -16352,9 +16375,31 @@ async function vueTendancesIQ(arg){
       // puces « Joueurs » et « Cartes » d'avant restent (les deux listes « les plus recherches » n'auraient plus de porte).
       const OPT = [['vendre', aH ? tt('En hausse', 'Rising') : tt('À vendre', 'To sell'), aV || aH], ['bas', tt('En baisse', 'Falling'), aB], ['joueurs', tt('Joueurs', 'Players'), top10.length > 0 && !SO], ['cartes', tt('Cartes', 'Cards'), (r.familles || []).length > 0 && !SO]].filter(o => o[2]);
       const ong = (OPT.find(o => o[0] === S.tiqOnglet) || OPT[0] || ['bas'])[0];
-      z.innerHTML = `${modeH}${OPT.length > 1 ? `<div class="chips tiq-seg" id="tiq-seg">${OPT.map(([k, n]) => `<button class="chip ${ong === k ? 'on' : ''}" data-v="${k}">${n}</button>`).join('')}</div>` : ''}
-        <div class="tiq-av${aB && (aV || aH) ? '' : aB || aV || aH ? ' tiq-c3' : ' tiq-c2'}" data-on="${ong}">${aH ? pan('haut', tt('Joueurs en hausse', 'Rising players'), 'vendre haut') : pan('vendre', tt('À vendre', 'To sell'))}${pan('bas', tt('Joueurs en baisse', 'Falling players'))}<div class="tiq-col">${blocs2}</div></div>
+      // 29 nov 2026 (Mathieu, captures : « les pastilles en feu, etc. en bas coupent le tableau ; les mettre à côté de Rising / Falling,
+      // comme un tri style iOS avec un menu déroulant ; l'espace libre servira à montrer plus de joueurs ») : au cell, UN menu natif
+      // (En hausse, En baisse, puis les listes : En feu, Sortent du creux, Recrues, les autres) ; la liste choisie s'affiche dans le
+      // même tableau, qui prend toute la hauteur libre. À l'ordi, rien ne change (les trois tableaux côte à côte, les pastilles dessous).
+      const LSTM = [...['en_feu', 'rebond', 'recrue'].filter(k => (r.cats[k] || []).length).map(k => [k, k === 'en_feu' ? tt('En feu', 'On fire') : k === 'rebond' ? tt('Sortent du creux', 'Bouncing back') : tt('Recrues', 'Rookies')]),
+        ...autres.filter(([k]) => (r.cats[k] || []).length)];
+      const nbM = (k) => k === 'vendre' ? (r.cats[aH ? 'haut' : 'vendre'] || []).length : k === 'bas' ? (r.cats.bas || []).length : (r.cats[k] || []).length;
+      const ongM = S.tiqListeM && LSTM.some(([k]) => k === S.tiqListeM) ? S.tiqListeM : ong;
+      const menuM = `<div class="tiq-seg tiq-segm" id="tiq-seg"><label class="tiq-mnu"><span class="tiq-mnu-t" id="tiq-mnu-t">${esc(([...OPT, ...LSTM].find(o => o[0] === ongM) || OPT[0] || ['', ''])[1])}</span><em id="tiq-mnu-n">${nbM(ongM) || ''}</em>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+          <select id="tiq-mnu" aria-label="${esc(tt('Quelle liste ?', 'Which list?'))}">${OPT.map(([k, n]) => `<option value="${k}" ${ongM === k ? 'selected' : ''}>${esc(n)} (${nbM(k)})</option>`).join('')}${LSTM.length ? `<optgroup label="${esc(tt('Listes', 'Lists'))}">${LSTM.map(([k, n]) => `<option value="${k}" ${ongM === k ? 'selected' : ''}>${esc(n)} (${nbM(k)})</option>`).join('')}</optgroup>` : ''}</select></label></div>`;
+      z.innerHTML = `${modeH}${OPT.length + LSTM.length > 1 ? menuM : ''}
+        <div class="tiq-av${aB && (aV || aH) ? '' : aB || aV || aH ? ' tiq-c3' : ' tiq-c2'}" data-on="${LSTM.some(([k]) => k === ongM) ? 'x' : ong}">${aH ? pan('haut', tt('Joueurs en hausse', 'Rising players'), 'vendre haut') : pan('vendre', tt('À vendre', 'To sell'))}${pan('bas', tt('Joueurs en baisse', 'Falling players'))}<div class="tiq-col">${blocs2}</div><div class="tiq-g tiq-pan tiq-x" id="tiq-x"></div></div>
         <div class="tiq-kr tiq-kr2">${['en_feu', 'rebond', 'recrue'].map(k => (r.compte[k] || 0) ? `<button class="tiq-kp" data-tl="${k}"><b class="${k === 'recrue' ? 'or' : 'vert'}">${r.compte[k]}</b><span>${k === 'en_feu' ? tt('en feu', 'on fire') : k === 'rebond' ? tt('sortent du creux', 'bouncing back') : tt('recrues', 'rookies')}</span></button>` : '').join('')}${autres.length ? `<button class="tiq-kp" id="tiq-autres"><span>${tt('Plus de listes', 'More lists')} ›</span></button>` : ''}</div>${note}`;
+      // la liste choisie dans le menu (En feu, Recrues...) : dans le tableau, une rangée par joueur ; « Voir les N » ouvre toute la liste
+      const sousL = (x) => { const w = x.semaine; return w && w.mj ? `${w.pts} ${tt('pts en', 'pts in')} ${w.mj} ${tt('matchs', 'games')}${x.equipe ? ' · ' + esc(x.equipe) : ''}` : esc(x.equipe || ''); };
+      const peindreX = (k) => { const zx = $('#tiq-x', z), L = r.cats[k] || []; if (!zx) return;
+        zx.innerHTML = `<p class="tiq-ps">${DESC_IQ()[k] || ''}</p><div class="tiq-lm">${L.map((x, i) => `<button class="tiq-m" data-jpop="${esc(x.nom)}"><i class="tiq-rg">${i + 1}</i><span class="tiq-mn"><b>${esc(x.nom)}</b><small>${sousL(x)}</small></span>${noteM(x)}</button>`).join('')}</div>
+          <div class="tiq-pf">${L.length > 3 ? `<button class="tiq-pl2 tiq-tous" data-tl="${k}">${tt(`Voir les ${L.length}`, `See all ${L.length}`)} ›</button>` : ''}</div>`;
+        $$('[data-tl]', zx).forEach(b => b.onclick = () => { vibrer(); feuilleListe(b.dataset.tl); }); };
+      if (LSTM.some(([k]) => k === ongM)) peindreX(ongM);
+      const mnu = $('#tiq-mnu', z); if (mnu) mnu.onchange = () => { vibrer(); const k = mnu.value, av = $('.tiq-av', z), lst = LSTM.some(([x]) => x === k);
+        $('#tiq-mnu-t', z).textContent = ([...OPT, ...LSTM].find(o => o[0] === k) || ['', ''])[1]; $('#tiq-mnu-n', z).textContent = nbM(k) || '';
+        if (lst) { S.tiqListeM = k; peindreX(k); } else { S.tiqListeM = null; S.tiqOnglet = k; }
+        if (av) av.dataset.on = lst ? 'x' : k; ajusterTiq(z); };
       $$('#tiq-seg button', z).forEach(b => b.onclick = () => { vibrer(); S.tiqOnglet = b.dataset.v; $$('#tiq-seg button', z).forEach(x => x.classList.toggle('on', x === b)); const av = $('.tiq-av', z); if (av) av.dataset.on = b.dataset.v; ajusterTiq(z); });
       $$('[data-tl]', z).forEach(b => b.onclick = () => { vibrer(); feuilleListe(b.dataset.tl); });
       $$('[data-pvm]', z).forEach(b => b.onclick = () => { vibrer(); feuillePreuve(b.dataset.pvm); });

@@ -876,7 +876,10 @@ def _archives0(cib, jours=365, max_=400, ignorer=()):
         return []
     import cartes_match
     import base_ventes
-    nom = [w for w in (cib.get("joueur") or "").split() if len(w) >= 3]
+    # 29 nov 2026 : cible() ne remplit pas « joueur » pour une recherche tapee (Comp rapide) : les archives ne rendaient RIEN. Le
+    # joueur se lit alors dans le texte de la recherche
+    jr = cib.get("joueur") or cartes_match.joueur_du_titre(cib.get("texte") or "") or ""
+    nom = [w for w in jr.split() if len(w) >= 3]
     if not nom:
         return []
     depuis = (datetime.now() - timedelta(days=jours)).strftime("%Y-%m-%d")
@@ -886,7 +889,8 @@ def _archives0(cib, jours=365, max_=400, ignorer=()):
     # manquaient). Le mot le plus distinctif de la carte (l'insert, « excellyng ») s'ajoute à la recherche ; rien -> comme avant.
     noms_j = {w.lower() for w in nom}
     extra = sorted([w for w in (cib.get("mots") or []) if len(w) >= 5 and w.isalpha() and w.lower() not in noms_j
-                    and w not in cartes_match.GENERIQUES and w not in cartes_match.MARQUES], key=len, reverse=True)[:1]
+                    and w not in cartes_match.GENERIQUES and w not in cartes_match.MARQUES
+                    and w not in getattr(cartes_match, "MATIERE", ())], key=len, reverse=True)[:1]   # 29 nov : « material » s'ecrit aussi « patch »
     try:
         import comptes
         ch = os.path.join(comptes.DONNEES, "base_ventes.sqlite")
@@ -916,10 +920,17 @@ def _archives0(cib, jours=365, max_=400, ignorer=()):
     except Exception:
         return []
     out, vus = [], set()
+    pris = {}                                       # 29 nov 2026 : (titre, jour) -> prix deja gardes
     for t, p, le, ph, u, of in l:
         k = _id_vente({"url": u}) or u or f"{t}|{le}|{p}"
         if k in vus or not p or [x for x in cartes_match.raisons_refus(cib, t or "") if x not in ignorer]:
             continue
+        # la MEME vente captee par plusieurs recherches (sans lien, au prix converti a quelques cents pres : 81,01 / 81,02 / 79,81 $)
+        # ne compte qu'une fois : meme titre, meme jour, prix a 3 % pres
+        kt = (" ".join(str(t or "").lower().split()), str(le)[:10])
+        if not u and any(abs(float(p) - q) <= 0.03 * max(float(p), q) for q in pris.get(kt, ())):
+            continue
+        pris.setdefault(kt, []).append(float(p))
         vus.add(k)
         out.append({"titre": t, "prix": p, "le": le, "photo": ph, "url": u, "offre": bool(of), "source": "archives"})
         if len(out) >= max_:
@@ -1038,6 +1049,13 @@ def comp_rapide(texte, n=COMP_N):
             ventes = garde(rechercher(q2, fond=False).get("ventes") or [])
     src = "compsniper" if (r.get("source") == "compsniper" or r.get("secours") == "compsniper") else "ebay"
     d90 = (datetime.now() - timedelta(days=COMP_JOURS)).strftime("%Y-%m-%d")
+    # 29 nov 2026 (Mathieu : « assure-toi qu'on ait toutes les ventes des 3 derniers mois » ; Dustin Wolf : eBay 5, nous 1) : nos
+    # archives (aucun appel, toutes les ventes captees par le chasseur) completent TOUJOURS la recherche, pas seulement quand elle
+    # ne trouve rien. Les doublons (la meme vente captee par plusieurs recherches) sont retires plus bas.
+    try:
+        ventes += archives(cib, jours=365, max_=200)
+    except Exception as e:
+        print("Comp rapide (archives) : " + repr(e), flush=True)
     if not any(str(v["le"])[:10] >= d90 for v in ventes):
         # rien en 3 mois : CompSniper (l'annee) si la recherche n'y est pas deja passee, puis nos archives (aucun appel)
         if src != "compsniper":
@@ -1050,10 +1068,6 @@ def comp_rapide(texte, n=COMP_N):
                         src = "compsniper"
             except Exception as e:
                 print("Comp rapide (CompSniper) : " + repr(e), flush=True)
-        try:
-            ventes += archives(cib, jours=365, max_=200)
-        except Exception:
-            pass
     vus, l = set(), []
     for v in ventes:
         k = _id_vente(v) or str(v.get("url") or "") or f"{v.get('titre')}|{v.get('le')}|{v.get('prix')}"
