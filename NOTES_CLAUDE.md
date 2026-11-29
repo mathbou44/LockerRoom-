@@ -2082,3 +2082,14 @@ Test : tests/test_audit_28nov.py.
   (« Voir les N › » ouvre tout). Plus de pastilles dessous ; rangées 8 px au lieu de 11 ; la note du bas part avant un joueur ;
   ajusterTiq remesure une fois les polices chargées (il cachait une rangée de trop). 14 Pro Max : 6 joueurs (avant 5 + pastilles),
   390×844 : 4 (avant 3), SE : 3 (avant 2). L'ordi ne change pas. Test : tests/test_tendances_barre.py (section 5).
+
+## p165 — 29 nov 2026 · « Continuer avec Apple » refusée dans TestFlight
+- Mathieu (TestFlight, achat Pro à tester) : « Connexion interrompue : réessaie (le service n'a pas confirmé ton identité) », et la
+  page de connexion du SITE restait ouverte dans le navigateur d'iOS (« Paiement par Stripe ou Apple » : contre 3.1.1).
+- Cause (journal Render) : « Unable to load PEM file ... MalformedFraming » : APPLE_PRIVATE_KEY (le .p8) a perdu ses retours
+  de ligne en étant collée. auth_tiers.cfg la lit maintenant avec apns.cle_pem (fichier complet, une ligne, « \n » écrits,
+  corps seul, base64, guillemets) ; illisible → « APPLE_PRIVATE_KEY illisible : colle tout le fichier .p8 dans Render »,
+  jamais la clé au journal. La variable Render n'a pas été touchée.
+- Une connexion refusée qui vient de l'app revient à l'app (server._erreur_auth → slabcoachauth://retour?erreur=…) : le
+  navigateur se ferme, la page de connexion de l'app montre l'erreur (ui/connexion.html ; « Ajouter Apple » du Profil : un toast).
+- Tests : tests/test_apple_cle.py, tests/test_apple_retour.py (section 6).

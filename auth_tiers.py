@@ -53,7 +53,15 @@ def cfg(f):
     if f == "google":
         return {"client_id": e("GOOGLE_CLIENT_ID") or "", "secret": e("GOOGLE_CLIENT_SECRET") or ""}
     if f == "apple":
-        cle = (e("APPLE_PRIVATE_KEY") or "").replace("\\n", "\n").strip()
+        # 29 nov 2026 (Mathieu, TestFlight : « Continuer avec Apple » refuse ; journal : « Unable to load PEM file ...
+        # MalformedFraming ») : la cle .p8 collee dans Render a perdu ses retours de ligne. Lue comme APNS_KEY : le fichier
+        # entier, une seule ligne, des « \\n » ecrits, le corps seul ou le fichier en base64. Jamais la cle dans le journal.
+        brut = e("APPLE_PRIVATE_KEY") or ""
+        try:
+            import apns
+            cle = apns.cle_pem(brut) if brut.strip() else ""
+        except Exception:
+            cle = brut.replace("\\n", "\n").strip()
         return {"client_id": e("APPLE_SERVICES_ID") or "", "equipe": e("APPLE_TEAM_ID") or "", "cle_id": e("APPLE_KEY_ID") or "", "cle": cle}
     return {}
 
@@ -120,7 +128,10 @@ def url_connexion(f, base):
 def _secret_apple():
     """Apple : le « client secret » est un jeton ES256 signe avec la cle .p8 (valide 30 jours ici)."""
     c = cfg("apple")
-    cle = serialization.load_pem_private_key(c["cle"].encode(), password=None)
+    try:
+        cle = serialization.load_pem_private_key(c["cle"].encode(), password=None)
+    except Exception:
+        raise RuntimeError("APPLE_PRIVATE_KEY illisible : colle tout le fichier .p8 dans Render") from None
     maint = int(time.time())
     tete = {"alg": "ES256", "kid": c["cle_id"]}
     corps = {"iss": c["equipe"], "iat": maint, "exp": maint + 30 * 86400, "aud": "https://appleid.apple.com", "sub": c["client_id"]}

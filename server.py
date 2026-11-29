@@ -728,6 +728,22 @@ def auth_tiers(fournisseur):
 _LIER_TIERS = {}      # etat OAuth -> (compte qui relie Apple / Google, le)
 
 
+def _erreur_auth(r, etat):
+    """29 nov 2026 (Mathieu, TestFlight) : une connexion Apple refusee laissait, dans le navigateur securise d'iOS, la page de
+    connexion du SITE (« Paiement par Stripe ou Apple ») : contre la regle 3.1.1 et sans issue. Si la connexion vient de l'app,
+    on revient a l'app (slabcoachauth://retour?erreur=...) : le navigateur se ferme et l'app montre l'erreur chez elle."""
+    from flask import redirect
+    import re as _re
+    r = r if r in ("lien", "jeton", "expire") else ""
+    if etat and _APP_ETATS.pop(etat, None):
+        dest = SCHEMA_APP + "?erreur=" + (r or "x")
+        return (f"<!doctype html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+                f"<body style='margin:0;background:#0B0B0E;color:#F4F2EE;font-family:-apple-system,sans-serif;display:grid;place-items:center;height:100vh'>"
+                f"<a href='{dest}' style='padding:16px 26px;border-radius:14px;background:#B9BEFF;color:#0E1026;font-weight:700;text-decoration:none'>"
+                f"Revenir à SlabCoach</a><script>location.replace({json.dumps(dest)})</script>", 200, {"Content-Type": "text/html; charset=utf-8"})
+    return redirect("/connexion?erreur=3" + ("&r=" + r if r else ""))
+
+
 @app.route("/auth/<fournisseur>/retour", methods=["GET", "POST"])
 def auth_tiers_retour(fournisseur):
     """Google revient en GET, Apple en POST (form_post). Compte cree au premier passage."""
@@ -740,12 +756,12 @@ def auth_tiers_retour(fournisseur):
         app.logger.warning("Connexion %s : retour dans un autre navigateur (etat %s, temoin %s)", fournisseur,
                            bool(v.get("state")), bool(request.cookies.get(_TEMOIN_LIEN)))
         print(f"Connexion {fournisseur} : temoin absent ou different (etat={bool(v.get('state'))})", flush=True)
-        return redirect("/connexion?erreur=3&r=lien")
+        return _erreur_auth("lien", v.get("state"))
     r = at.terminer(fournisseur, v.get("code"), v.get("state"), _base_publique(), v.get("user"))
     if not r.get("ok"):
         app.logger.warning("Connexion %s refusee : %s", fournisseur, r.get("erreur"))
         print(f"Connexion {fournisseur} refusee : {r.get('erreur')}", flush=True)
-        return redirect("/connexion?erreur=3&r=" + ("expire" if "expir" in str(r.get("erreur")) else "jeton"))
+        return _erreur_auth("expire" if "expir" in str(r.get("erreur")) else "jeton", v.get("state"))
     cle = fournisseur + ":" + r["sub"]
     lien = _LIER_TIERS.pop(v.get("state") or "", None)
     if lien and lien[0] in comptes.lister():                 # « Ajouter Google / Apple » depuis Profil

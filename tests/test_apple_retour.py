@@ -53,6 +53,17 @@ SCRIPT = textwrap.dedent('''
     vieux = server.app.test_client().get("/connexion", headers={"User-Agent": "iPhone LockerRoomiOS/1.0"}).get_data(as_text=True)
     neuf = server.app.test_client().get("/connexion", headers={"User-Agent": "iPhone LockerRoomiOS/1.1 SlabCoachAuth"}).get_data(as_text=True)
     assert "/auth/google" not in vieux and "/auth/google" in neuf and "/auth/apple" in neuf
+    # 6. 29 nov 2026 (Mathieu, TestFlight) : Apple refuse (cle illisible) PENDANT une connexion de l'app : on revient a l'app
+    # (slabcoachauth://retour?erreur=jeton), jamais la page de connexion du site (« Paiement par Stripe ») dans le navigateur d'iOS
+    at.url_connexion = lambda f, base: "https://appleid.apple.com/auth/authorize?state=ETATX&response_mode=form_post"
+    at.terminer = lambda f, code, etat, base, u=None: {"ok": False, "erreur": "Apple n'a pas confirmé ton identité (cle)"}
+    nav = server.app.test_client(); nav.get("/auth/apple?app=" + h)
+    r = nav.post("/auth/apple/retour", data={"state": "ETATX", "code": "C"}); t = r.get_data(as_text=True)
+    assert r.status_code == 200 and "slabcoachauth://retour?erreur=jeton" in t and "Stripe" not in t, t[:300]
+    w = server.app.test_client(); w.get("/auth/apple")             # navigateur normal : la page de connexion avec l'erreur, comme avant
+    r = w.post("/auth/apple/retour", data={"state": "ETATX", "code": "C"}); assert "/connexion?erreur=3&r=jeton" in r.headers["Location"]
+    cx = open("ui/connexion.html", encoding="utf-8").read()
+    assert "slabcoachauth:\\/\\/retour\\?erreur=" in cx and "P.Browser.close()" in cx
     print("APPLE RETOUR OK")
 ''')
 

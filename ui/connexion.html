@@ -178,6 +178,8 @@ html.pomme .btn-t.apple .apl{display:inline-block} html.pomme .btn-t.apple svg{d
   function b64(a) { return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   async function hex(t) { var d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return Array.from(new Uint8Array(d)).map(function (x) { return x.toString(16).padStart(2, "0"); }).join(""); }
   function retour(url) {
+    var er = /^slabcoachauth:\/\/retour\?erreur=(\w+)/.exec(url || "");   // 29 nov 2026 : connexion refusee -> l'erreur, ici
+    if (er) { try { P.Browser.close(); } catch (e) {} location.href = "/connexion?erreur=3&r=" + er[1]; return; }
     var m = /^slabcoachauth:\/\/retour\?b=([\w-]+)/.exec(url || ""); if (!m) return;
     var v = ""; try { v = localStorage.getItem("sc_v") || ""; localStorage.removeItem("sc_v"); } catch (e) {}
     try { P.Browser.close(); } catch (e) {}

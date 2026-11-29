@@ -25689,6 +25689,8 @@ async function relierEbayApp(){
 }
 if (FLUX_AUTH) {
   const retourApp = (url) => {
+    const er = /^slabcoachauth:\/\/retour\?erreur=(\w+)/.exec(url || '');     // 29 nov 2026 : « Ajouter Apple » refuse -> un message, ici
+    if (er) { try { CAP.Browser.close(); } catch (e) {} toast(tt('Connexion interrompue : réessaie', 'Sign-in interrupted: try again'), 4000); return; }
     const m = /^slabcoachauth:\/\/retour\?b=([\w-]+)/.exec(url || ''); if (!m) return;
     let v = ''; try { v = localStorage.getItem('sc_v') || ''; localStorage.removeItem('sc_v'); } catch (e) {}
     try { CAP.Browser.close(); } catch (e) {}
