@@ -2048,3 +2048,14 @@ Test : tests/test_audit_28nov.py.
   « 14 jours offerts · sans carte de crédit » à côté, et la preuve en une ligne dessous (« SlabIQ a testé [236 349 ventes de
   hockey] · la preuve est publique. »), le nombre toujours remis à jour par outils/site_iq.py. CSS : .hero-sous, .hero-cta,
   .hero-rass, .hero-preuve dans site_base.html. Test : test_audit_coherence (4 d. mis à jour).
+
+## p162 — 29 nov 2026 · Compte démo (Apple) : 6 vraies cartes de Mathieu, avec photos
+- Avant : 6 cartes d'exemple sans photo (icône grise) dans l'Inventaire de l'examinateur d'Apple. Mathieu a envoyé 6 photos de
+  SES cartes : Martin St. Louis (2021-22 Stature Autographs Red #82 /25), Luke Hughes (2023-24 Premier Rookie Auto Gold /15), Danila Yurov
+  (2024-25 Series 2 Young Guns Outburst Silver #452), Anze Kopitar (2023-24 O-Pee-Chee Platinum Autographs #BA-AK), Matthew Wood (2024-25 SP
+  Authentic Future Watch Auto #138 /999), Chris Osgood (2023-24 Clear Cut 1999 UD Ice Gallery Auto #IGA-CO).
+  Dos envoyés par Mathieu : St. Louis = 2021-22 Stature #82 ; Kopitar = 2023-24 O-Pee-Chee Platinum #BA-AK.
+- ui/demo_cartes/1-6.jpg (900 px, sans EXIF : la position GPS de l'iPhone n'est pas publiée). server._remplir_demo : retire les
+  anciennes cartes d'exemple (sans photo) et les cartes source='demo', ajoute les 6 (source='demo'). _DEMO_V = 2 : un compte
+  démo déjà créé les reçoit à sa prochaine entrée (comptes.maj demo_v). Coûts et prix demandés = des exemples (pas d'eBay).
+- Test : test_audit_28nov (section 9) ; test_demo_apple passe.

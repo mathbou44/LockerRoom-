@@ -72,3 +72,14 @@ for f in ("site_accueil.html", "vitrine.html", "site_tarifs.html"):
 assert "Pro : photos illimitées${prix" not in S and "[tt('Photos lues / mois', 'Photo reads / mo')" in S
 assert '"photos_pro": vision.QUOTA_PRO' in L
 print("OK photos Pro 300")
+
+# 9. 29 nov 2026 : le compte demo (celui d'Apple) a 6 vraies cartes de Mathieu, avec leurs photos, sans donnees EXIF ; un compte
+# demo deja cree les recoit a sa prochaine entree (demo_v)
+SV = open(os.path.join(RACINE, "server.py"), encoding="utf-8").read()
+assert "_DEMO_V = 2" in SV and '"photo": f"/demo_cartes/{ph}.jpg"' in SV and 'comptes.maj(cid, demo_v=_DEMO_V)' in SV
+from PIL import Image
+for k in range(1, 7):
+    f = os.path.join(RACINE, "ui", "demo_cartes", f"{k}.jpg")
+    im = Image.open(f)
+    assert im.size[0] <= 900 and len(im.getexif()) == 0 and os.path.getsize(f) < 300_000, (k, im.size)
+print("OK compte demo")

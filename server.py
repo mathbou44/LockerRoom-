@@ -918,9 +918,12 @@ def demo():
             comptes.maj(cid, pro_offert=None, essai_bonus_jours=-30, demo=True)
             _ouvrir_session(cid)
             session["ok"] = True
-            if nouveau:
+            # 29 nov 2026 : les cartes d'exemple ont maintenant de vraies photos (celles de Mathieu) ; un compte demo deja cree les
+            # recoit a sa prochaine entree (une seule fois : demo_v)
+            if nouveau or (comptes.info(cid) or {}).get("demo_v") != _DEMO_V:
                 with comptes.utiliser(cid):
                     _remplir_demo()
+                comptes.maj(cid, demo_v=_DEMO_V)
             return redirect("/")
         _noter_echec()
         erreur = "<p style='color:#FFB3B3'>Code incorrect / Wrong code</p>"
@@ -933,18 +936,35 @@ def demo():
             "<a href='/connexion' style='color:#A9A6B1;font-size:13px'>‹ Retour / Back</a></form></body>")
 
 
+_DEMO_V = 2
+
+
 def _remplir_demo():
-    """Quelques vraies cartes d'exemple (inventaire) pour que l'equipe d'Apple voie l'app remplie."""
-    exemples = [("Connor Bedard", "2023-24", "Upper Deck", "Series 2", "Young Guns", "451", 1, 120.0, 165.0),
-                ("Macklin Celebrini", "2024-25", "Upper Deck", "Series 1", "Young Guns", "201", 1, 95.0, 140.0),
-                ("Ivan Demidov", "2025-26", "Upper Deck", "Series 1", "Young Guns", "205", 1, 60.0, 89.0),
-                ("Matthew Schaefer", "2025-26", "Upper Deck", "Series 2", "Young Guns", "451", 1, 110.0, 160.0),
-                ("Lane Hutson", "2024-25", "Upper Deck", "Series 1", "Young Guns Canvas", "C-91", 1, 30.0, 48.0),
-                ("Sidney Crosby", "2025-26", "Upper Deck", "SP Authentic", "Base", "1", 0, 2.0, 4.0)]
-    for j, an, m, s_, par, num, rc, cout, prix in exemples:
+    """Quelques vraies cartes d'exemple (inventaire) pour que l'equipe d'Apple voie l'app remplie.
+    29 nov 2026 (Mathieu : « qu'est-ce qui est mieux ? » -> de vraies photos) : 6 cartes de Mathieu, photographiees par lui
+    (ui/demo_cartes/, sans les donnees EXIF de l'iPhone). Les anciennes cartes d'exemple sans photo sont retirees."""
+    anciens = {"Connor Bedard", "Macklin Celebrini", "Ivan Demidov", "Matthew Schaefer", "Lane Hutson", "Sidney Crosby"}
+    try:
+        L = api.inventaire_liste({}) or []
+        L = L.get("cartes", []) if isinstance(L, dict) else L
+        for c in L:
+            if c.get("source") == "demo" or (c.get("joueur") in anciens and not c.get("photo") and not c.get("source")):
+                api.carte_supprimer(c["id"])
+    except Exception as e:
+        print("Demo (menage) : " + repr(e), flush=True)
+    exemples = [
+        # joueur, annee, marque, set, parallele, numero, tirage, auto, recrue, cout, prix demande, photo
+        ("Martin St. Louis", "2021-22", "Upper Deck", "Stature", "Autographs Red", "82", 25, 1, 0, 90.0, 140.0, 1),
+        ("Luke Hughes", "2023-24", "Upper Deck", "Premier", "Rookie Autographs Gold", "", 15, 1, 1, 180.0, 260.0, 2),
+        ("Danila Yurov", "2024-25", "Upper Deck", "Series 2", "Young Guns Outburst Silver", "452", None, 0, 1, 12.0, 20.0, 3),
+        ("Anze Kopitar", "2023-24", "O-Pee-Chee", "Platinum", "Autographs", "BA-AK", None, 1, 0, 45.0, 70.0, 4),
+        ("Matthew Wood", "2024-25", "Upper Deck", "SP Authentic", "Future Watch Autographs", "138", 999, 1, 1, 60.0, 95.0, 5),
+        ("Chris Osgood", "2023-24", "Upper Deck", "Clear Cut", "1999 UD Ice Gallery Autographs", "IGA-CO", None, 1, 0, 35.0, 55.0, 6)]
+    for j, an, m, s_, par, num, tir, au, rc, cout, prix, ph in exemples:
         try:
-            api.carte_sauver({"joueur": j, "annee": an, "marque": m, "set_nom": s_, "parallele": par, "numero": num,
-                              "recrue": rc, "cout": cout, "prix_demande": prix, "sport": "hockey"})
+            api.carte_sauver({"joueur": j, "annee": an, "marque": m, "set_nom": s_, "parallele": par, "numero": num, "tirage": tir,
+                              "auto": au, "recrue": rc, "cout": cout, "prix_demande": prix, "sport": "hockey", "source": "demo",
+                              "photo": f"/demo_cartes/{ph}.jpg"})
         except Exception as e:
             print("Demo : " + repr(e), flush=True)
 
