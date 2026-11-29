@@ -154,3 +154,15 @@ assert m and "<button" not in m.group(1) and "role=\"button\"" in m.group(1), "u
 assert "API.comp_rapide(q)" in src and "API.photo_identifier(photos, rapide === true)" in src and "ouvrirScanner({but: 'comp'})" in src
 assert "if (enComp) { sr.q = r.q_comp || q; feuilleComp(sr); }" in src                 # le scan Comp rapide ouvre la fenetre, pas la page
 print("OK comp rapide")
+
+# ---------- 28 nov 2026 : la valeur pondérée, la note sous 9, les archives d'une vedette ----------
+from datetime import datetime as _dt
+_L = [{"prix": 71, "le": "2026-11-27"}, {"prix": 121, "le": "2026-08-26"}, {"prix": 111, "le": "2026-06-19"}, {"prix": 73, "le": "2026-06-06"}, {"prix": 93, "le": "2026-05-03"}]
+_p = vendues.valeur_ponderee(_L, maint=_dt(2026, 11, 28))
+assert _p and _p["n"] == 5 and 80 < _p["valeur"] < 92 and _p["recentes"] == 1, _p        # les récentes pèsent plus : sous la moyenne simple (93,8)
+assert vendues.valeur_ponderee(_L[:2], maint=_dt(2026, 11, 28)) is None                   # 3 ventes au moins
+_p2 = vendues.valeur_ponderee(_L + [{"prix": 900, "le": "2026-11-27"}], maint=_dt(2026, 11, 28))
+assert _p2["n"] == 5 and _p2["valeur"] < 100, _p2                                          # un prix aberrant est écarté
+_src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendues.py"), encoding="utf-8").read()
+assert '"note_eq": note_eq' in _src and '"ponderee": pond' in _src and "titre LIKE ? AND titre LIKE ?" in _src
+print("OK valeur ponderee, note sous 9, archives d'une vedette")

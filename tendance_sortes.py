@@ -313,6 +313,7 @@ def _cartes_exactes(cartes):
         nom = re.sub(r"(?<=-)[a-z]", lambda m_: m_.group(0).upper(), j.title() if j == j.lower() else j)      # « Brandsegg-Nygard »
         if cartes_m._norm(j).strip() != jn:
             nom = re.sub(r"(?<=-)[a-z]", lambda m_: m_.group(0).upper(), jn.title())                         # « Alex Ovechkin »
+        nom = re.sub(r"\bMc([a-z])", lambda m_: "Mc" + m_.group(1).upper(), nom)       # 28 nov 2026 (audit) : « McDavid », pas « Mcdavid »
         g = gr.setdefault((jn, k), {"joueur": nom, "v": {}, "an_q": None, "detail": False, "lu": None, "qs": {}})
         if c.get("q"):                                   # ses recherches (pour la relecture : relire_si_besoin)
             g["qs"][str(c["q"])] = len(c.get("ventes") or c.get("points") or ())

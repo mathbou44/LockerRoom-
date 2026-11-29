@@ -880,12 +880,19 @@ def _archives0(cib, jours=365, max_=400, ignorer=()):
     if not nom:
         return []
     depuis = (datetime.now() - timedelta(days=jours)).strftime("%Y-%m-%d")
+    # 28 nov 2026, 14 h 46 (Mathieu, Comp rapide d'une Bedard ExCELLYng Auto : « No sale in the last 3 months », la seule vente
+    # montrée datait de février) : on lisait les 1 000 ventes les plus récentes du JOUEUR ; une vedette en a des milliers (Bedard :
+    # des bases à 1,40 $ chaque jour), donc les ventes plus vieilles de SA carte n'y entraient jamais (trois ventes du 24 octobre
+    # manquaient). Le mot le plus distinctif de la carte (l'insert, « excellyng ») s'ajoute à la recherche ; rien -> comme avant.
+    noms_j = {w.lower() for w in nom}
+    extra = sorted([w for w in (cib.get("mots") or []) if len(w) >= 5 and w.isalpha() and w.lower() not in noms_j
+                    and w not in cartes_match.GENERIQUES and w not in cartes_match.MARQUES], key=len, reverse=True)[:1]
     try:
         import comptes
         ch = os.path.join(comptes.DONNEES, "base_ventes.sqlite")
         if not os.path.exists(ch):
             return []
-        cle_l = (ch, nom[-1].lower(), depuis, max_ * 5, base_ventes.GEN[0])
+        cle_l = (ch, nom[-1].lower(), tuple(extra), depuis, max_ * 5, base_ventes.GEN[0])
         e = _ARCH_LIGNES.get(cle_l)
         if e and time.monotonic() - e[0] < ARCH_S:
             l = e[1]
@@ -893,8 +900,13 @@ def _archives0(cib, jours=365, max_=400, ignorer=()):
             base_ventes._cx().close()                           # les tables (une fois par processus)
             c = sqlite3.connect(ch, timeout=3)                  # une lecture : jamais 30 s d'attente derriere une ecriture du chasseur
             try:
-                l = c.execute("SELECT titre, prix, le, photo, url, offre FROM ventes WHERE le >= ? AND titre LIKE ? "
-                              "ORDER BY le DESC LIMIT ?", (depuis, "%" + nom[-1].lower() + "%", max_ * 5)).fetchall()
+                l = []
+                if extra:
+                    l = c.execute("SELECT titre, prix, le, photo, url, offre FROM ventes WHERE le >= ? AND titre LIKE ? AND titre LIKE ? "
+                                  "ORDER BY le DESC LIMIT ?", (depuis, "%" + nom[-1].lower() + "%", "%" + extra[0].lower() + "%", max_ * 5)).fetchall()
+                if not l:
+                    l = c.execute("SELECT titre, prix, le, photo, url, offre FROM ventes WHERE le >= ? AND titre LIKE ? "
+                                  "ORDER BY le DESC LIMIT ?", (depuis, "%" + nom[-1].lower() + "%", max_ * 5)).fetchall()
             finally:
                 c.close()
             with _ARCH_VERROU:
@@ -1050,6 +1062,18 @@ def comp_rapide(texte, n=COMP_N):
         vus.add(k)
         l.append(v)
     l.sort(key=lambda v: str(v.get("le") or ""), reverse=True)
+    # 28 nov 2026 (la même Bedard, PSA 8 : « Dernière vente · PSA 8 » montrait une BRUTE) : une note sous 9 se compare aux brutes
+    # (règle du 22 nov), mais l'écran l'annonçait comme une vente PSA 8. Ses propres ventes PSA 8 d'abord, s'il y en a ; sinon les
+    # brutes, dites « brutes » (note_eq : la note de la carte, qui se vend comme une brute)
+    note = _note_voulue(texte)
+    note_eq = None
+    if note and cib.get("grade_bas"):
+        memes_n = [v for v in l if _note_voulue(v.get("titre")) == note]
+        if memes_n:
+            l = memes_n
+        else:
+            l = [v for v in l if not _note_voulue(v.get("titre"))] or l
+            note_eq, note = note, None
     p90 = [float(v["prix"]) for v in l if str(v["le"])[:10] >= d90]
     if p90:
         periode, pts = "3 mois", p90
@@ -1057,13 +1081,46 @@ def comp_rapide(texte, n=COMP_N):
         d365 = (datetime.now() - timedelta(days=365)).strftime("%Y-%m-%d")
         periode, pts = ("12 mois", [float(v["prix"]) for v in l if str(v["le"])[:10] >= d365]) if l else (None, [])
     med = round(statistics.median(pts), 2) if len(pts) >= 2 else None
+    pond = valeur_ponderee(l)
     out = [{"prix": round(float(v["prix"]), 2), "le": str(v["le"])[:10], "titre": str(v.get("titre") or "")[:120],
             "url": v.get("url") if str(v.get("url") or "").startswith("https://") else None,
             "photo": v.get("photo") if str(v.get("photo") or "").startswith("https://") else None,
             "offre": bool(v.get("offre"))} for v in l[:n]]
     return {"ok": True, "mediane": med, "n": len(pts), "periode": periode, "n_total": len(l), "derniere": out[0]["le"] if out else None,
-            "ventes": out, "note": _note_voulue(texte) or "Brute", "source": src,
+            "ventes": out, "note": note or "Brute", "note_eq": note_eq, "source": src, "ponderee": pond,
             "erreur": r.get("erreur") if not l else None}
+
+
+# 28 nov 2026, 14 h 47 (Mathieu, Comp rapide : « une métrique à côté de la dernière vente, une médiane ou une moyenne pondérée où
+# les ventes récentes pèsent plus, pour aider à décider du prix à payer ») : la moyenne des ventes des 12 derniers mois, chaque vente
+# pesant moitié moins tous les 60 jours (une vente d'hier compte 1, une de 2 mois 0,5, une de 4 mois 0,25). Les prix aberrants (moins
+# de la moitié ou plus du double de la médiane) sont écartés. 3 ventes au moins, sinon rien : on n'annonce pas plus que mesuré.
+DEMI_VIE_J = 60
+
+
+def valeur_ponderee(ventes, demi_vie=DEMI_VIE_J, maint=None):
+    maint = maint or datetime.now()
+    pts = []
+    for v in ventes or []:
+        try:
+            p_, d = float(v.get("prix") or 0), datetime.strptime(str(v.get("le"))[:10], "%Y-%m-%d")
+        except (TypeError, ValueError):
+            continue
+        age = (maint - d).days
+        if p_ > 0 and 0 <= age <= 365:
+            pts.append((p_, age))
+    if len(pts) < 3:
+        return None
+    m = statistics.median(p_ for p_, _ in pts)
+    pts = [(p_, a) for p_, a in pts if 0.5 * m <= p_ <= 2 * m]
+    if len(pts) < 3:
+        return None
+    w = [(p_, 0.5 ** (a / demi_vie)) for p_, a in pts]
+    tot = sum(x for _, x in w)
+    if tot <= 0:
+        return None
+    return {"valeur": round(sum(p_ * x for p_, x in w) / tot, 2), "n": len(pts), "demi_vie": demi_vie,
+            "recentes": sum(1 for _, a in pts if a <= 90)}
 
 
 def requete_precise(cib, q):

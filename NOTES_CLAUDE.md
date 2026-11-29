@@ -1982,3 +1982,47 @@ Mis à jour le 20 nov 2026 (transfert vers un nouveau compte Claude).
   que le bilan : 12 barres, vert/rouge, le mois ouvert plein, un toucher ouvre ce mois) ; à droite « Où va ton argent » en grand, puis
   le bouton et les liens. Au cell : même ordre ; le graphique seulement si l'écran a 800 px de haut et plus. Mesuré sans débordement :
   1870 x 860, 1366 x 768, 393 x 852, 375 x 667. Test mis à jour : test_bilan_grille_un_ecran.
+
+## p158 — 28 nov 2026 · Comp rapide : bonnes ventes + valeur pondérée
+- Bug : une carte en vente apparaissait dans « Latest sales ». En fait c'était une vraie vente du 27 fév ; le vendeur a remis la même copie en vente avec les mêmes photos, donc le lien eBay ouvre la nouvelle annonce.
+- Vrai bug : `_archives0` lisait seulement les 1000 ventes les plus récentes du joueur, donc pour une vedette (Bedard) les ventes plus vieilles de la bonne carte manquaient. Le SQL filtre maintenant d'abord par joueur ET le mot le plus distinctif du set (≥5 lettres, pas générique ni marque), avec un repli sur le joueur seul.
+- Note sous 9 : quand aucune vente au même grade, on garde les brutes et on l'écrit (« brute · comme ta PSA 8 ») au lieu d'afficher PSA 8 en silence.
+- Nouveau : `valeur_ponderee()` (vendues.py), avec une demi-vie de 60 jours, 3 ventes au moins sur 12 mois, et les prix hors 0,5–2× la médiane écartés. Une pastille « ≈ $X valeur pondérée » s'affiche à côté de la vente ; un tap explique le calcul. Elle est dans Comp rapide, donc réservée au Pro, comme le reste.
+- Tests : test_comp_rapide.py étendu ; la suite complète passe (327 OK).
+
+## p159 — 28 nov 2026 (soir) · Audit complet de l'app (« comme un user bidon »)
+Banc d'essai : serveur local en mode MULTI (comme Render), compte /demo (Gratuit, puis Pro offert), rempli comme un vrai vendeur
+(44 cartes : stock, eBay, collection, 14 ventes sur 12 mois, dépenses), copie des ventes de prod. Robot Playwright : 21 écrans ×
+iPhone 393 / iPhone SE 375 / ordi 1440 × FR / EN ; il note les erreurs JS, les requêtes en échec, le texte qui sort de sa boîte,
+le texte coupé, le scroll de côté, les NaN/undefined et le français oublié en anglais. Puis un explorateur qui touche chaque bouton
+et chaque bouton des fenêtres qu'il ouvre (2-3 niveaux), sans rien de destructeur. Tests de panne (serveur en erreur, hors ligne).
+Corrigé :
+- Bilan, Mes ventes, envois d'un break : une erreur réseau laissait la roue tourner sans fin → « Pas chargé… Réessayer » (rateIci).
+  Fiche joueur en erreur : le nom + Réessayer (avant : un message seul, sans titre ni retour).
+- Ouverture de l'app : 5 lectures fraîches redessinaient CHACUNE l'accueil (6 dessins en 0,4 s, 39 appels) → un seul redessin
+  groupé (redessinerDoux) : 30 appels, plus de clignotement.
+- Le forfait gardé sur le téléphone (36 h) restait dans S.forfait : un compte devenu Pro voyait « 5/5 recherches · Passer à Pro ».
+  La lecture fraîche du forfait le remplace (chargerForfait).
+- Mon forfait (web) : un Pro offert était traité comme Gratuit (« Annule en tout temps », « Passer à Pro »).
+- Mois sous les graphiques : « Jui » = juin ET juillet ; en anglais « fév », « aoû » et « Tue » (le dico traduisait « mar » en mardi).
+  moisLettres() : Jan … Juin, Juil … ; Jan … Dec en anglais. nomMois() suit la langue.
+- Bilan : le graphique s'appelle « Profit des ventes, mois par mois · avant dépenses » (il montrait −10 $ pour un mois à −187 $ net).
+  Un canal sans vente ni montant n'est plus listé.
+- Tendances : « 36 en feu cette semaine » mais la section « En feu » en montrait 30 → la liste les prend tous (jusqu'à 60).
+- Fiche Radar : « Connor Mcdavid » → « Connor McDavid » (le nom de l'Indice ; Mc + majuscule). Aussi tendance_sortes et
+  demande_legale. score_slab.py n'est PAS touché (empreinte des tests du site inchangée).
+- Ordi : « Mes breaks » touchait la pastille Bronze/Pro du haut → collé au choix J'achète / Je fais un break.
+  Notifications vides à l'ordi : « Tout est calme » coupé en 2 colonnes → une seule.
+- Vendre (cell) : la page glissait de 18-24 px → les 2 tuiles raccourcissent d'autant, l'écran tient.
+- Inventaire : la ligne sous le nom répétait le nom (« … Young Guns Macklin Celebrini ») et cachait l'important → sans le nom.
+  Les noms longs (Lafrenière, Kotkaniemi, Celebrini sur iPhone SE) étaient coupés → ajusterNomsSlab() rapetisse juste ce qu'il
+  faut (jusqu'à 11 px). Onglet « À finir » : un rond vide au lieu du chiffre.
+- « Cartes scannéesNumériseur… » collé (Ajouter › Mes photos) → titre et ligne du dessous séparés.
+- Fiche joueur au cell : Fanatics « Enchères de la semaine · Con… » → sans le nom (déjà en titre).
+- Compte eBay : un client (MULTI, non admin) ne voit jamais le formulaire des clés de l'app (App ID, Cert ID, RuName).
+- Site (accueil public) : les prix d'exemple en français s'écrivent « 41 $ » (avant « $41 » dans les deux langues).
+Vu et correct : traductions EN (le dico couvre Réglages), USD partout, palettes et motifs, pages publiques, limites Gratuit
+du site = celles de l'app (5 recherches/jour, Radar 15 cartes + 20 recherches/sem, 10 annonces/mois, 1 produit de break).
+À décider (Mathieu) : le Pro a un plafond de 800 lectures de photos par mois (vision.QUOTA_PRO) mais le site et la fenêtre Pro
+disent « illimitées ». Le compte /demo (pour Apple) a 6 cartes sans photo.
+Test : tests/test_audit_28nov.py.

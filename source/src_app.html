@@ -654,6 +654,8 @@ body.fetes .mot-ic{color:var(--h4,#F1D58E)}
 .vt-b{position:relative; width:100%; height:110px; display:flex; align-items:flex-end; justify-content:center; gap:2px} .vt-b i{width:42%; border-radius:4px 4px 0 0; min-height:2px}
 .vt-b i.r{background:color-mix(in srgb, var(--acc) 45%, transparent)} .vt-b i.p{background:var(--vert)} .vt-b i.p.neg{background:var(--rouge)} .vt-m small{font-size:11px; color:var(--doux)}
 .fc-achat{margin:0 0 12px} .fc-ach{background:var(--carte2)} .fc-ach .ap-ic::before{background:var(--carte2)}
+/* 28 nov 2026 (audit complet) : « Cartes scannéesNumériseur… » collait le titre et la ligne du dessous */
+.lot-scan-b .ap-t{display:flex; flex-direction:column; gap:2px; white-space:normal; min-width:0} .lot-scan-b .ap-t small{font-size:12.5px; color:var(--doux); font-weight:500}
 .fc-ach .ap-t{display:flex; flex-direction:column; gap:2px; white-space:normal} .fc-ach .ap-t b{font-size:15px} .fc-ach .ap-t small{font-size:12.5px; color:var(--doux); font-weight:500}
 .fc-ach-l{display:flex; align-items:center; gap:12px; flex:1; min-width:0; color:inherit; text-decoration:none}
 .pr-pan{display:flex; flex-direction:column; gap:10px; padding:10px 4px 2px} .pr-pan .pastilles{margin:0} .fc-ach small.pr-on{color:var(--vert)} .fc-ach small.pr-err{color:var(--rouge)}
@@ -689,7 +691,7 @@ body.fetes .mot-ic{color:var(--h4,#F1D58E)}
 .slab-deal .sd-slab{border:1.5px solid transparent; background:linear-gradient(180deg,#2B2A33,#141419) padding-box, var(--holo) border-box}
 .slab-deal .sd-lab{height:auto; flex-direction:column; align-items:stretch; justify-content:flex-start; padding:7px 9px 6px; gap:2px}
 .sd-l2{display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin-top:3px; padding-top:4px; border-top:1px solid rgba(255,255,255,.08)}
-.sd-j{font:700 17px/1.05 var(--f-cond); letter-spacing:.03em; text-transform:uppercase; color:#F4F2F8; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical} .sd-j.long{font-size:13.5px !important; letter-spacing:0}
+.sd-j{font:700 17px/1.05 var(--f-cond); letter-spacing:.03em; text-transform:uppercase; color:#F4F2F8; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical} .sd-j.long{font-size:13px !important; letter-spacing:-.005em}
 .sd-c{font-size:13px; line-height:1.25; color:#C9C6D2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 /* 2 nov 2026 : le slab au format PSA (3,3 x 5,3 po), 3 chiffres : mise, paie max, profit */
 /* 3 nov 2026 (Mathieu : « les tuiles s'empilent par-dessus l'autre ; on voit juste le coin de la photo en gros ») : une boite
@@ -1643,7 +1645,7 @@ html.clavier .fond-feuille.centre{padding-bottom:calc(16px + var(--clavier, 0px)
 .horloge{min-width:0}
 .horloge .h{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:52px; line-height:.95; font-variant-numeric:tabular-nums; background:linear-gradient(180deg,#fff 35%,var(--acc)); -webkit-background-clip:text; background-clip:text; color:transparent}
 .horloge .h small{font-size:24px; color:var(--acc); -webkit-text-fill-color:var(--acc); opacity:.8; margin-left:2px}
-.horloge .d{color:var(--doux); font-size:15px; text-transform:capitalize; margin-top:4px}
+.horloge .d{color:var(--doux); font-size:15px; margin-top:4px} .horloge .d::first-letter{text-transform:uppercase}   /* 28 nov 2026 : « Samedi 28 novembre », pas « Novembre » */
 .acc-tuiles{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
 /* 11 nov 2026 : l'accueil en sections nettes : un titre court, sa couleur, de l'air entre les blocs */
 .acc-sec{grid-column:1/-1; display:flex; align-items:center; gap:10px; margin:8px 0 -4px; min-width:0} .acc-sec + .acc-ticker{margin-top:-10px}
@@ -2315,6 +2317,9 @@ html body .onglets > a.nav-aide{display:none !important}
 .lien-fc:hover{border-color:#E23B3B}
 .lien-fc-l{flex:none; font:800 15px var(--f-cond, inherit); letter-spacing:.04em; text-transform:uppercase; color:#FF8A8A}
 .lien-fc-t{flex:1; min-width:0; font:600 15px var(--f-txt, inherit); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* 28 nov 2026 (audit complet) : au cell, « Enchères de la semaine · Connor Bed… » coupait le nom : le texte passe sur 2 lignes */
+/* 28 nov 2026 (audit complet) : sur la fiche du joueur au cell, « Enchères de la semaine · Con… » coupait le nom ; le nom est deja en titre */
+@media (max-width:899px){ .ecran.joueur .lien-fc-q, .feuille .jb-page .lien-fc-q{display:none} }
 .lien-fc i{flex:none; font-style:normal; font-size:18px; color:#FF8A8A}
 @media (max-width:480px){ .lien-fc{flex-wrap:wrap; gap:4px 10px} .lien-fc-t{flex-basis:100%; order:3; white-space:normal} }
 .rech-ebay{display:flex; align-items:center; justify-content:center; gap:10px; padding:18px; font-weight:600; color:var(--texte)}
@@ -3159,6 +3164,7 @@ button.btn-scan{border:none; font:inherit; font-weight:700}
 .q-o{display:flex; flex-direction:column; gap:4px; text-align:left; padding:14px; border-radius:16px; border:1px solid var(--ligne); background:var(--carte2); color:var(--texte); cursor:pointer}
 .q-o:hover{border-color:var(--acc)} .q-o b{font-size:16px} .q-o span{font-size:13px; color:var(--doux)}
 @media (max-width:480px){ .q-opts{grid-template-columns:1fr} }
+.tuto.quest .q-opts{width:100%; align-self:stretch; box-sizing:border-box}   /* 28 nov 2026 (audit) : les choix prenaient la moitie de la fenetre */
 /* 26 oct 2026 (Mathieu : « maximiser l'espace sans que ce soit trop chargé », sur toutes les pages) : les écrans
    prennent la largeur disponible (jusqu'à 1680 px), marges égales ; les grilles de tuiles gagnent des colonnes */
 @media (min-width:900px){
@@ -4728,6 +4734,8 @@ body.vd-ouverte::before{content:''; position:fixed; top:0; left:0; right:0; heig
 @media (min-width:1100px){
   html:not(.tel-large) .notifs.nx .nx-tete{gap:22px; margin-bottom:22px} html:not(.tel-large) body .ecran.notifs.nx .nx-tete .titre{font-size:clamp(30px, 2.4vw, 40px) !important}
   html:not(.tel-large) .notifs.nx #nt-liste{columns:2; column-gap:28px}
+  /* 28 nov 2026 (audit complet) : « Tout est calme » se coupait en 2 colonnes a l'ordi (le bouton tout en haut a droite) */
+  html:not(.tel-large) .notifs.nx #nt-liste:has(> .nt-vide){columns:auto}
   html:not(.tel-large) .notifs.nx .nx-h b{font-size:16.5px} html:not(.tel-large) .notifs.nx .nx-d{font-size:14.5px}
   html:not(.tel-large) .notifs.nx .nx-ong .seg button{height:38px}
 }
@@ -6586,6 +6594,8 @@ html.tel-large .fen.fa .fen-img{max-height:calc(46vh / 1.12) !important}
   .bil2 .bil-l i{display:none} .bil2 .bil-l{grid-template-columns:minmax(0,1fr) auto} .bil2 .bil-eau{gap:2px} .bil2 .b2-go{height:42px; margin-top:6px} .bil2 .b2-liens{font-size:13px} }
 @media (min-width:900px){ .ecran.bil2 #b-corps{max-width:720px} }
 /* 28 nov 2026, 12 h 16 : le Bilan refait (bil3) */
+@media (max-width:899px){ .bil3.b3-s1 .b3-an{padding:6px 10px !important; margin-top:8px !important} .bil3.b3-s1 .b3-bar{height:44px !important; min-height:44px !important} .bil3.b3-s1 .b2-heros{padding-top:8px; padding-bottom:8px}
+  .bil3.b3-s2 .b3-an{display:none !important} .bil3.b3-s3 .bil-l i{display:none} .bil3.b3-s3 .bil-l{grid-template-columns:minmax(0,1fr) auto} .bil3.b3-s3 .bil-eau{gap:2px; padding-top:8px; padding-bottom:8px} }
 .bil3 .b3-g{display:flex; flex-direction:column} .bil3 .b3-c1, .bil3 .b3-c2{display:flex; flex-direction:column; min-width:0}
 .bil3 .b2-3{gap:8px; border-top:0; padding-top:0; margin-top:12px}
 .bil3 .b2-3 > div + div{border-left:0}
@@ -7500,6 +7510,8 @@ html body .ecran.bk-page > .entete.bk-ent .bk-mode{flex:0 1 380px; margin:0 !imp
 html body .ecran.bk-page > .entete.bk-ent > .pastilles{margin-left:auto}
 @media (max-width:899px){ html body .ecran.bk-page > .entete.bk-ent{flex-wrap:wrap; gap:10px} html body .ecran.bk-page > .entete.bk-ent .bk-mode{order:3; flex:1 0 100%} }
 @media (min-width:900px){ html body .ecran.bk-page > .entete.bk-ent{margin-top:-18px} }
+/* 28 nov 2026 (audit complet) : a l'ordi, « Mes breaks » tout a droite touchait la pastille Bronze · Passer Pro du haut : il suit le choix J'achete / Je fais un break */
+@media (min-width:900px){ html body .ecran.bk-page > .entete.bk-ent > .pastilles{margin-left:0} }
 /* 27 nov 2026, 20 h 55 (Mathieu, la notification « Bad news » : « la pastille doit s'ajuster au texte ») : la notification prend la largeur
    de son texte (une phrase courte = une petite bulle), jamais plus de 440 px ; le texte revient a la ligne avec la meme marge des deux cotes */
 html body .np{width:fit-content; max-width:min(440px, calc(100vw - 16px)); padding-right:20px}
@@ -7544,6 +7556,15 @@ html body .med3 b{font:800 34px/1 var(--f-cond); color:#fff} html body .med3 spa
 .cpr-m small{grid-column:1 / -1; font-size:12px; color:rgba(255,255,255,.62); text-transform:uppercase; letter-spacing:.06em}
 .cpr-m b{font:800 38px/1 var(--f-cond); color:#fff} .cpr-m > span{font-size:13px; color:rgba(255,255,255,.62); text-align:right}
 .cpr-m em{grid-column:1 / -1; font-style:normal; font-size:12px; color:var(--or)}
+/* la valeur pondérée, à droite du gros chiffre ; la date passe sous le prix */
+.cpr-m.avp{grid-template-areas:"l l" "b p" "d p" "e e"} .cpr-m.avp > small{grid-area:l} .cpr-m.avp > b{grid-area:b} .cpr-m.avp > span{grid-area:d; text-align:left}
+.cpr-m.avp > em{grid-area:e}
+.cpr-p{grid-area:p; align-self:center; display:grid; grid-template-columns:auto auto; grid-template-areas:"i v" "i t"; align-items:center; column-gap:8px; row-gap:1px;
+  padding:8px 12px 8px 9px; border-radius:14px; border:1px solid color-mix(in srgb, var(--acc) 50%, transparent); background:color-mix(in srgb, var(--acc) 12%, rgba(255,255,255,.04));
+  color:var(--texte); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.cpr-p .cpr-pi{grid-area:i; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; color:var(--acc); background:color-mix(in srgb, var(--acc) 18%, transparent)}
+.cpr-p .cpr-pi svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.cpr-p b{grid-area:v; font:800 22px/1 var(--f-cond); color:var(--texte)} .cpr-p small{grid-area:t; font-size:11px; color:var(--doux); text-transform:none; letter-spacing:0}
 .cpr-lt{display:flex; justify-content:space-between; align-items:baseline; margin-top:2px}
 .cpr-lt span{font:700 15px var(--f-cond); text-transform:uppercase; letter-spacing:.05em; color:var(--texte)} .cpr-lt small{font-size:12px; color:var(--pale)}
 .cpr-l{display:flex; flex-direction:column; border-radius:16px; background:var(--carte); overflow:hidden}
@@ -7886,6 +7907,12 @@ var DERNIERE_ACTION = Date.now();
 ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => { DERNIERE_ACTION = Date.now(); }, {passive: true, capture: true}));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) DERNIERE_ACTION = Date.now(); });
 function actifRecent(ms){ return !document.hidden && Date.now() - DERNIERE_ACTION < (ms || 180000); }
+let REDESSIN_T = null;
+function redessinerDoux(ecran0){
+  clearTimeout(REDESSIN_T);
+  REDESSIN_T = setTimeout(() => { if (location.hash.split('/')[0] === ecran0 && scrollY < 240 && $('#fond-feuille').hidden
+    && !document.querySelector('.vd, #pop-fond, .fen-ouverte')) route(); }, 250);
+}
 function fabriquerApi(){
   return new Proxy({}, { get(_, nom){ return async (...args) => {
     const corps = JSON.stringify(args);
@@ -7898,8 +7925,14 @@ function fabriquerApi(){
         if (g && g.t > GARDE_SAUTER.t) {
           const ecran0 = location.hash.split('/')[0];
           // la version fraiche redessine l'ecran seulement si on est encore en haut (sinon : pour la prochaine visite)
-          lectureFraiche(nom, corps).then(v => { if (v && JSON.stringify(v) !== g.j && location.hash.split('/')[0] === ecran0 && scrollY < 240
-            && $('#fond-feuille').hidden && !document.querySelector('.vd, #pop-fond, .fen-ouverte')) route(); }).catch(() => {});
+          // 28 nov 2026 (audit complet) : a l'ouverture, 5 lectures fraiches arrivaient a quelques ms d'intervalle et redessinaient
+          // CHACUNE tout l'accueil (6 dessins en 0,4 s, et chaque dessin relancait ses 8 appels : 39 appels au lieu de ~12, un
+          // ecran qui clignote). Elles se regroupent maintenant : un seul redessin, 250 ms apres la derniere.
+          // 28 nov 2026 (audit complet) : le forfait garde sur le telephone (jusqu'a 36 h) restait dans S.forfait meme quand le serveur
+          // disait autre chose : un compte devenu Pro voyait encore « 5 / 5 recherches · Passer à Pro ». La version fraiche le remplace.
+          lectureFraiche(nom, corps).then(v => { if (!v || JSON.stringify(v) === g.j) return;
+            if (nom === 'forfait' && typeof chargerForfait === 'function') chargerForfait().catch(() => {});
+            redessinerDoux(ecran0); }).catch(() => {});
           return JSON.parse(g.j);
         }
       }
@@ -8073,6 +8106,36 @@ function barreProg(t0, duree, texte, cl){
   return `<div class="prog-v ${cl || ''}" role="progressbar" aria-label="${esc(texte || '')}"><div class="pv-t"><span>${esc(texte || '')}</span><b class="pv-p">0 %</b></div>
     <div class="pv-b"><i style="animation-duration:${duree || 25}s; animation-delay:-${ecoule.toFixed(1)}s"></i></div></div>`;
 }
+// 28 nov 2026 (audit complet, Mathieu : « il ne faut pas que le texte depasse des pastilles ») : un gros chiffre dans une
+// tuile ou une pastille (« +127 $ US » dans les 4 tuiles de l'inventaire, en francais sur iPhone) sortait de sa boite. Ici,
+// partout : si le texte depasse la boite qui le contient (fond, bordure ou overflow), sa taille baisse jusqu'a ce qu'il
+// tienne (60 % au plus bas). Seulement quand le texte change ou que l'ecran change de largeur.
+const SEL_TENIR = '.ak-v, .ft-v, .b3-k > b, .sd-prix, .tq-v, .kp-v, .bil-v, .cpr-p b, .cpr-v, .ach-k2 b, #i-tab .t-acc b';
+function tenirTexte(el){
+  const txt = el.textContent, cle = txt + '|' + innerWidth;
+  if (el.dataset.tenir === cle) return;
+  el.style.removeProperty('font-size');
+  if (!el.offsetParent || !txt.trim()) return;
+  let b = el.parentElement;
+  while (b && b !== document.body) { const s = getComputedStyle(b);
+    if (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || parseFloat(s.borderLeftWidth) > 0 || s.overflowX !== 'visible') break; b = b.parentElement; }
+  if (!b || b === document.body) return;
+  const bs = getComputedStyle(b), br = b.getBoundingClientRect();
+  const g = br.left + parseFloat(bs.borderLeftWidth) + Math.min(parseFloat(bs.paddingLeft) || 0, 6), d = br.right - parseFloat(bs.borderRightWidth) - Math.min(parseFloat(bs.paddingRight) || 0, 6);
+  const rg = document.createRange(); rg.selectNodeContents(el);
+  const f0 = parseFloat(getComputedStyle(el).fontSize); let f = f0;
+  for (let i = 0; i < 14; i++) { const r = rg.getBoundingClientRect(); if (r.left >= g - 0.5 && r.right <= d + 0.5) break;
+    f = Math.max(f0 * 0.6, f * 0.93); el.style.setProperty('font-size', f.toFixed(1) + 'px', 'important'); if (f <= f0 * 0.6) break; }
+  el.dataset.tenir = cle;
+}
+(() => {
+  let prevu = 0;
+  const tout = () => { prevu = 0; document.querySelectorAll(SEL_TENIR).forEach(el => { try { tenirTexte(el); } catch (e) {} }); };
+  const plus_tard = () => { if (!prevu) prevu = requestAnimationFrame(() => requestAnimationFrame(tout)); };
+  const go = () => { new MutationObserver(plus_tard).observe(document.body, {childList: true, subtree: true, characterData: true}); addEventListener('resize', plus_tard);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { document.querySelectorAll('[data-tenir]').forEach(e => delete e.dataset.tenir); plus_tard(); }); plus_tard(); };
+  if (document.body) go(); else addEventListener('DOMContentLoaded', go);
+})();
 // 13 nov 2026 (Mathieu : « loading bar et progress », 2e fois) : PARTOUT, une barre qui avance avec son pourcentage.
 // 1) le pourcentage de chaque barre suit la barre elle-meme (sa largeur dessinee) ; 2) les anciens chargements (une roue et
 // un texte : « .lecture ») deviennent une barre, ou qu'ils apparaissent ; la duree estimee depend de ce qui charge
@@ -8126,6 +8189,13 @@ function lireFichier(input){
   });
 }
 // appelle l'API ; erreur -> toast. Retourne null en cas d'echec.
+// 28 nov 2026 (audit complet) : une page qui n'a pas pu charger (reseau, serveur) disait rien et tournait sans fin
+// (Bilan, Mes ventes, les envois d'un break) : maintenant elle dit quoi faire, avec « Réessayer »
+function rateIci(z, refaire, msg){
+  if (!z) return;
+  z.innerHTML = `<div class="vide">${esc(msg || tt('Pas chargé : vérifie ta connexion.', 'Didn’t load: check your connection.'))}<br><button class="btn petit rate-r" type="button" style="margin-top:12px">${tt('Réessayer', 'Retry')}</button></div>`;
+  z.querySelector('.rate-r').onclick = () => { vibrer(); refaire(); };
+}
 async function essai(promesse, ok){
   try {
     const r = await promesse;
@@ -8824,7 +8894,12 @@ API.ebay_statut().then(marquerEnv).catch(() => {});
 // eBay Seller Hub + regles de dashboard : 1 chiffre heros avec sa comparaison, 3-5 KPI, puis les
 // gestes classes par $ ; le detail est a un tap). Rien a lire : des chiffres et des pilules.
 const MOIS_FR = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const nomMois = (am) => MOIS_FR[(+String(am).slice(5, 7) || 1) - 1];
+// 28 nov 2026 (audit complet) : sous les graphiques, « Jui » voulait dire juin ET juillet : 3 lettres, sauf Juin / Juil
+const moisLettres = (am) => (typeof LANGUE !== 'undefined' && LANGUE === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  : ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'])[(+String(am).slice(5, 7) || 1) - 1];
+const MOIS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// 28 nov 2026 (audit complet) : en anglais, « Mes ventes » montrait « fév », « aoû » sous le graphique
+const nomMois = (am) => (typeof LANGUE !== 'undefined' && LANGUE === 'en' ? MOIS_EN : MOIS_FR)[(+String(am).slice(5, 7) || 1) - 1];
 function signe(v){ const n = nb(v) || 0; return (n > 0 ? '+' : n < 0 ? '−' : '') + argentCourt(Math.abs(n)); }
 function ilYa(d){
   const t = Date.parse(d || ''); if (!isFinite(t)) return '';
@@ -10296,7 +10371,9 @@ function choixCamera(){
   $('#cam-inv').onclick = () => { vibrer(); V2.choix = true; etapePhoto(0); };
   // 27 nov 2026, 23 h 12 (Mathieu : « allonger les deux boutons pour qu'ils prennent tout l'espace ; ça fait bizarre, le trou libre en
   // dessous ») : au telephone, les deux tuiles descendent jusqu'a la barre du bas
-  requestAnimationFrame(camRemplir);
+  // 28 nov 2026 (audit complet) : mesure trop tot, avant que l'en-tete prenne sa place : le bas des tuiles passait 29 px SOUS la
+  // barre du bas sur iPhone. On remesure une fois l'ecran pose.
+  requestAnimationFrame(camRemplir); setTimeout(camRemplir, 350); setTimeout(camRemplir, 1200);
 }
 function camRemplir(){
   const g = $('.choix-cam .cam-2'); if (!g) return;
@@ -10305,6 +10382,9 @@ function camRemplir(){
   if (matchMedia('(min-width:900px)').matches) { g.style.height = Math.max(360, Math.round(innerHeight * 0.92 - g.getBoundingClientRect().top)) + 'px'; return; }
   const nav = $('.onglets'), r = nav && nav.getBoundingClientRect(), bas = r && r.height && r.top > innerHeight / 2 ? r.top : innerHeight;
   g.style.height = Math.max(300, Math.round(bas - (g.getBoundingClientRect().top + scrollY) - 18)) + 'px';
+  // 28 nov 2026 (audit complet) : la page glissait encore de 18 a 24 px (la marge du bas de l'app) : les tuiles raccourcissent d'autant
+  const trop = (document.scrollingElement || document.documentElement).scrollHeight - innerHeight;
+  if (trop > 0) g.style.height = Math.max(300, Math.round(g.getBoundingClientRect().height - trop)) + 'px';
 }
 addEventListener('resize', () => { if ($('.choix-cam')) camRemplir(); });
 // 27 nov 2026, 23 h 12 (Mathieu : « si tu recliques sur l'appareil photo du menu, ça doit te ramener aux boutons, comme un refresh ») :
@@ -10380,20 +10460,30 @@ async function compCharger(q){
 function compHtml(r, q){
   if (!r.ok && r.raison === 'pro') return `<button class="cpr-lock" id="cpr-pro"><span class="cpr-lk">${ICO_VENDUS}</span><b>${tt('Ses ventes et sa médiane : Pro', 'Its sales and median: Pro')}</b><span>${tt('Les dernières ventes de chaque carte scannée, en une fenêtre.', 'The latest sales of every card you scan, in one window.')}</span></button>`;
   if (!r.ok) return `<div class="cpr-vide"><b>${esc(r.erreur === 'Carte pas reconnue' ? tt('Carte pas reconnue : précise-la', 'Card not recognized: refine it') : tt('Ventes indisponibles pour l’instant', 'Sales unavailable right now'))}</b><button class="lien-doux" id="cpr-rs">${tt('Réessayer', 'Retry')}</button></div>`;
-  const L = r.ventes || [], note = r.note === 'Brute' ? tt('brute', 'raw') : esc(r.note || '');
+  // 28 nov 2026 : une PSA 8 sans vente PSA 8 se compare aux brutes : l'écran le dit (« brute · ta PSA 8 »), plus « PSA 8 » tout court
+  const L = r.ventes || [], note = r.note === 'Brute' ? (r.note_eq ? tt('brute · comme ta ', 'raw · like your ') + esc(r.note_eq) : tt('brute', 'raw')) : esc(r.note || '');
+  // 28 nov 2026, 14 h 47 (Mathieu : « à côté de la vente, une moyenne pondérée où les ventes récentes pèsent plus, pour aider à
+  // décider du prix ») : la valeur pondérée du serveur (vendues.valeur_ponderee), à droite du gros chiffre ; un toucher l'explique
+  const P_ = r.ponderee, pond = P_ && P_.valeur ? `<button class="cpr-p" data-cpp="${esc(JSON.stringify(P_))}" aria-label="${esc(tt('Valeur pondérée : comment elle se calcule', 'Weighted value: how it is computed'))}">
+      <span class="cpr-pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 20h14M6 8l-3 6h6zM18 8l-3 6h6zM6 8h12"/></svg></span><b>≈ ${argent(P_.valeur, P_.valeur < 10 ? 2 : 0)}</b><small>${tt('valeur pondérée', 'weighted value')}</small></button>` : '';
   // une recherche en erreur (fournisseur en panne, plafond du jour) n'est pas « aucune vente » : on ne le dit pas
   if (!L.length && r.erreur) return `<div class="cpr-vide"><b>${tt('Ventes indisponibles pour l’instant', 'Sales unavailable right now')}</b><button class="lien-doux" id="cpr-rs">${tt('Réessayer', 'Retry')}</button></div>`;
   if (!L.length) return `<div class="cpr-vide"><b>${tt('Aucune vente de cette carte depuis un an', 'No sale of this card in the last year')}</b><span>${tt('Vérifie la carte (✎ Préciser) ou regarde les vendues sur eBay.', 'Check the card (✎ Refine) or look at sold listings on eBay.')}</span><button class="lien-doux" id="cpr-eb">${tt('Vendues sur eBay', 'Sold on eBay')} ›</button></div>`;
   const per = r.periode === '12 mois' ? tt('12 derniers mois', 'last 12 months') : tt('3 derniers mois', 'last 3 months');
   const v0 = L[0], dec = (p) => p < 10 ? 2 : 0;
   const m = r.mediane != null
-    ? `<div class="cpr-m"><small>${tt('Médiane', 'Median')} · ${per}</small><b>${argent(r.mediane, dec(r.mediane))}</b><span>${r.n} ${tt('ventes', 'sales')} · ${note}</span>${r.periode === '12 mois' ? `<em>${tt('Aucune vente dans les 3 derniers mois', 'No sale in the last 3 months')}</em>` : ''}</div>`
-    : `<div class="cpr-m"><small>${tt('Dernière vente', 'Last sale')} · ${note}</small><b>${argent(v0.prix, dec(v0.prix))}</b><span>${dateCourte(v0.le)}</span>${r.periode !== '3 mois' ? `<em>${tt('Aucune vente dans les 3 derniers mois', 'No sale in the last 3 months')}</em>` : ''}</div>`;
+    ? `<div class="cpr-m ${pond ? 'avp' : ''}"><small>${tt('Médiane', 'Median')} · ${per}</small><b>${argent(r.mediane, dec(r.mediane))}</b><span>${r.n} ${tt('ventes', 'sales')} · ${note}</span>${pond}${r.periode === '12 mois' ? `<em>${tt('Aucune vente dans les 3 derniers mois', 'No sale in the last 3 months')}</em>` : ''}</div>`
+    : `<div class="cpr-m ${pond ? 'avp' : ''}"><small>${tt('Dernière vente', 'Last sale')} · ${note}</small><b>${argent(v0.prix, dec(v0.prix))}</b><span>${dateCourte(v0.le)}</span>${pond}${r.periode !== '3 mois' ? `<em>${tt('Aucune vente dans les 3 derniers mois', 'No sale in the last 3 months')}</em>` : ''}</div>`;
   const ligne = (v) => `<${v.url ? `button data-cv="${esc(v.url)}"` : 'div'} class="cpr-v"><span class="cpr-i">${SVG_CARTE}${v.photo ? `<img src="${esc(photoNet(v.photo, 140))}" alt="" loading="lazy" decoding="async" data-oe="rm">` : ''}</span>
     <span class="cpr-t"><b>${argent(v.prix, dec(v.prix))}<i>${dateCourte(v.le)}${v.offre ? ' · ' + tt('offre acceptée', 'best offer') : ''}</i></b><small>${esc(v.titre)}</small></span>${v.url ? '<span class="cpr-go">›</span>' : ''}</${v.url ? 'button' : 'div'}>`;
   return `${m}<div class="cpr-lt"><span>${tt('Dernières ventes', 'Latest sales')}</span><small>${tt('Ventes eBay', 'eBay sales')}</small></div>
     <div class="cpr-l">${L.slice(0, COMP_LIGNES).map(ligne).join('')}</div>`;
 }
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-cpp]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); vibrer(); let p = {}; try { p = JSON.parse(b.dataset.cpp); } catch (er) {}
+  notifPastille({ic: 'hausse', ton: 'acc', titre: tt('Valeur pondérée', 'Weighted value') + ' · ≈ ' + argent(p.valeur, p.valeur < 10 ? 2 : 0),
+    texte: tt(`La moyenne de ${p.n} ventes des 12 derniers mois, où les plus récentes comptent plus : une vente de 2 mois compte moitié moins qu’une d’hier. Les prix extrêmes sont écartés.${p.recentes ? '' : ' Aucune vente dans les 3 derniers mois : un repère prudent.'} Un repère pour ton prix, pas une promesse.`,
+      `The average of ${p.n} sales over the last 12 months, with recent ones counting more: a 2-month-old sale counts half as much as yesterday’s. Extreme prices are left out.${p.recentes ? '' : ' No sale in the last 3 months: a cautious guide.'} A guide for your price, not a promise.`)}); }, true);
 async function etapePhoto(i){
   if (i === 0 && !V2.choix && !V2.but_force) { choixCamera(); return; }
   V2.photos = V2.photos || [];
@@ -12965,6 +13055,30 @@ S.sci = S.sci || {};
 function nomSlab(n, joueur){
   return String(n || '').trim();
 }
+// 28 nov 2026 (audit complet) : sous « MACKLIN CELEBRINI », la ligne du dessous repetait « … Young Guns Macklin Celebrini » et
+// coupait ce qui compte (Exclusives, /100) : le nom du joueur, deja en gros, sort de la ligne de detail
+// 28 nov 2026 (audit complet) : sur un petit iPhone (SE, 375 pts), « CELEBRINI », « KOTKANIEMI » etaient coupes dans les slabs
+// (l'Inventaire, le Radar) : un nom qui ne tient pas rapetisse juste ce qu'il faut (jusqu'a 11 px), jamais coupe
+function ajusterNomsSlab(racine){
+  for (const el of (racine || document).querySelectorAll('.sd-j:not([data-aj])')) {
+    if (!el.isConnected || !el.clientWidth) continue;
+    el.dataset.aj = '1';
+    if (el.scrollWidth <= el.clientWidth + 1) continue;
+    el.classList.add('long');
+    let t = parseFloat(getComputedStyle(el).fontSize) || 13;
+    while (el.scrollWidth > el.clientWidth + 1 && t > 11) { t -= 0.5; el.style.setProperty('font-size', t + 'px', 'important'); }
+  }
+}
+(() => { let rf = 0; const go = () => { cancelAnimationFrame(rf); rf = requestAnimationFrame(() => ajusterNomsSlab(document)); };
+  const lancer = () => { const v = document.getElementById('vue'); if (!v) return setTimeout(lancer, 300); new MutationObserver(go).observe(v, {childList: true, subtree: true}); go(); };
+  lancer(); addEventListener('resize', () => { document.querySelectorAll('.sd-j[data-aj]').forEach(e => { delete e.dataset.aj; e.style.removeProperty('font-size'); }); go(); }); })();
+function sansNomJoueur(d, j){
+  d = String(d || ''); j = String(j || '').trim(); if (!j || j.length < 4) return d;
+  const sans = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const i = sans(d).indexOf(sans(j)); if (i < 0) return d;
+  const r = (d.slice(0, i) + ' ' + d.slice(i + j.length)).replace(/\s+/g, ' ').replace(/\s+([#/])/g, ' $1').trim();
+  return r || d;
+}
 function detSlab(d){
   return String(d || '').replace(/\b(?:19|20)(\d\d)-(?:19|20)?(\d\d)\b/g, '$1-$2').replace(/\bUpper Deck\b/gi, 'UD').replace(/\bO-?Pee-?Chee\b/gi, 'OPC').replace(/\s+/g, ' ').trim();
 }
@@ -12975,7 +13089,7 @@ function slabUni(o){
   const t = o.balise || 'div';
   return `<${t} class="tuile-inv slab-deal inv-slab slab-u ${o.cls || ''}" ${o.attrs || ''}>
     <div class="sd-slab"><div class="sd-lab">
-      <div class="isl-h"><div class="isl-n"><b class="sd-j ${Math.max(...nomSlab(o.nom, o.joueur).split(/\s+/).map(w => w.length)) > 10 ? 'long' : ''}">${esc(nomSlab(o.nom, o.joueur)).replace(/-/g, '\u2011')}</b><small class="sd-c">${esc(detSlab(o.det))}</small></div>
+      <div class="isl-h"><div class="isl-n"><b class="sd-j ${Math.max(...nomSlab(o.nom, o.joueur).split(/\s+/).map(w => w.length)) > 9 ? 'long' : ''}">${esc(nomSlab(o.nom, o.joueur)).replace(/-/g, '\u2011')}</b><small class="sd-c">${esc(detSlab(o.det))}</small></div>
         <span class="isl-sc ${sc != null ? couleurScore(sc) : 'vide'}" ${sc != null && o.cle ? `data-sci="${esc(o.cle)}" role="button" aria-label="Score SlabIQ ${lettre(sc)}"` : ''}><b>${sc != null ? lettre(sc) : '–'}</b><small>SlabIQ</small>${o.sens ? `<i class="isl-sens ${esc(o.sens)}" aria-hidden="true">${o.sens === 'hausse' || o.sens === 'feu' ? '▲' : '▼'}</i>` : ''}</span></div>
       <span class="sd-3">${k3}</span></div>
       <div class="sd-ph">${SVG_CARTE}${o.photo ? `<img src="${esc(photoNet(o.photo, 400))}" alt="" loading="lazy" decoding="async" data-oe="rm">` : ''}${o.puits || ''}</div></div>
@@ -14973,7 +15087,7 @@ const normQ = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g
 // interdisent d'extraire leurs donnees ; en attendant une entente, un simple lien vers leurs encheres de la semaine, filtrees
 // sur la recherche (aucune donnee copiee)
 const lienFanatics = (q) => 'https://www.fanaticscollect.com/marketplace?type=WEEKLY' + (q ? '&q=' + encodeURIComponent(String(q).trim().slice(0, 60)) : '');
-const boutonFanatics = (q, style) => `<a class="lien-fc" href="${esc(lienFanatics(q))}" target="_blank" rel="noopener"${style ? ` style="${style}"` : ''}><span class="lien-fc-l">Fanatics Collect</span><span class="lien-fc-t">${tt('Enchères de la semaine', 'This week’s auctions')}${q ? ' · ' + esc(String(q).trim().slice(0, 40)) : ''}</span><i aria-hidden="true">↗</i></a>`;
+const boutonFanatics = (q, style) => `<a class="lien-fc" href="${esc(lienFanatics(q))}" target="_blank" rel="noopener"${style ? ` style="${style}"` : ''}><span class="lien-fc-l">Fanatics Collect</span><span class="lien-fc-t">${tt('Enchères de la semaine', 'This week’s auctions')}${q ? `<span class="lien-fc-q"> · ${esc(String(q).trim().slice(0, 40))}</span>` : ''}</span><i aria-hidden="true">↗</i></a>`;
 // 19 nov 2026 (Mathieu : « pourquoi as-tu change le design slab 8 x 13,5 cm ? c'etait beaucoup plus beau ») : retour aux slabs debout ;
 // les tuiles couchees et le deplacement des pastilles sont retires (la fonction reste, inutilisee)
 function rangerRecherche(){
@@ -15676,7 +15790,7 @@ async function vueValeur(arg){
   V().innerHTML = `<section class="ecran large valeur-v">
     <div class="entete"><div class="titre">${comps() ? tt('Valeur', 'Value') : tt('Trouver une carte', 'Find a card')}</div>${fv.pro ? '' : pastilleQuota('valeur_jour')}</div>
     ${q ? '' : `<button class="v-scan-grand" id="v-scan">${ICONES.photo}<span><b>${tt('Scanner une carte', 'Scan a card')}</b><small>${comps() ? tt('La caméra la reconnaît et montre sa valeur', 'The camera recognizes it and shows its value') : tt('La caméra la reconnaît en un instant', 'The camera recognizes it instantly')}</small></span></button>`}
-    <div class="rech-ligne"><form class="recherche" id="v-form" role="search">${ICONES.loupe}<input id="v-q" type="search" enterkeyhint="search" value="${esc(q)}" placeholder="${esc(tt('Ou écris : joueur + carte (ex. Celebrini Young Guns)', 'Or type: player + card (e.g. Celebrini Young Guns)'))}" aria-label="${esc(tt('Carte à évaluer', 'Card to value'))}"></form>
+    <div class="rech-ligne"><form class="recherche" id="v-form" role="search">${ICONES.loupe}<input id="v-q" type="search" enterkeyhint="search" value="${esc(q)}" placeholder="${esc(tt('Ou écris un joueur et sa carte', 'Or type a player and card'))}" aria-label="${esc(tt('Carte à évaluer', 'Card to value'))}"></form>
       ${q ? `<button class="btn-scan" id="v-scan" aria-label="${esc(tt('Scanner une carte', 'Scan a card'))}">${ICONES.photo}<span>${tt('Scanner', 'Scan')}</span></button>` : ''}</div>
     <div id="v-res">${q ? barreProg(Date.now(), 20, tt('Recherche des ventes réelles et des annonces de cette carte…', 'Looking up real sales and listings of this card…')) : '<div id="v-tend"></div>'}</div>
   </section>`;
@@ -16305,6 +16419,13 @@ function expliquerTendancesIQ(){
 const MAJ_APP = () => [
   // 20 nov 2026 (Mathieu : « important de mettre cet onglet a jour apres chaque grosse mise a jour ») : ce qui change pour la
   // personne, en mots simples ; jamais un detail technique
+  {n: 245, le: '2026-11-28', points: [
+    ['graphe', tt('Comp rapide : la valeur pondérée', 'Quick comp: the weighted value'), tt('À côté de la vente, une valeur où les ventes récentes pèsent plus : une vente d’il y a 2 mois compte moitié moins. Les prix extrêmes sont écartés. Touche-la pour voir le calcul (Pro).', 'Next to the sale, a value where recent sales count more: a sale from 2 months ago counts half as much. Extreme prices are left out. Tap it to see how it’s figured (Pro).')],
+    ['deals', tt('Radar : des icônes plus claires', 'Radar: clearer icons'), tt('Les pastilles des cartes sont maintenant de petits ronds d’icône. Leur légende est dans le « ? », et une pastille touchée s’explique toujours.', 'Card badges are now small icon circles. Their legend is in the “?”, and a tapped badge still explains itself.')],
+    ['cloche', tt('Notifications refaites', 'Notifications redone'), tt('Ce qui se joue maintenant en haut, puis par jour. Seulement ce qui est vraiment utile.', 'What’s happening now on top, then by day. Only what’s truly useful.')],
+    ['palette', tt('Des couleurs avec du punch', 'Colors with punch'), tt('Choisis une couleur dans Mes préférences : chaque tuile de l’accueil en prend un ton différent.', 'Pick a color in My preferences: each Home tile takes a different shade of it.')],
+    ['budget', tt('Le Bilan sur un écran', 'The Report on one screen'), tt('Le profit du mois, tes ventes, tes coûts et tes 12 derniers mois, sans défiler.', 'The month’s profit, your sales, your costs and your last 12 months, without scrolling.')],
+    ['diamant', tt('SlabIQ en lettres', 'SlabIQ in letters'), tt('La fiche SlabIQ tient sur un écran et donne une lettre (A, B, C…) au lieu d’un pourcentage.', 'The SlabIQ sheet fits on one screen and gives a letter (A, B, C…) instead of a percentage.')]]},
   {n: 244, le: '2026-11-23', points: [
     ['deals', tt('Touche une pastille : elle s’explique', 'Tap a badge: it explains itself'), tt('Sur une annonce, touche « Mauvaise nouvelle », « Légende », « En creux » ou n’importe quelle pastille : une notification dit pourquoi. Un joueur blessé, ou qui rate les matchs de son club, est maintenant signalé.', 'On a listing, tap “Bad news”, “Legend”, “In a slump” or any badge: a notification tells you why. A player who is injured, or missing his club’s games, is now flagged.')],
     ['photo', tt('Des photos plus rapides', 'Faster photos'), tt('Dans le Radar, les photos se chargent avant d’arriver à l’écran, et une photo qui échoue est redemandée.', 'In the Radar, photos load before they reach the screen, and a failed photo is requested again.')],
@@ -17956,7 +18077,7 @@ function rendreFrappes(){
 
 async function rendreEnvois(){
   const b = S.brk.break;
-  const e = await essai(API.break_envois(b.id)); if (!e) return;
+  const e = await essai(API.break_envois(b.id)); if (!e) return rateIci($('#k-corps'), rendreEnvois);
   $('#k-corps').innerHTML = e.acheteurs.length ? `${e.acheteurs.map(a => `<div class="bloc">
       <div class="entete" style="min-height:0"><b>${esc(a.acheteur)}</b>${a.a_envoyer ? tag(a.a_envoyer + ' à envoyer', 'rouge') : tag('Envoyé', 'vert')}</div>
       <div class="pastilles">${a.places.map(p => tag(p)).join('')}</div>
@@ -18167,7 +18288,7 @@ function filtresBarreInv(){
   // 27 nov 2026 (PDF de Mathieu, point 6 : « l'onglet Bought devrait etre Inventaire, et All pourrait etre retire car il cree juste
   // de la confusion ») : Inventaire (les cartes achetees, pas encore sur eBay), Collection, Sur eBay, Vendues ; « Tout » reste dans le menu
   const f = S.filtreInv || 'achetees', autre = !['collection', 'listee', 'achetees', 'vendue', 'afinir'].includes(f), sp = S.sportInv, n = nbAFinir();
-  return (n || f === 'afinir' ? `<button class="chip chip-afinir ${f === 'afinir' ? 'on' : ''}" data-f="afinir">${LIB_FILTRE('afinir')}${n ? ` <b>${(S.nbAFinir || 0) + (S.lotGardeN || 0) || ''}</b>` : ''}</button>` : '')
+  return (n || f === 'afinir' ? `<button class="chip chip-afinir ${f === 'afinir' ? 'on' : ''}" data-f="afinir">${LIB_FILTRE('afinir')}${n ? ` <b>${n}</b>` : ''}</button>` : '')
     // 20 nov 2026 (Mathieu : « ou est parti l'onglet Bought et On eBay ? ») : les 5 filtres de tous les jours restent visibles
     + ['achetees', 'collection', 'listee', 'vendue'].map(k => `<button class="chip ${f === k ? 'on' : ''}" data-f="${k}">${LIB_FILTRE(k)}</button>`).join('')
     + (f === 'achetees' ? triAchHtml() : '')
@@ -18496,7 +18617,7 @@ function tuileInv(c){
   const nm = nomSlab(nom, c.joueur || c.joueur_n);
   return `<button class="tuile-inv slab-deal inv-slab slab-u ${vendue ? 'vendue' : ''}" data-id="${c.id}">
     <div class="sd-slab"><div class="sd-lab">
-      <div class="isl-h"><div class="isl-n"><b class="sd-j ${Math.max(...nm.split(/\s+/).map(w => w.length)) > 10 ? 'long' : ''}">${esc(nm).replace(/-/g, '\u2011')}</b><small class="sd-c">${esc(detSlab(det))}</small></div>
+      <div class="isl-h"><div class="isl-n"><b class="sd-j ${Math.max(...nm.split(/\s+/).map(w => w.length)) > 9 ? 'long' : ''}">${esc(nm).replace(/-/g, '\u2011')}</b><small class="sd-c">${esc(detSlab(det))}</small></div>
         <span class="isl-sc ${sc != null ? couleurScore(sc) : 'vide'}" data-isc="${c.id}" ${sc != null ? `data-iq="${c.id}" role="button" aria-label="Score SlabIQ ${lettre(sc)}"` : ''}><b>${sc != null ? lettre(sc) : '–'}</b><small>SlabIQ</small></span></div>
       <span class="sd-3">${k3(vendue ? tt('Vendue', 'Sold') : tt('Prix', 'Price'), prix ? argentCourt(prix) : '—', r ? (r.cl === 'vert' ? 'g' : r.cl === 'rouge' ? 'rg' : '') : '')}${k3(tt('Payé', 'Paid'), cout != null ? argentCourt(cout) : '—')}${k3('Profit', g != null ? (g >= 0 ? '+' : '−') + argentCourt(Math.abs(g)) : '—', g != null ? (g >= 0 ? 'g' : 'rg') : '')}</span></div>
       <div class="sd-ph">${SVG_CARTE}${photoOk(c.photo) ? `<img src="${esc(photoNet(c.photo, 400))}" alt="" loading="lazy" decoding="async" data-oe="rm"${estGradee(c) ? ' data-slab="1"' : ''}>` : ''}
@@ -18762,10 +18883,10 @@ function tuileAchetee(x){
   const [ql, qc] = x.quand === 'attendre_3mois' ? ['', ''] : x.quand === 'au_gradage' ? [tt('Au gradage', 'At grading') + (x.envoi && x.envoi.compagnie ? ' · ' + x.envoi.compagnie : ''), 'acc']
     : (QUAND_ACH()[x.quand] || ['', '']);
   const p = (x.pastilles || []).find(k => PAST_ACH()[k]);
-  return slabUni({balise: 'button', cls: 'tuile-ach', attrs: `data-cle="${esc(x.cle)}"`, nom: x.joueur || titreCourt(x.titre) || tt('Carte', 'Card'), det: titreCourt(x.titre),
+  return slabUni({balise: 'button', cls: 'tuile-ach', attrs: `data-cle="${esc(x.cle)}"`, nom: x.joueur || titreCourt(x.titre) || tt('Carte', 'Card'), det: sansNomJoueur(titreCourt(x.titre), x.joueur),
     score: x.score, cle: 'a:' + x.cle, titre: x.titre, joueur: x.joueur,
     // 14 nov 2026 (Mathieu : « enlever Ask et Profit, mettre simplement le nombre de jours depuis l'achat ») : 2 chiffres
-    k3: [[tt('Payé', 'Paid'), x.cout != null ? argentCourt(x.cout) : '—'], [tt('Achetée il y a', 'Bought'), x.jours != null ? x.jours + tt(' jours', ' days') : '—', x.jours != null && x.jours >= 90 ? 'g' : '']],
+    k3: [[tt('Payé', 'Paid'), x.cout != null ? argentCourt(x.cout) : '—'], [x.jours === 0 ? tt('Achetée', 'Bought') : tt('Achetée il y a', 'Bought'), x.jours === 0 ? tt('aujourd’hui', 'today') : x.jours === 1 ? tt('1 jour', '1 day ago') : x.jours != null ? x.jours + tt(' jours', ' days ago') : '—', x.jours != null && x.jours >= 90 ? 'g' : '']],
     photo: x.photo,
     // 27 nov 2026, 21 h 03 (Mathieu : « les pastilles devraient etre pareilles partout, Radar, Inventory » ; « voici les bonnes : celles du
     // Radar ») : les MEMES pastilles que le Radar (badgeSlab : icone, contour de couleur), empilees en haut a gauche de la photo
@@ -24360,7 +24481,8 @@ async function vueJoueur(arg){
   const nom = decodeURIComponent(arg || '');
   V().innerHTML = `<section class="ecran large joueur"><div class="lecture"><span class="roue"></span>${esc(nom)}</div></section>`;
   const r = await API.joueur_fiche(nom).catch(e => ({ok:false, erreur:e.message}));
-  if (!r.ok) { V().innerHTML = `<section class="ecran"><div class="vide">${esc(r.erreur)}</div></section>`; return; }
+  if (!r.ok) { V().innerHTML = `<section class="ecran"><div class="entete"><div class="titre">${esc(nom)}</div></div><div id="jf-err"></div></section>`; rateIci($('#jf-err'), () => vueJoueur(arg), r.erreur);   // 28 nov 2026 (audit) : le nom et « Réessayer »
+    return; }
   const t = r.tendance;
   // 12 nov 2026 (Mathieu : « un genre de bento layout clean et tres slabcoach pour tout mettre ; clair et beau a lire, pas
   // trop de zone libre ») : tout le joueur en tuiles qui s'emboitent (voir bentoJoueur) ; le detail des faits, ses cartes,
@@ -24427,7 +24549,7 @@ function demanderNotifications(){
 // cochables en haut de la cloche ; un seul reglage (le rabais d'un gros deal). 3 notifications par jour au plus, rien la nuit.
 // 10 nov 2026 (licence eBay) : les alertes de deals = admin seulement pour le lancement
 const ALARMES = () => [
-  ['mes_joueurs', 'cible', tt('Mes joueurs suivis', 'My tracked players'), tt('Un de tes joueurs suivis est en deal', 'One of your tracked players is on deal')],
+  ['mes_joueurs', 'cible', tt('Mes joueurs suivis', 'My tracked players'), tt('Un de tes joueurs suivis est en deal', 'A deal on one of your tracked players')],
   ['gros_deal', 'feu', tt('Gros deal', 'Big deal'), tt('Un deal sur tes joueurs ou dans ton budget', 'A deal on your players or in your budget')],
   ['encan_fin', 'horloge', tt('Encan qui finit', 'Auction ending'), tt('Un deal sur tes joueurs finit dans l’heure', 'A deal on your players ends within the hour')],
   ['en_feu', 'graphe', tt('Joueur en feu', 'Player on fire'), tt('Un joueur de tes cartes enchaîne les points', 'A player from your cards is on a streak')],
@@ -24487,7 +24609,7 @@ async function vueNotifs(arg){
       let g = G.find(x => x[0] === k); if (!g) { g = [k, []]; if (MAINT.includes(n.sorte)) G.unshift(g); else G.push(g); } g[1].push(n); }
     const h = G.map(([k, L]) => `<section class="nx-g"><h4 class="nx-gt">${esc(k)}</h4><div class="nx-gl">${L.map(ligne).join('')}</div></section>`).join('');
     // 20 nov 2026 (ergonomie : un ecran vide dit quoi faire, en une ligne et un bouton, comme iOS)
-    $('#nt-liste').innerHTML = h || `<div class="sous nt-vide">${filtre === 'tout' ? `<span class="nt-vi">${icN('cloche')}</span><b>${tt('Tout est calme', 'All quiet')}</b><span>${tt('Suis tes joueurs : on te prévient quand ils sont en deal.', 'Follow your players: we’ll tell you when they’re on deal.')}</span><button class="btn petit" data-nt-reg>${tt('Choisir mes joueurs', 'Pick my players')}</button>` : tt('Rien dans cette catégorie.', 'Nothing in this category.')}</div>`;
+    $('#nt-liste').innerHTML = h || `<div class="sous nt-vide">${filtre === 'tout' ? `<span class="nt-vi">${icN('cloche')}</span><b>${tt('Tout est calme', 'All quiet')}</b><span>${tt('Suis tes joueurs : on te prévient quand ils sont en deal.', 'Follow your players: we’ll tell you when a deal shows up.')}</span><button class="btn petit" data-nt-reg>${tt('Choisir mes joueurs', 'Pick my players')}</button>` : tt('Rien dans cette catégorie.', 'Nothing in this category.')}</div>`;
     const pl = $('#nt-plus'); if (pl) pl.hidden = tout || l.length <= max;
   };
   const presents = new Set(notifs.map(n => groupe(n.sorte)));
@@ -24521,7 +24643,7 @@ async function vueNotifs(arg){
       <div class="fv-l" id="nt-fav"></div>
       <form class="fv-aj" id="nt-aj"><input class="champ" id="nt-in" enterkeyhint="done" autocomplete="off" maxlength="40" placeholder="${esc(tt('Ex. : Lane Hutson', 'E.g. Lane Hutson'))}"><button class="btn petit" id="nt-ok">${tt('Ajouter', 'Add')}</button></form>
       <div id="nt-pro"></div>
-      <label class="al-case" style="margin-top:10px"><span class="al-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.cloche}</svg></span><span class="t"><b>${tt('M’avertir quand ils sont en deal', 'Alert me when they’re on deal')}</b><span>${tt('Une notification par deal, jamais deux fois', 'One notification per deal, never twice')}</span></span><input type="checkbox" data-nt="mes_joueurs" ${al.mes_joueurs ? 'checked' : ''}></label></div>
+      <label class="al-case" style="margin-top:10px"><span class="al-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.cloche}</svg></span><span class="t"><b>${tt('M’avertir quand ils sont en deal', 'Alert me when a deal shows up')}</b><span>${tt('Une notification par deal, jamais deux fois', 'One notification per deal, never twice')}</span></span><input type="checkbox" data-nt="mes_joueurs" ${al.mes_joueurs ? 'checked' : ''}></label></div>
     <div class="nt-bloc"><div class="nt-t">${tt('Ce que je reçois', 'What I get')}</div>
       <div class="al-cases">${GRP.map(([g, ic, t, d, ks]) => `<label class="al-case"><span class="al-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL[ic] || ''}</svg></span><span class="t"><b>${t}</b><span>${d}</span></span><input type="checkbox" data-nt="${g}" data-ks="${ks.join(' ')}" ${ks.some(k => al[k]) ? 'checked' : ''}></label>`).join('')}</div>
       <div class="al-seuil" id="nt-seuil" ${al.gros_deal ? '' : 'hidden'}><span>${tt('À partir de', 'From')}</span>${[30, 40, 50, 60].map(v => `<button class="chip ${+al.seuil_deal === v ? 'on' : ''}" data-seuil="${v}">−${v} %</button>`).join('')}</div>
@@ -24551,7 +24673,9 @@ async function vueNotifs(arg){
   { const o = $('.nt-ong'), sl = $('#nx-ong'); if (o && sl) sl.appendChild(o); }
   montrer(ong);
   $$('[data-ong]').forEach(b => b.onclick = () => { if (b.dataset.ong !== ong) { vibrer(); montrer(b.dataset.ong); window.scrollTo(0, 0); } });
-  z.addEventListener('click', (e) => { if (e.target.closest('[data-nt-reg]')) { vibrer(); const b = z.querySelector('[data-ong="reglages"]'); if (b) b.click(); } });
+  // 28 nov 2026 (audit complet) : depuis que les onglets vivent dans l'en-tete (#nx-ong), « Choisir mes joueurs » ne trouvait
+  // plus l'onglet Reglages dans la zone : un bouton mort. On passe directement a Reglages.
+  z.addEventListener('click', (e) => { if (e.target.closest('[data-nt-reg]')) { vibrer(); montrer('reglages'); window.scrollTo(0, 0); } });
   // les joueurs suivis : enregistres tout de suite (pas de bouton « Enregistrer »)
   const sauverFav = async () => {
     const res = await API.deals_profil_regler({collectionne: p.collectionne || [], favoris: FAV, prix_min: p.prix_min, prix_max: p.prix_max}).catch(e => ({ok:false, erreur:e.message}));
@@ -24802,9 +24926,10 @@ async function vueBilan(){
   $('#b-suiv').onclick = () => { if (S.mois >= ceMois) return; vibrer(); S.mois = decale(S.mois, 1); vueBilan(); };
   // 28 nov 2026, 12 h 16 : les 12 derniers mois (le graphique), en meme temps que le mois ; sans attendre si ca tarde
   const pm_ = API.ventes_analyse('365').catch(() => null);
-  const b = await essai(API.bilan(S.mois)); if (!b || !$('#b-corps')) return;   // parti ailleurs entre-temps
+  const b = await essai(API.bilan(S.mois)); if (!$('#b-corps')) return; if (!b) return rateIci($('#b-corps'), vueBilan);   // parti ailleurs entre-temps
   const d = b.detail || {}, pr = b.precedent || null, nb = b.nb != null ? b.nb : Object.values(b.canaux).reduce((a, v) => a + v.nb, 0);
-  const canaux = Object.entries(b.canaux).sort((a, c) => c[1].revenus - a[1].revenus);
+  // 28 nov 2026 (audit complet) : « Breaks 0 $ +0 $ » prenait la place du graphique : un canal sans vente ni montant n'est pas montre
+  const canaux = Object.entries(b.canaux).filter(([, v]) => v.nb || Math.abs(v.revenus || 0) >= 0.5 || Math.abs(v.profit || 0) >= 0.5).sort((a, c) => c[1].revenus - a[1].revenus);
   const marge = b.revenus ? Math.round(100 * b.profit / b.revenus) : null, pc = (v) => v + (LANGUE === 'en' ? '%' : ' %');
   const vs = (now, avant) => avant ? Math.round(100 * (now - avant) / Math.abs(avant)) : null;
   const vsP = pr ? vs(b.profit, pr.profit) : null, vsR = pr ? vs(b.revenus, pr.revenus) : null;
@@ -24838,7 +24963,7 @@ async function vueBilan(){
       <b class="b2-n ${b.profit >= 0 ? 'vert' : 'rouge'}">${b.profit < 0 ? '−' : ''}${argent(Math.abs(b.profit), 0)}</b>
       <small class="b2-ev">${ev(vsP) || tt('après tout', 'after everything')}</small>
       <div class="b2-3">${rep3(argentKpi(b.revenus), tt('Ventes', 'Sales'))}${rep3(nb, tt(nb > 1 ? 'Cartes' : 'Carte', nb > 1 ? 'Cards' : 'Card'))}${rep3(marge == null ? '—' : pc(marge), tt('Marge', 'Margin'))}</div></div>
-    <div class="bloc b3-an" id="b3-an" hidden><div class="bloc-t">${tt('Ton profit, mois par mois', 'Your profit, month by month')}</div><div class="b3-bar" id="b3-bar"></div></div></div>
+    <div class="bloc b3-an" id="b3-an" hidden><div class="bloc-t">${tt('Profit des ventes, mois par mois', 'Sales profit, month by month')} <small class="pale">${tt('avant dépenses', 'before expenses')}</small></div><div class="b3-bar" id="b3-bar"></div></div></div>
     <div class="b3-c2">${eau}
     ${canaux.length > 1 ? `<div class="bloc bil-can"><div class="bloc-t">${tt('Par canal', 'By channel')}</div>${canaux.map(([k, v]) => `<div class="bil-c"><b>${esc(k)}</b><small>${v.nb} ${k === 'Breaks' ? 'break' + (v.nb > 1 ? 's' : '') : tt('vente' + (v.nb > 1 ? 's' : ''), 'sale' + (v.nb > 1 ? 's' : ''))}</small><span>${argent(v.revenus, 0)}</span><span class="${v.profit >= 0 ? 'vert' : 'rouge'}">${v.profit >= 0 ? '+' : '−'}${argent(Math.abs(v.profit), 0)}</span></div>`).join('')}</div>` : ''}
     ${b.taxes_percues || b.rachats ? `<div class="bil-p">${b.taxes_percues ? `<span>${tt('Taxes perçues au comptoir', 'Taxes collected at the counter')} <b>${argent(b.taxes_percues)}</b></span>` : ''}${b.rachats ? `<span>${tt('Rachats payés comptant', 'Cash buybacks')} <b>${argent(b.rachats)}</b></span>` : ''}</div>` : ''}
@@ -24849,12 +24974,24 @@ async function vueBilan(){
   pm_.then(r => { const z = $('#b3-bar'), bl = $('#b3-an'); if (!z || !r || !(r.par_mois || []).length) return;
     const M = r.par_mois.slice(-12), mx = Math.max(1, ...M.map(m => Math.abs(m.profit || 0)));
     z.innerHTML = M.map(m => { const v = m.profit || 0, h = Math.max(3, Math.round(100 * Math.abs(v) / mx));
-      return `<button class="b3-m ${m.mois === S.mois ? 'on' : ''}" data-b3m="${esc(m.mois)}" aria-label="${esc(nomMois(m.mois) + ' : ' + argent(v, 0))}"><span class="b3-v">${v ? (v < 0 ? '−' : '') + argentCourt(Math.abs(v)) : ''}</span><i class="${v < 0 ? 'neg' : ''}" style="height:${h}%"></i><small>${esc(moisCourt(m.mois).slice(0, 3).replace('.', ''))}</small></button>`; }).join('');
-    bl.hidden = false;
+      return `<button class="b3-m ${m.mois === S.mois ? 'on' : ''}" data-b3m="${esc(m.mois)}" aria-label="${esc(nomMois(m.mois) + ' : ' + argent(v, 0))}"><span class="b3-v">${v ? (v < 0 ? '−' : '') + argentCourt(Math.abs(v)) : ''}</span><i class="${v < 0 ? 'neg' : ''}" style="height:${h}%"></i><small>${esc(moisLettres(m.mois))}</small></button>`; }).join('');
+    bl.hidden = false; tenirBilan();
     $$('[data-b3m]', z).forEach(x => x.onclick = () => { if (x.dataset.b3m === S.mois) return; vibrer(); S.mois = x.dataset.b3m; vueBilan(); }); });
   $('#b-csv').onclick = async () => { const r = await essai(API.bilan_csv(S.mois)); if (r) telecharger(r.nom, r.csv); };
   const sc = $('#b-sc'); if (sc) sc.onclick = () => { vibrer(); S.filtreV = 'sans'; location.hash = '#ventes/' + S.mois; };
+  tenirBilan();
 }
+// 28 nov 2026 (audit complet) : sur iPhone, avec l'avis « 1 vente sans coût d'achat », le bouton « Voir mes ventes du mois »
+// passait SOUS la barre du bas (29 px). Le Bilan tient sur un ecran : on resserre par etapes jusqu'a ce que le bas soit au-dessus
+// de la barre (1 : le graphique plus bas ; 2 : sans le graphique ; 3 : les lignes sans leurs barres).
+function tenirBilan(){
+  const s = $('.ecran.bil3'), nav = $('.onglets'); if (!s || !nav || innerWidth >= 900) return;
+  const ET = ['b3-s1', 'b3-s2', 'b3-s3']; s.classList.remove(...ET);
+  const bas = () => { const l = [...s.querySelectorAll('.b2-go, .b2-liens')].filter(e => e.offsetParent); return Math.max(0, ...l.map(e => e.getBoundingClientRect().bottom)); };
+  const lim = nav.getBoundingClientRect().top - 8;
+  for (const c of ET) { if (bas() <= lim) break; s.classList.add(c); }
+}
+addEventListener('resize', () => { if (location.hash.startsWith('#bilan')) tenirBilan(); });
 // 24 nov 2026 (Mathieu : « sous 30 $ c'est toujours 3 $ de ship ; ca devrait etre automatique ») : l'envoi automatique des
 // petites ventes eBay. Deux chiffres, une action : les ventes passees dont la case est vide se remplissent, les prochaines aussi.
 function feuillePortAuto(){
@@ -24884,7 +25021,7 @@ async function vueVentes(arg){
     <div class="seg" id="vt-per" style="margin-bottom:14px">${PERIODES_V().map(([k, t]) => `<button class="${S.perV === k ? 'on' : ''}" data-p="${k}">${t}</button>`).join('')}</div>
     <div id="vt-corps">${roue}</div></section>`;
   $$('#vt-per [data-p]').forEach(b => b.onclick = () => { vibrer(); S.perV = b.dataset.p; vueVentes(S.perV); });
-  const r = await essai(API.ventes_analyse(S.perV)); const z = $('#vt-corps'); if (!r || !z) return;
+  const r = await essai(API.ventes_analyse(S.perV)); const z = $('#vt-corps'); if (!z) return; if (!r) return rateIci(z, () => vueVentes(S.perV));
   const k = r.kpis, pc = (x) => x == null ? '–' : decFr(x) + ' %', cl = (x) => x == null ? '' : x >= 0 ? 'vert' : 'rouge';
   if (!k.nb) { z.innerHTML = `<div class="vide">${tt('Aucune vente sur cette période.', 'No sales in this period.')}<br><small>${tt('Tes ventes eBay arrivent toutes seules, toutes les heures.', 'Your eBay sales come in automatically, every hour.')}</small></div>`; return; }
   const mx = Math.max(1, ...r.par_mois.map(m => Math.max(m.revenus, Math.abs(m.profit))));
@@ -24908,7 +25045,7 @@ async function vueVentes(arg){
     ${k.sans_cout ? `<button class="bandeau info vt-band" id="vt-sc">${tt(`<b>${k.sans_cout} ${k.sans_cout > 1 ? 'ventes' : 'vente'} sans coût</b> (${argentCourt(k.revenus_sans_cout)}) : leur profit n’est pas compté. Touche une vente pour la relier à ton achat eBay.`, `<b>${k.sans_cout} ${k.sans_cout > 1 ? 'sales' : 'sale'} with no cost</b> (${argentCourt(k.revenus_sans_cout)}): their profit isn’t counted. Tap a sale to link it to your eBay purchase.`)}</button>` : ''}
     <div class="pastilles defile" style="margin:4px 0 12px">${tag(tt('Frais eBay ', 'eBay fees ') + argentCourt(k.frais))}${tag(tt('Coût des cartes ', 'Cards cost ') + argentCourt(k.cout))}${k.pertes ? tag(k.pertes + ' ' + tt(k.pertes > 1 ? 'pertes' : 'perte', k.pertes > 1 ? 'losses' : 'loss'), 'rouge') : ''}</div>
     ${r.par_mois.length > 1 ? `<div class="bloc"><div class="bloc-t">${tt('12 derniers mois', 'Last 12 months')} <span class="sous">${tt('revenus · profit', 'revenue · profit')}</span></div>
-      <div class="vt-mois">${r.par_mois.map(m => `<div class="vt-m" title="${esc(m.mois)}"><div class="vt-b"><i class="r" style="height:${(100 * m.revenus / mx).toFixed(1)}%"></i><i class="p ${m.profit < 0 ? 'neg' : ''}" style="height:${(100 * Math.abs(m.profit) / mx).toFixed(1)}%"></i></div><small>${esc(nomMois(m.mois).slice(0, 3))}</small></div>`).join('')}</div></div>` : ''}
+      <div class="vt-mois">${r.par_mois.map(m => `<div class="vt-m" title="${esc(m.mois)}"><div class="vt-b"><i class="r" style="height:${(100 * m.revenus / mx).toFixed(1)}%"></i><i class="p ${m.profit < 0 ? 'neg' : ''}" style="height:${(100 * Math.abs(m.profit) / mx).toFixed(1)}%"></i></div><small>${esc(moisLettres(m.mois))}</small></div>`).join('')}</div></div>` : ''}
     ${grp(tt('Gradées ou raw', 'Graded or raw'), r.par_type)}
     ${r.par_sport.length > 1 ? grp(tt('Par sport', 'By sport'), r.par_sport) : ''}
     ${grp(tt('Joueurs les plus payants', 'Most profitable players'), r.par_joueur.filter(g => g.avec_cout).slice(0, 6))}
@@ -24944,7 +25081,10 @@ function feuilleDepense(){
 async function blocAppareils(){
   const z = $('#g-appareils'); if (!z) return;
   const r = await API.connexions().catch(() => null);
-  if (!r || !r.ok || !$('#g-appareils')) { z.hidden = true; return; }
+  // 28 nov 2026 (audit complet) : le Profil peut se redessiner pendant l'appel ; l'ancien bloc n'est plus dans la page et
+  // $('#ap-code') ne trouvait rien (erreur JS a chaque ouverture du Profil) : on ne touche qu'au bloc encore affiche
+  if (!z.isConnected) return;
+  if (!r || !r.ok) { z.hidden = true; return; }
   const NOMS = {apple: 'Apple', google: 'Google', ebay: 'eBay'};
   const ligne = (k) => `<div class="r-ligne fixe ap-l"><span class="t"><b>${NOMS[k]}</b><span>${r[k] ? tt('Ouvre ce compte', 'Opens this account') : tt('Pas encore reliée', 'Not linked yet')}</span></span>
     ${r[k] ? `<span class="capsule vert petit">✓</span>` : k === 'ebay' ? `<a class="pilule" href="#reglages" data-relier-ebay>${tt('Relier', 'Link')}</a>` : (r.offerts || []).includes(k) ? `<button class="pilule" data-lier="${k}">${tt('Ajouter', 'Add')}</button>` : ''}</div>`;
@@ -24954,7 +25094,7 @@ async function blocAppareils(){
     <div class="r-titre" style="margin-top:14px">${tt('Façons de me connecter', 'Ways to sign in')}</div>
     <div class="r-note">${tt('Toutes celles qui ont un ✓ ouvrent ce même compte. Ajoute celle que tu utilises sur ton ordi.', 'Every one with a ✓ opens this same account. Add the one you use on your computer.')}</div>
     ${['apple', 'google', 'ebay'].filter(k => r[k] || k === 'ebay' || (r.offerts || []).includes(k)).map(ligne).join('')}`;
-  $('#ap-code').onclick = async () => {
+  z.querySelector('#ap-code').onclick = async () => {
     const c = await essai(API.code_appareil()); if (!c) return; vibrer();
     const fin = Date.now() + (c.expire_s || 600) * 1000;
     popOuvrir(`<button class="pop-x" id="ap-x" aria-label="${esc(tt('Fermer', 'Close'))}">${ICONES.x || '×'}</button>
@@ -25333,7 +25473,9 @@ async function rendreForfait(retourPaiement){
     const pa = $('#f-pro-apple'); if (pa) pa.onclick = () => feuillePro();
     return;
   }
-  const pro = f.forfait === 'pro';
+  // 28 nov 2026 (audit complet) : un Pro OFFERT (f.offert) voyait « Pro : photos illimitées… Annule en tout temps » et l'offre de
+  // passer au Pro, comme un compte gratuit ; il est Pro (comme dans l'app iPhone, plus haut)
+  const pro = f.forfait === 'pro' || !!f.offert;
   const prix = f.prix ? `${f.prix.montant.toLocaleString(LOC(), {minimumFractionDigits:2, maximumFractionDigits:2})} $ ${f.prix.devise === 'CAD' ? '' : f.prix.devise + ' '}/ ${f.prix.intervalle === 'year' ? 'an' : 'mois'}` : '';
   const fin = f.fin ? new Date(f.fin * 1000).toLocaleDateString(LOC(), {day:'numeric', month:'long'}) : '';
   const photos = f.photos_limite != null ? `${f.photos_mois || 0} photo${(f.photos_mois || 0) > 1 ? 's' : ''} sur ${f.photos_limite} ce mois` : 'Photos illimitées';
@@ -25446,7 +25588,7 @@ async function rendreBlocEbay(){
   if (zAv) zAv.innerHTML = envSeg ? '<div class="r-sous">Environnement eBay</div>' + envSeg : '';
   z.innerHTML = `<div class="r-titre">Compte eBay</div>
     <div class="r-statut"><span class="pt"></span><span class="t"><b>Pas encore connecté</b><span>Recommandé : inventaire et ventes importés seuls, annonces en une photo · connexion officielle eBay, aucun mot de passe dans l'app, révocable en tout temps</span></span></div>
-    ${s.cles_serveur ? '' : `<details class="reglage" ${s.cles_ok ? '' : 'open'}><summary>Clés de l’application ${s.cles_ok ? tag('OK', 'vert') : tag('À entrer', 'rouge')}</summary>
+    ${s.cles_serveur || (s.multi && !(S.forfait || {}).admin) ? '' : `<details class="reglage" ${s.cles_ok ? '' : 'open'}><summary>Clés de l’application ${s.cles_ok ? tag('OK', 'vert') : tag('À entrer', 'rouge')}</summary>
       ${s.runame_erreur ? `<div class="pastilles" style="margin-top:8px">${tag(s.runame_erreur, 'rouge')}</div>` : ''}
       <div class="etapes" style="margin:10px 0">${tag('developer.ebay.com')}›${tag('Application Keys · ' + (sbx ? 'Sandbox' : 'Production'))}›${tag('User Tokens · RuName')}</div>
       <div class="pastilles" style="margin-bottom:10px">${tag('Auth accepted URL')}<button class="tag acc" id="e-copier">${esc(retour)} ${ICONES.copie}</button></div>

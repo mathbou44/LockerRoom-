@@ -9383,7 +9383,9 @@ class Api:
                     "criteres": {k: round(float(c[k])) for k in ("forme", "ascension", "rythme", "buzz", "notoriete", "demande", "marche", "actu", "legende", "recrue") if c.get(k) is not None},
                     "actu": ((v.get("actu") or [None])[0]) if isinstance(v.get("actu"), list) else None}
         cats = {}
-        for k, filtre, n in (("en_feu", "en_feu", 30), ("rebond", "rebond", 20), ("recrue", "recrue", 30), ("en_creux", "en_creux", 20),
+        # 28 nov 2026 (audit complet) : « 36 en feu cette semaine » en haut, mais la section « En feu » en montrait 30 : la liste
+        # des joueurs en feu les prend maintenant tous (jusqu'a 60), le chiffre et la liste disent la meme chose
+        for k, filtre, n in (("en_feu", "en_feu", 60), ("rebond", "rebond", 20), ("recrue", "recrue", 30), ("en_creux", "en_creux", 20),
                              ("buzz", "buzz", 20), ("en_hausse", "en_hausse", 20), ("legende", "legende", 20), ("top", None, 40)):
             if k == "top":                   # la cote de collection d'abord, puis la forme pour departager
                 l = [{"nom": n_} for n_, _ in sorted(actifs, key=lambda kv: (-cote(kv[0], kv[1]), -(kv[1].get("indice") or 0)))[:n]]
@@ -9918,6 +9920,15 @@ class Api:
             try:                                       # 13 nov 2026 : « Alexei Semenov BAP » -> « Alexei Semenov »
                 import nhl
                 s["joueur"] = nhl.nom_propre(s["joueur"])
+            except Exception:
+                pass
+            # 28 nov 2026 (audit complet) : « connor mcdavid » mis en titre donnait « Connor Mcdavid » dans la fiche du Radar : le nom
+            # tel que l'Indice l'ecrit, et toujours « McDavid », « McKenna » (l'affichage seulement ; le Score ne change pas)
+            try:
+                import indice_joueurs
+                jl = s["joueur"].lower()
+                s["joueur"] = next((k for k in ((indice_joueurs.lire() or {}).get("indice") or {}) if k.lower() == jl), s["joueur"])
+                s["joueur"] = re.sub(r"\bMc([a-z])", lambda m_: "Mc" + m_.group(1).upper(), s["joueur"])
             except Exception:
                 pass
             try:

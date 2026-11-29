@@ -694,7 +694,8 @@ def _noms_marche(jours=60, n_min=12, max_=300):
             j = cartes_match.joueur_du_titre(t or "")
             if j and len(j.split()) >= 2 and j not in PAS_DES_NOMS:
                 cnt[j] += 1
-        _MARCHE["noms"] = [n.title() for n, k in cnt.most_common(max_) if k >= n_min]
+        import re as _re           # 28 nov 2026 (audit) : « McDavid », pas « Mcdavid »
+        _MARCHE["noms"] = [_re.sub(r"\bMc([a-z])", lambda m_: "Mc" + m_.group(1).upper(), n.title()) for n, k in cnt.most_common(max_) if k >= n_min]
     except Exception as e:
         # 26 nov 2026 : la base etait occupee au demarrage (« database is locked ») et la liste restait VIDE 24 h (les
         # prospects et les legendes redevenaient « inconnus ») : on reessaie dans 2 minutes, avec la liste d'avant
