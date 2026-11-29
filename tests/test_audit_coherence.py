@@ -91,10 +91,12 @@ for nom in ("site_accueil.html", "site_slabiq.html", "site_tarifs.html", "site_a
 # les deux langues, avec le lien vers la preuve ; l'outil du site le remet a jour apres chaque test
 acc = open(os.path.join(RACINE, "ui", "site_accueil.html"), encoding="utf-8").read()
 nfr, nen = f"{T['ventes']:,}".replace(",", " "), f"{T['ventes']:,}"
-assert '<p class="punch"><b><span class="fr">Ne mise plus à l’aveugle.</span><span class="en">Never bid blind again.</span></b>' in acc
-assert f'SlabIQ a testé <a href="/slabiq#tests">{nfr} ventes de hockey</a> pour noter chaque carte de A+ à E.' in acc
-assert f'SlabIQ tested <a href="/slabiq#tests">{nen} hockey sales</a> to grade every card from A+ to E.' in acc
-assert acc.index('class="punch"') < acc.index('class="actions"') and acc.index("</h1>") < acc.index('class="punch"')
+# 29 nov 2026 (Mathieu : « trop de petit texte, CTA pas assez evident ») : la phrase reste juste sous le titre, le nombre teste
+# passe sous le gros bouton, toujours avec son lien vers la preuve (et toujours remis a jour par outils/site_iq.py)
+assert '<p class="hero-sous"><span class="fr">Ne mise plus à l’aveugle : SlabIQ note chaque carte de A+ à E.</span><span class="en">Never bid blind again: SlabIQ grades every card from A+ to E.</span></p>' in acc
+assert f'SlabIQ a testé <a href="/slabiq#tests">{nfr} ventes de hockey</a>' in acc
+assert f'SlabIQ tested <a href="/slabiq#tests">{nen} hockey sales</a>' in acc
+assert acc.index("</h1>") < acc.index('class="hero-sous"') < acc.index('class="actions hero-cta"') < acc.index('class="hero-preuve"')
 assert 'id="tests"' in open(os.path.join(RACINE, "ui", "site_slabiq.html"), encoding="utf-8").read()
 outil = open(os.path.join(RACINE, "outils", "site_iq.py"), encoding="utf-8").read()
 assert "ventes de hockey</a>)', lambda m: m.group(1) + fr(R[\"ventes\"]) + m.group(2))" in outil and "hockey sales</a>)', lambda m: m.group(1) + en(R[\"ventes\"]) + m.group(2))" in outil

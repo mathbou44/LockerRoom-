@@ -76,6 +76,15 @@ h1{font:700 clamp(40px,6.4vw,68px)/1.02 'Barlow Condensed',sans-serif; letter-sp
 .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
 .rassure{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:16px; font-size:13.5px; color:var(--pale)}
 .rassure span::before{content:'✓'; margin-right:6px; color:var(--vert); font-weight:700}
+/* 29 nov 2026 (Mathieu : « trop de petit texte et CTA pas assez evident ») : le haut de l'accueil = le titre, UNE phrase, UN gros
+   bouton avec sa rassurance a cote, et la preuve en un lien. Moins de petits textes. */
+.hero-sous{margin:20px 0 0; max-width:560px; font:600 clamp(21px,2.6vw,27px)/1.25 'Barlow',sans-serif; color:var(--texte); letter-spacing:-.005em}
+.hero-cta{align-items:center; gap:14px 20px; margin-top:30px}
+.hero-cta .btn.holo{height:62px; padding:0 34px; border-radius:18px; font-size:21px; letter-spacing:.01em; box-shadow:0 18px 44px rgba(185,190,255,.34), inset 0 1px 0 rgba(255,255,255,.75)}
+.hero-rass{font-size:15px; color:var(--doux)}
+.hero-preuve{margin:22px 0 0; font-size:15px; color:var(--doux)}
+.hero-preuve a{color:var(--texte); text-decoration:underline; text-decoration-color:rgba(255,255,255,.35); text-underline-offset:3px} .hero-preuve a:hover{text-decoration-color:currentColor}
+@media (max-width:600px){ .hero-cta{flex-direction:column; align-items:stretch} .hero-cta .btn.holo{width:100%} .hero-rass{text-align:center} }
 /* visuel : trois tuiles de deal en eventail, bordure refractor */
 .visuel{position:relative; height:440px}
 .tuile{position:absolute; width:230px; border-radius:20px; padding:12px; background:var(--carte); border:1px solid var(--ligne); box-shadow:0 30px 80px rgba(0,0,0,.55)}

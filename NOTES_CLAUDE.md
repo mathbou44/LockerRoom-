@@ -2039,3 +2039,12 @@ Test : tests/test_audit_28nov.py.
 - Le plafond du SERVEUR (LR_VISION_PLAFOND_USD, 50 $ US par mois par défaut, ~1 600 lectures pour tous) est mensuel : les
   messages disaient « en pause pour quelques heures » → « jusqu'au début du mois prochain ». À monter dans Render par Mathieu.
 - Tests : test_paiements (300), test_audit_28nov (section 8).
+
+## p161 — 29 nov 2026 · Haut de l'accueil du site : moins de petit texte, un gros bouton
+- Mathieu (capture) : « trop de petit texte et CTA pas assez évident ». Avant : surtitre long, phrase « Fait par des
+  collectionneurs… », « Ne mise plus à l'aveugle. » + ligne de preuve, 2 boutons de même poids, 3 coches.
+- Maintenant : surtitre court (« Hockey · les autres sports bientôt »), le titre, UNE phrase en gros (« Ne mise plus à l'aveugle :
+  SlabIQ note chaque carte de A+ à E. »), UN gros bouton « Essayer Pro gratuitement » (62 px, pleine largeur au cell) avec
+  « 14 jours offerts · sans carte de crédit » à côté, et la preuve en une ligne dessous (« SlabIQ a testé [236 349 ventes de
+  hockey] · la preuve est publique. »), le nombre toujours remis à jour par outils/site_iq.py. CSS : .hero-sous, .hero-cta,
+  .hero-rass, .hero-preuve dans site_base.html. Test : test_audit_coherence (4 d. mis à jour).
