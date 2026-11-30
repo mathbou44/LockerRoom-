@@ -2106,3 +2106,13 @@ Test : tests/test_audit_28nov.py.
 - « Déjà SlabCoach sur un autre appareil ? » refait comme une feuille d'iOS (image, titre centré, liste groupée, bouton plein +
   bouton texte, sans majuscules) ; le message « On importe tout ton eBay » seulement quand eBay est relié (un compte Apple
   ou Google n'a pas d'eBay : il s'affichait par-dessus la question).
+
+## p167 — 29 nov 2026 · Fiche Pro (iPhone) : le titre coupé sous le X · vérification des limites Gratuit
+- Capture TestFlight (build 16 : le bouton S'abonner est là) : « Ton essai Pro : encore 14 jours » coupé sous le X → le titre
+  passe à la ligne, 46 px réservés au X (mesuré 430 et 375 px : rien ne déborde).
+- Mathieu : « s'assurer qu'en se déconnectant / reconnectant ou en rafraîchissant, un Gratuit ne retrouve pas ses limites ».
+  Vérifié : toutes les limites sont comptées SUR LE SERVEUR, dans le dossier du compte (forfaits.usage_forfait.json :
+  annonces/mois, recherches Radar/semaine, offres/jour, valeur/jour, préparées/jour, produit de breaks du mois) ; les cartes
+  verrouillées du Radar arrivent sans titre, prix ni lien ; un compte supprimé puis recréé garde sa date de création (pas de
+  2e essai). Un seul processus gunicorn (-w 1) : le verrou suffit. Reste ouvert : une AUTRE identité (autre Google, Apple
+  au lieu d'eBay) = un nouveau compte, un nouvel essai et de nouvelles limites. Décision de Mathieu à prendre.
