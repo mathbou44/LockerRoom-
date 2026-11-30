@@ -2093,3 +2093,16 @@ Test : tests/test_audit_28nov.py.
 - Une connexion refusée qui vient de l'app revient à l'app (server._erreur_auth → slabcoachauth://retour?erreur=…) : le
   navigateur se ferme, la page de connexion de l'app montre l'erreur (ui/connexion.html ; « Ajouter Apple » du Profil : un toast).
 - Tests : tests/test_apple_cle.py, tests/test_apple_retour.py (section 6).
+
+## p166 — 29 nov 2026 · Achat Pro impossible dans TestFlight (build 15) : le module d'achat manquait
+- Mathieu (TestFlight, compte neuf « Continuer avec Apple », essai 14 j) : la pastille PRO ne fait rien ; « Essai Pro · 14 j »
+  montre seulement « Essai Pro : encore 14 jours », aucun bouton S'abonner.
+- Cause : @capgo/native-purchases n'était PAS dans mobile/package.json ni package-lock.json. Codemagic fait « npm ci » puis
+  « npx cap sync ios », qui réécrit Package.swift et packageClassList sans lui : l'app n'avait pas NativePurchases (NP() vide),
+  donc aucun achat intégré possible. Ajouté (^8.11.0 : getProducts, purchaseProduct avec appAccountToken UUID, restorePurchases,
+  manageSubscriptions, transactionUpdated, jwsRepresentation, iOS 15) ; vérifié : npm ci + cap sync → NativePurchasesPlugin
+  dans packageClassList. IL FAUT UN NOUVEAU BUILD CODEMAGIC.
+- La pastille PRO de l'entête (un décor, pointer-events:none) ouvre la fiche Pro.
+- « Déjà SlabCoach sur un autre appareil ? » refait comme une feuille d'iOS (image, titre centré, liste groupée, bouton plein +
+  bouton texte, sans majuscules) ; le message « On importe tout ton eBay » seulement quand eBay est relié (un compte Apple
+  ou Google n'a pas d'eBay : il s'affichait par-dessus la question).

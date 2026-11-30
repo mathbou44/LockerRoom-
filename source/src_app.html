@@ -1505,7 +1505,7 @@ body.sandbox .barre-mode{top:25px; padding-top:8px}
 /* 2 nov 2026 (Mathieu : « l'icone Pro est trop bas ») : le badge PRO a gauche de la cloche, centre sur la meme ligne */
 .haut-pro{display:none; position:absolute; right:100%; top:50%; transform:translateY(-50%); margin-right:2px; padding:3px 7px; border-radius:99px; pointer-events:none;
   font:700 10px/1.2 var(--f-cond); letter-spacing:.12em; color:#1A150C; background:linear-gradient(135deg, #F3E2B3, #D9B866 55%, #A88A45)}
-body.pro .haut-pro{display:block}
+body.pro .haut-pro{display:block; pointer-events:auto; cursor:pointer}
 .haut-dr{position:relative; display:inline-flex; align-items:center}
 .haut-vue{position:absolute; right:100%; top:50%; transform:translateY(-50%); margin-right:4px; height:24px; padding:0 6px 0 9px; border-radius:99px; border:1px solid var(--ligne);
   display:inline-flex; align-items:center; gap:2px; font:700 10.5px/1 var(--f-cond); letter-spacing:.12em; cursor:pointer; white-space:nowrap; background:var(--carte2); color:var(--acc)}
@@ -4485,6 +4485,19 @@ button.vd-cz > span{border-bottom:1px solid var(--ligne); padding-bottom:2px} .v
 .td-meth{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px} .td-meth li{display:flex; gap:12px; align-items:flex-start}
 .td-meth i{flex:0 0 26px; height:26px; border-radius:50%; display:grid; place-items:center; font:700 13px var(--f-cond); font-style:normal; border:1px solid var(--ligne); color:var(--acc)}
 .td-meth span{display:flex; flex-direction:column; gap:2px; font-size:14px; color:var(--doux); line-height:1.4} .td-meth b{color:var(--texte); font-size:15px}
+/* 29 nov 2026 : « Déjà SlabCoach sur un autre appareil ? » comme une feuille d'iOS */
+.cn-pop .pop-tete.cn-tete{align-items:center; text-align:center; padding:26px 24px 4px; gap:10px}
+.cn-ico{width:72px; height:72px; border-radius:22px; display:grid; place-items:center; background:linear-gradient(145deg, rgba(185,190,255,.22), rgba(185,190,255,.06)); border:1px solid rgba(185,190,255,.28)}
+.cn-ico svg{width:44px; height:34px; fill:none; stroke:var(--acc); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+.cn-tete h3{font-size:23px; line-height:1.2; max-width:300px; text-wrap:balance}
+.cn-sous{margin:0; color:var(--doux); font-size:16px; line-height:1.4; max-width:320px; text-wrap:pretty}
+.cn-etapes{list-style:none; margin:6px 0 0; padding:0; border-radius:16px; background:rgba(255,255,255,.05); overflow:hidden}
+.cn-etapes li{display:flex; align-items:center; gap:14px; padding:14px 16px} .cn-etapes li + li{border-top:1px solid var(--sep)}
+.cn-etapes i{flex:0 0 28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--acc); color:#0E1026; font:700 14px var(--f-cond); font-style:normal}
+.cn-etapes span{display:flex; flex-direction:column; gap:3px; font-size:13.5px; color:var(--doux); line-height:1.3} .cn-etapes b{color:var(--texte); font-size:15.5px; font-weight:600; line-height:1.35}
+.cn-pop .pop-pied.cn-pied{border-top:0; padding:6px 20px 18px; gap:4px}
+.cn-oui{display:flex; align-items:center; justify-content:center; height:52px; border-radius:14px; background:var(--acc); color:#0E1026; font-weight:700; font-size:17px; text-decoration:none}
+.cn-non{height:46px; border:0; background:none; color:var(--acc); font:600 16px inherit; font-family:inherit; cursor:pointer}
 .tuile-deal.sort{opacity:0; transform:scale(.96); transition:opacity .28s ease, transform .28s ease}
 /* 1er nov 2026 - fenetre qui pop (formulaire en etapes) : centree, les points des etapes en bas, crochet vert anime a la fin */
 body.pop-ouverte{overflow:hidden}
@@ -9278,6 +9291,8 @@ function majBarreMode(){
       <span class="haut-dr">${(S.forfait || {}).admin_reel ? `<button class="haut-vue v-${esc(S.forfait.vue || 'admin')}" id="h-vue" aria-label="${esc(tt('Changer de vue', 'Switch view'))}">${S.forfait.vue === 'pro' ? 'PRO' : S.forfait.vue === 'platine' ? 'PLATINE' : S.forfait.vue === 'gratuit' ? tt('GRATUIT', 'FREE') : sportApp() === 'baseball' ? 'MLB' : 'ADMIN'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>` : ''}
       <button class="rond haut-cloche" data-alertes aria-label="${esc(tt('Alertes', 'Alerts'))}">${ICO_CLOCHE}<i class="pt" id="h-pt" hidden></i><span class="haut-pro" aria-hidden="true">PRO</span></button></span>` : '';
     const hv = $('#h-vue', b); if (hv) hv.onclick = (e) => { e.stopPropagation(); vibrer(); popVue(); };
+    // 29 nov 2026 (Mathieu, TestFlight : « quand je clique sur la pastille PRO, rien ne se passe ») : elle etait un decor ; elle ouvre la fiche Pro
+    const hp = $('.haut-pro', b); if (hp) hp.onclick = (e) => { e.preventDefault(); e.stopPropagation(); vibrer(); feuillePro(); };
     brancherSwitchMode(b);            // 28 oct 2026 (Mathieu : « passer d'acheteur a vendeur en un clic ») : les deux volets, visibles, un tap
     if (voir) majPointCloche();
     decorFetes();
@@ -12022,12 +12037,17 @@ function brancherBadge(z){ $$('[data-pro-ouvrir]', z || document).forEach(b => b
 // avec le code d'appareil (rien n'est perdu : le nouveau compte vide est simplement laisse de cote)
 function questionCompteNeuf(){
   try { if (localStorage.getItem('lr_neuf_vu')) return; localStorage.setItem('lr_neuf_vu', '1'); } catch (e) { return; }
-  popOuvrir(`<div class="pop-tete"><span class="pop-sur">${tt('Bienvenue', 'Welcome')}</span><h3>${tt('Tu utilises déjà SlabCoach ailleurs ?', 'Already using SlabCoach elsewhere?')}</h3></div>
-    <div class="pop-corps"><div class="sous">${tt('Un nouveau compte vient d’être créé sur cet appareil. Si tu as déjà SlabCoach sur ton téléphone ou ton ordi, ouvre plutôt CE compte-là : tu retrouves ta collection, ta watchlist et tes cartes.', 'A new account was just created on this device. If you already use SlabCoach on your phone or computer, open THAT account instead: you get your collection, watchlist and cards back.')}</div>
-      <ol class="td-meth"><li><i>1</i><span>${tt('Sur l’autre appareil : Profil › Mon compte › <b>Ouvrir sur un autre appareil</b>', 'On the other device: Profile › My account › <b>Open on another device</b>')}</span></li>
-        <li><i>2</i><span>${tt('Ici : touche le bouton et entre le code', 'Here: tap the button and enter the code')}</span></li></ol></div>
-    <div class="pop-pied"><a class="btn" href="/deconnexion?suite=code">${tt('J’ai déjà un compte : entrer le code', 'I already have an account: enter the code')}</a>
-      <button class="btn ghost" id="cn-non">${tt('Non, c’est mon premier appareil', 'No, this is my first device')}</button></div>`, popFermer);
+  // 29 nov 2026 (Mathieu, capture : « rendre le message plus esthétique et beau ») : comme une feuille d'iOS : une image (le
+  // téléphone et l'ordi), un titre centré, une phrase, les 2 étapes dans une liste groupée, un bouton plein et un bouton texte
+  const icoApp = `<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="3" y="6" width="40" height="28" rx="4"/><path d="M0 40h46"/><rect x="44" y="14" width="17" height="30" rx="4"/><path d="M50 39h5"/></svg>`;
+  popOuvrir(`<div class="pop-tete cn-tete"><span class="cn-ico">${icoApp}</span><h3>${tt('Déjà SlabCoach sur un autre appareil ?', 'Already on SlabCoach on another device?')}</h3>
+      <p class="cn-sous">${tt('Ouvre ce compte-là ici : tu retrouves ta collection, ta watchlist et tes cartes.', 'Open that account here: you get back your collection, watchlist and cards.')}</p></div>
+    <div class="pop-corps"><ol class="cn-etapes">
+      <li><i>1</i><span>${tt('Sur l’autre appareil', 'On the other device')}<b>${tt('Profil › Mon compte › Ouvrir sur un autre appareil', 'Profile › My account › Open on another device')}</b></span></li>
+      <li><i>2</i><span>${tt('Ici', 'Here')}<b>${tt('Entre le code qui s’affiche', 'Enter the code it shows')}</b></span></li></ol></div>
+    <div class="pop-pied cn-pied"><a class="cn-oui" href="/deconnexion?suite=code">${tt('Entrer le code', 'Enter the code')}</a>
+      <button class="cn-non" id="cn-non">${tt('Non, c’est mon premier appareil', 'No, this is my first device')}</button></div>`, popFermer);
+  const pop_ = $('#pop-fond .pop'); if (pop_) pop_.classList.add('cn-pop');
   const n = $('#cn-non'); if (n) n.onclick = popFermer;
 }
 // 10 nov 2026 (Mathieu : « une place dans admin ou je peux switcher de ma version a celle des users reguliers et Pro ») :
@@ -16640,8 +16660,11 @@ async function vueAccueil(arg){
   if (arg === 'bienvenue' || arg === 'retour') {
     history.replaceState(null, '', '#accueil');
     // 20 nov 2026 : la 1re fois, tout ton eBay arrive tout seul (annonces, 2 ans de ventes, 90 jours d'achats) : ca peut prendre quelques minutes
-    toast(arg === 'bienvenue' ? tt('Bienvenue ! On importe tout ton eBay : tes annonces, tes ventes des 2 dernières années et tes achats des 90 derniers jours. La première fois, ça peut prendre quelques minutes.', 'Welcome! We’re importing your whole eBay: your listings, your sales from the last 2 years and your purchases from the last 90 days. The first time can take a few minutes.') : tt('Re-bonjour !', 'Welcome back!'), 7000);
-    if (arg === 'bienvenue') suivrePremiereSynchro();
+    // 29 nov 2026 (Mathieu, TestFlight : compte cree avec Apple) : « On importe tout ton eBay » s'affichait sans eBay relie, par-dessus
+    // la question « Deja SlabCoach sur un autre appareil ? » : le message d'eBay seulement quand eBay est relie
+    const msgEbay = tt('Bienvenue ! On importe tout ton eBay : tes annonces, tes ventes des 2 dernières années et tes achats des 90 derniers jours. La première fois, ça peut prendre quelques minutes.', 'Welcome! We’re importing your whole eBay: your listings, your sales from the last 2 years and your purchases from the last 90 days. The first time can take a few minutes.');
+    if (arg === 'bienvenue') API.ebay_statut().then(st => { if (st && st.connecte) { toast(msgEbay, 7000); suivrePremiereSynchro(); } }).catch(() => {});
+    else toast(tt('Re-bonjour !', 'Welcome back!'), 7000);
   }
   arreterAccueilLive();
   // 29 oct 2026 (Mathieu : « straight to the point, le moins de fla-fla : les deals, est-ce que son inventaire va bien ;
