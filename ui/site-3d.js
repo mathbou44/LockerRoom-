@@ -53,6 +53,7 @@
     zr.style.position = 'relative'; zr.style.overflow = 'hidden';
     var c1 = document.createElement('canvas'); c1.className = 'fx-slab'; c1.setAttribute('aria-hidden', 'true'); zr.insertBefore(c1, zr.firstChild);
     var cont = zr.querySelector('.conteneur'); if (cont) { cont.style.position = 'relative'; cont.style.zIndex = '1'; }
+    if (!petit) { var st2 = document.createElement('style'); st2.textContent = '@media (min-width:900px){ #recap > .conteneur > *{margin-right:32%} }'; document.head.appendChild(st2); }
     var T1 = toile(c1), N = petit ? 420 : 900, P = [];
     var W = 1.3, H = 2.1, Lh = 0.42;                        // le slab : 1,3 x 2,1, son etiquette en haut
     function bord(n, x0, y0, x1, y1) { for (var i = 0; i < n; i++) { var f = Math.random(); P.push([x0 + (x1 - x0) * f, y0 + (y1 - y0) * f]); } }
@@ -63,7 +64,7 @@
     bord(q * 0.6, -W / 2 + 0.12, -H / 2 + Lh + 0.12, W / 2 - 0.12, -H / 2 + Lh + 0.12);  // la carte dedans
     bord(q * 0.6, -W / 2 + 0.12, H / 2 - 0.12, W / 2 - 0.12, H / 2 - 0.12);
     bord(q * 0.4, -W / 2 + 0.12, -H / 2 + Lh + 0.12, -W / 2 + 0.12, H / 2 - 0.12); bord(q * 0.4, W / 2 - 0.12, -H / 2 + Lh + 0.12, W / 2 - 0.12, H / 2 - 0.12);
-    while (P.length < N) P.push([(Math.random() - 0.5) * (W - 0.3), -H / 2 + Lh + 0.2 + Math.random() * (H - Lh - 0.35)]);
+    while (P.length < N) { var u = Math.random(); P.push(u < 0.5 ? [(Math.random() - 0.5) * W, (u < 0.25 ? -1 : 1) * H / 2] : [(u < 0.75 ? -1 : 1) * W / 2, (Math.random() - 0.5) * H]); }
     P = P.map(function (p) {
       var a = Math.random() * 6.283, b = Math.acos(Math.random() * 2 - 1);
       return {x: p[0], y: p[1], z: (Math.random() - 0.5) * 0.12, dx: Math.sin(b) * Math.cos(a), dy: Math.sin(b) * Math.sin(a), dz: Math.cos(b), r: 0.6 + Math.random()};
@@ -72,19 +73,38 @@
     function rendre1(now) {
       if (!on1) return;
       var t = (now - t0) / 1000, x = T1.x, w = T1.w(), h = T1.h();
-      var r = zr.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.top - innerHeight * 0.15) / Math.max(1, innerHeight * 0.65)));  // 1 en arrivant, 0 une fois la
-      var ay = Math.sin(t * 0.35) * 0.55 + mx * 0.6 - p * 1.4, ax = -0.18 + my * 0.3 + p * 0.5;
+      // 1er dec 2026 (Mathieu : « quand on est rendu sur la ligne, ca doit etre complet, la c'est encore un tas de pixels ») : le
+      // slab est forme des que le haut de la section passe 60 % de l'ecran ; forme, il devient un vrai slab plein (k) et se tient droit
+      var r = zr.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.top - innerHeight * 0.6) / Math.max(1, innerHeight * 0.45)));
+      var k = Math.max(0, Math.min(1, (0.1 - p) / 0.1)), lib = 1 - 0.85 * k;
+      var ay = (Math.sin(t * 0.35) * 0.55 + mx * 0.6) * lib - p * 1.4, ax = (-0.18 + my * 0.3) * lib + p * 0.5;
       var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-      var s = Math.min(w * (petit ? 0.6 : 0.32), h) * (petit ? 0.42 : 0.4), ox = w * (petit ? 0.5 : 0.8), oy = h * 0.5, e = p * p * 3.2;
+      // a l'ordi, le slab a sa colonne a droite (le texte et les chiffres lui laissent la place) ; au cell, derriere le texte
+      var cr = cont ? cont.getBoundingClientRect() : {left: 0, width: w}, col = cr.width * 0.3;
+      var s = petit ? Math.min(w * 0.6, h) * 0.42 : Math.min(col * 0.8 / W, h * 0.78 / H), ox = petit ? w * 0.5 : cr.left + cr.width - col / 2, oy = h * 0.5, e = p * p * 3.2;
       x.clearRect(0, 0, w, h);
       for (var i = 0; i < P.length; i++) {
         var o = P[i], X = o.x + o.dx * e, Y = o.y + o.dy * e, Z = o.z + o.dz * e;
         var x1 = X * cy + Z * sy, z1 = -X * sy + Z * cy, y1 = Y * cx - z1 * sx, z2 = Y * sx + z1 * cx;
         var f = 3.2 / (3.2 + z2), sx2 = ox + x1 * s * f, sy2 = oy + y1 * s * f;
         if (sx2 < -4 || sy2 < -4 || sx2 > w + 4 || sy2 > h + 4) continue;
-        x.globalAlpha = Math.max(0, Math.min(1, (0.55 + 0.6 * f - 0.2) * (1 - p * 0.7) * (petit ? 0.45 : 1)));
+        x.globalAlpha = Math.max(0, Math.min(1, (0.55 + 0.6 * f - 0.2) * (1 - p * 0.7) * (petit ? 0.45 : 1) * (1 - 0.8 * k)));
         x.fillStyle = holo((o.x + o.y) * 0.35 + t * 0.06);
         var d = o.r * (petit ? 1.9 : 2.2) * f; x.fillRect(sx2 - d / 2, sy2 - d / 2, d, d);
+      }
+      if (k > 0) {                                       // le slab plein : son boitier, son etiquette holo, sa carte et sa lettre
+        var pr = function (X, Y) { var x1 = X * cy, z1 = -X * sy, y1 = Y * cx - z1 * sx, z2 = Y * sx + z1 * cx, f = 3.2 / (3.2 + z2); return [ox + x1 * s * f, oy + y1 * s * f]; };
+        var quad = function (x0, y0, x1, y1) { var q = [pr(x0, y0), pr(x1, y0), pr(x1, y1), pr(x0, y1)]; x.beginPath(); x.moveTo(q[0][0], q[0][1]); for (var j = 1; j < 4; j++) x.lineTo(q[j][0], q[j][1]); x.closePath(); return q; };
+        var a0 = pr(-W / 2, -H / 2), a1 = pr(W / 2, H / 2), gr = x.createLinearGradient(a0[0], a0[1], a1[0], a1[1]);
+        gr.addColorStop(0, holo(0 + t * 0.06)); gr.addColorStop(0.5, holo(0.4 + t * 0.06)); gr.addColorStop(1, holo(0.8 + t * 0.06));
+        x.globalAlpha = k * (petit ? 0.5 : 1);
+        quad(-W / 2, -H / 2, W / 2, H / 2); x.fillStyle = 'rgba(21,21,25,.72)'; x.fill(); x.lineWidth = 2; x.strokeStyle = gr; x.stroke();
+        quad(-W / 2 + 0.06, -H / 2 + 0.06, W / 2 - 0.06, -H / 2 + Lh - 0.04); x.fillStyle = gr; x.globalAlpha = k * (petit ? 0.4 : 0.85); x.fill();
+        x.globalAlpha = k * (petit ? 0.5 : 1);
+        quad(-W / 2 + 0.12, -H / 2 + Lh + 0.12, W / 2 - 0.12, H / 2 - 0.12); x.lineWidth = 1.5; x.stroke();
+        var cc = pr(0, (Lh + 0.12) / 2), fs = Math.max(12, s * 0.62);
+        x.font = '700 ' + fs.toFixed(0) + 'px "Barlow Condensed", Barlow, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillStyle = gr; x.fillText('A+', cc[0], cc[1] + fs * 0.04);
       }
       x.globalAlpha = 1;
       requestAnimationFrame(rendre1);
@@ -114,18 +134,25 @@
       if (t3 === null) t3 = now;
       var t = (now - t3) / 1000, x = T3.x, w = T3.w(), h = T3.h();
       var r = pt.getBoundingClientRect(), sc = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height)));          // 0 en haut, 1 quand l'en-tete est passe
-      var ay = Math.sin(t * 0.4) * 0.35 + mx * 0.5 + sc * 1.2, ax = my * 0.25 + sc * 0.4;
+      var k = Math.max(0, Math.min(1, (t - 1.9) / 0.5)) * (1 - Math.max(0, Math.min(1, sc * 4))), lib = 1 - 0.9 * k;   // forme : plein et droit
+      var ay = (Math.sin(t * 0.4) * 0.35 + mx * 0.5) * lib + sc * 1.2, ax = my * 0.25 * lib + sc * 0.4;
       var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-      var s = petit ? Math.min(w * 0.5, h * 0.55) : Math.min(w * 0.18, h * 0.55), ox = petit ? w * 0.74 : w * 0.86, oy = h * 0.5;
+      var s = petit ? Math.min(w * 0.42, h * 0.4) : Math.min(w * 0.16, h * 0.38), ox = petit ? w * 0.74 : w * 0.86, oy = h * 0.5;
       x.clearRect(0, 0, w, h);
       for (var i = 0; i < Q.length; i++) {
         var o = Q[i], k = Math.max(0, Math.min(1, (t - o.d) / 1.4)), e = 1 - Math.pow(1 - k, 3), m = Math.max(1 - e, sc * sc);
         var X = o.x + (o.sx - o.x) * m, Y = o.y + (o.sy - o.y) * m, Z = o.z + (o.sz - o.z) * m;
         var x1 = X * cy + Z * sy, z1 = -X * sy + Z * cy, y1 = Y * cx - z1 * sx, z2 = Y * sx + z1 * cx;
         var f = 3.4 / (3.4 + z2), X2 = ox + x1 * s * f, Y2 = oy + y1 * s * f;
-        x.globalAlpha = Math.max(0, Math.min(1, (0.4 + 0.6 * f) * (1 - sc * 0.8) * (petit ? 0.4 : 0.95)));
+        x.globalAlpha = Math.max(0, Math.min(1, (0.4 + 0.6 * f) * (1 - sc * 0.8) * (petit ? 0.4 : 0.95) * (1 - 0.85 * k)));
         x.fillStyle = holo(o.x * 0.12 + o.y * 0.1 + t * 0.05);
         var d = (petit ? 1.8 : 2.2) * f; x.fillRect(X2 - d / 2, Y2 - d / 2, d, d);
+      }
+      if (k > 0) {                                      // le A+ plein, en degrade holo, la ou les points l'ont dessine
+        var fs = 112 / 60 * s, g3 = x.createLinearGradient(ox - 1.8 * s, oy - s, ox + 1.8 * s, oy + s);
+        g3.addColorStop(0, holo(t * 0.05)); g3.addColorStop(0.5, holo(0.4 + t * 0.05)); g3.addColorStop(1, holo(0.8 + t * 0.05));
+        x.font = '700 ' + fs.toFixed(0) + 'px "Barlow Condensed", Barlow, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.globalAlpha = k * (petit ? 0.45 : 1); x.fillStyle = g3; x.fillText('A+', ox, oy + 6 / 60 * s);
       }
       x.globalAlpha = 1;
       requestAnimationFrame(rendre3);

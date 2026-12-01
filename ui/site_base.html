@@ -346,6 +346,10 @@ section[id], div[id].ancre{scroll-margin-top:124px}
 .tab-f td small{display:block; color:var(--pale); font-size:12.5px}
 .tab-f .pro{color:var(--or)}
 .tab-f tr.grp td{font:700 14px 'Barlow Condensed',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--acc); padding-top:26px}
+/* 1er dec 2026 (Mathieu : « mettre le tableau un peu plus compact ») : rangees serrees, la precision sur la meme ligne a l'ordi */
+.tab-f{max-width:900px; margin:22px auto 0} .tab-f th, .tab-f td{padding:8px 12px} .tab-f tr.grp td{padding-top:16px; padding-bottom:6px}
+.tab-f td:not(:first-child), .tab-f th:not(:first-child){width:20%}
+@media (min-width:821px){ .tab-f td:first-child small{display:inline; margin-left:8px} .tab-f td:first-child small::before{content:'· '} .tab-f td:not(:first-child){white-space:nowrap} }
 .prix-m{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:30px}
 @media (max-width:800px){ .prix-m{grid-template-columns:1fr} }
 .prix-m div{padding:22px; border-radius:20px; background:var(--carte); border:1px solid var(--ligne)}

@@ -2185,3 +2185,12 @@ Test : tests/test_audit_28nov.py.
   chaque test) ; (3) « En résumé » : un slab de points holo éclaté qui se forme quand on arrive ; (4) les blocs des sections se
   redressent en 3D une fois vus. Rien avec « moins d'animations » ; chaque animation tourne seulement à l'écran.
   (5) page SlabIQ : un « A+ » de points holo dans l'en-tête (à droite), qui se forme à l'arrivée et se défait en descendant.
+
+## p171 — 1er déc 2026 · le slab et le A+ « complets », le tableau des tarifs plus compact
+- Mathieu (captures du site en ligne) : « quand on est rendu sur la ligne, ça doit être complet, là c'est encore un tas de pixels »
+  (le slab d'« En résumé », puis « là aussi » pour le A+ de la page SlabIQ). Les points se forment, puis l'objet devient PLEIN et se
+  tient droit : le slab (boîtier, étiquette holo, carte, « A+ ») dès que le haut de la section passe 60 % de l'écran ; le A+ en
+  dégradé holo 2 s après l'arrivée. Ils redeviennent des points en descendant. Le A+ est plus petit (il était coupé en haut).
+  À l'ordi, « En résumé » laisse une colonne de 32 % à droite pour le slab (avant, les tuiles le cachaient).
+- Tableau « Gratuit ou Pro : tout est là » : rangées serrées (8 px), la précision sur la même ligne à l'ordi, 900 px de large au
+  plus, les valeurs sur une ligne.
