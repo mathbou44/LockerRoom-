@@ -29,3 +29,13 @@ assert ss.raison_de([], {"ecart_pct": -20}, None, False) == "marche_bas"
 assert ss.raison_de([], None, {"evergreen": True}, False) is None           # une carte de base d'un evergreen : pas « long terme »
 assert ss.premium({"auto": True}) and ss.premium({"tirage": 25}) and not ss.premium({"tirage": 499}) and not ss.premium({})
 print("RAISONS OK")
+
+# 30 nov 2026 (Mathieu : la YG PSA 10 d'« Alexander » Ovechkin n'etait pas evergreen : la liste dit « Alex Ovechkin »)
+import evergreen as _evm
+assert _evm.meme_joueur("Alex Ovechkin", "Alexander Ovechkin") and _evm.meme_joueur("Patrick Kane", "Pat Kane")
+assert not _evm.meme_joueur("Jack Hughes", "Quinn Hughes") and not _evm.meme_joueur("Ovechkin", "Alex Ovechkin")
+_T = _evm.tous
+_evm.tous = lambda: {"Alex Ovechkin": {"score": 75.0, "raisons": ["hobby"]}}
+assert (_evm.de("Alexander Ovechkin") or {}).get("evergreen") is True
+_evm.tous = _T
+print("EVERGREEN PRENOMS OK")

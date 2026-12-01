@@ -2161,3 +2161,27 @@ Test : tests/test_audit_28nov.py.
 - Barre de sélection de l'Inventaire : au cell, le ✕ sortait du cadre (Toutes, Retirer, −%, Consigner, ✕ sur une rangée).
   Deux rangées au cell (compte + Toutes + ✕ ; puis les actions à largeur égale), une seule à l'ordi avec le ✕ au bout.
   Vérifié en 390 px et 1280 px (le ✕ à 13 px du bord).
+
+## p170 — 30 nov 2026 (soir) · le sport en petit cercle, Ovechkin evergreen, la mise ouvre l'annonce dans l'app eBay
+- Accueil admin au cell (capture : « pourquoi t'as mis les sports en haut ? ça a tout shrinké les cases ») : la rangée NHL/MLB
+  (htmlSports, admin seulement) poussait les tuiles. Au cell (< 700 px), la rangée est cachée ; un petit bouton « NHL » au bout
+  de la ligne « Bonsoir » (htmlSportMini, data-spm) ouvre le choix des sports (ouvrirChoixSport, le même pop que la colonne de
+  gauche). Le salut s'écrit dans #acc-salut2 .acc-salut-t. Vérifié au cell (393 px) : tuiles entières, pop OK.
+- Evergreen : la YG PSA 10 d'« Alexander » Ovechkin n'était pas evergreen (liste : « Alex Ovechkin »). evergreen.meme_joueur :
+  même nom de famille et prénom qui commence pareil (3 lettres et +). L'empreinte SlabIQ ne bouge pas (evergreen.py hors
+  FICHIERS). Et la fiche « pourquoi » sans raison disait « une carte courante d'un joueur peu suivi » même pour un A+ : la
+  phrase suit la note maintenant.
+- « M'amène pas à la bonne place » (Miser → l'app eBay s'ouvrait sur Mon eBay) : sans AppLauncher (build actuel), repli
+  ebay://launch?itm= qui ouvre l'app sans l'annonce → ebay://link/?nav=item.view&id=. À confirmer sur le cell.
+- Radar Admin / Platine (« juste le Pro qui est à la bonne entête ») : rondsDeals rend maintenant la rangée du Pro (.d-barre.dm :
+  « Mon radar » = feuilleFiltresDeals, loupe = le champ dq-bar prend la place, × le referme, tri = #dr-tri). Au cell, les
+  pastilles admin de la rangée des onglets (prochain tour, Enchères, vérifiées, outils) sont cachées ; outilsDansMonRadar les met
+  en boutons en haut de la feuille « Mon radar » (elles cliquent les boutons d'origine). À l'ordi : la rangée + le champ
+  toujours visible. Vérifié en 393 px et 1440 px avec deals_liste simulé.
+- Site : effets 3D au défilement (Mathieu, vidéo d'une pub « websites with Claude » : « j'aime les effets 3D quand tu scrolles ;
+  à quelques places, sans alourdir, avec nos stats, nos tests, des slabs »). ui/site-3d.js (canvas 2D, sans librairie, ~8 Ko,
+  chargé en defer par site_base, public dans _PUBLIQUES) : (1) les 3 cartes de l'accueil s'inclinent en 3D (souris, défilement) ;
+  (2) sous le comparatif SlabIQ, 100 cartes arrivent en 3D et s'allument selon le test (lu dans --w des barres, donc à jour à
+  chaque test) ; (3) « En résumé » : un slab de points holo éclaté qui se forme quand on arrive ; (4) les blocs des sections se
+  redressent en 3D une fois vus. Rien avec « moins d'animations » ; chaque animation tourne seulement à l'écran.
+  (5) page SlabIQ : un « A+ » de points holo dans l'en-tête (à droite), qui se forme à l'arrivée et se défait en descendant.

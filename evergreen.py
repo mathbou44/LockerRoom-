@@ -127,12 +127,33 @@ def tous():
     return out
 
 
+def _cle(nom):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(nom or "")).encode("ascii", "ignore").decode().lower().replace(".", " ").replace("-", " ")
+    return s.split()
+
+
+def meme_joueur(a, b):
+    """30 nov 2026 (Mathieu : « la Young Guns PSA 10 d'Alexander Ovechkin, c'est la definition meme d'un evergreen ») : la liste
+    dit « Alex Ovechkin », l'annonce « Alexander Ovechkin » : le meme nom de famille et un prenom qui commence pareil (3 lettres
+    et plus : Alex/Alexander, Mitch/Mitchell, Nick/Nicholas, Pat/Patrick) = le meme joueur."""
+    x, y = _cle(a), _cle(b)
+    if not x or not y or x[-1] != y[-1]:
+        return False
+    if len(x) == 1 or len(y) == 1:
+        return False
+    p, q = x[0], y[0]
+    return p == q or (min(len(p), len(q)) >= 3 and (p.startswith(q) or q.startswith(p)))
+
+
 def de(nom):
     """{score, raisons, evergreen} d'un joueur, ou None."""
     if not nom:
         return None
     T = tous()
     v = T.get(nom) or next((x for k, x in T.items() if k.lower() == str(nom).lower()), None)
+    if v is None:
+        v = next((x for k, x in T.items() if meme_joueur(k, nom)), None)
     if v is None:
         h = _faits(nom)
         if not h:

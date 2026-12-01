@@ -4256,6 +4256,13 @@ body.zp-ouvert{overflow:hidden}
 .dq-bar input{flex:1; min-width:0; height:100%; border:0; background:none; color:var(--texte); font:inherit; font-size:16px; outline:none}
 .dq-bar input::-webkit-search-cancel-button{display:none}
 .d-barre{display:flex; align-items:center; gap:10px; margin:4px 0 14px} .d-barre .dq-bar{flex:1; min-width:0; margin:0}
+/* 30 nov 2026 : la rangee du Pro pour tout le monde (Mon radar, loupe, tri) ; le champ de recherche prend sa place */
+.d-barre.dm{display:block} .d-barre.dm:not(.rech) > .dq-bar{display:none} .d-barre.dm.rech > .md-barre{display:none} .d-barre.dm.rech > .dq-bar{display:flex}
+.d-barre.dm > .md-barre{margin:0} .d-barre.dm .md-g-eng{position:relative} .d-barre.dm .dm-n{position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:var(--acc); color:#0B0B0E; font:700 11px/18px var(--f); font-style:normal; text-align:center}
+.dm-outils{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 14px}
+@media (min-width:1100px){ html:not(.tel-large) body .d-barre.dm{display:flex; align-items:center; gap:10px} html:not(.tel-large) body .d-barre.dm > .dq-bar{display:flex !important; flex:1}
+  html:not(.tel-large) body .d-barre.dm.rech > .md-barre{display:grid} html:not(.tel-large) body .d-barre.dm .dq-x{display:none} }
+@media (max-width:699px){ html body .d-ligne > #d-tour, html body .d-ligne > .d-enc, html body .d-ligne > #d-preuve, html body .d-ligne > .d-adm-o{display:none !important} }
 .d-barre .dq-x[hidden]{display:none} .d-rond-i{min-width:0; flex:none}
 .dq-n{font:700 13px var(--f-cond); color:var(--acc); min-width:18px; text-align:right}
 .dq-x{width:36px; height:36px; border-radius:50%; border:0; background:var(--ligne); color:var(--texte); font-size:20px; line-height:1; cursor:pointer; flex:none}
@@ -5812,6 +5819,15 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield}
 .acc-sp:not(.on):hover .sp-r{box-shadow:0 0 14px -4px var(--acc)} .acc-sp:active .sp-r{transform:scale(.94)}
 @media (min-width:700px){ .acc-tete:has(.acc-ligne) .acc-sports{display:none} }   /* l'invitation prend la place ; le sport reste dans la colonne de gauche */
 @media (max-width:699px){ .acc-sports{gap:14px; margin-left:0} .acc-sp{width:60px} .acc-sp .sp-r{width:54px; height:54px} .acc-sp .sp-r b{font-size:15px} }
+/* 30 nov 2026 : au cell, plus de rangee de sports dans l'accueil (elle ecrasait les tuiles) : un petit cercle au bout du salut */
+.acc-spm{display:none}
+@media (max-width:699px){
+  html body .ecran.acc .acc-tete .acc-sports{display:none !important}
+  html body .ecran.acc > .acc-salut-tel:has(.acc-spm){display:flex !important; align-items:center; justify-content:space-between; gap:12px}
+  html body .ecran.acc > .acc-salut-tel:not(:has(.acc-spm)):has(.acc-salut-t:empty){display:none !important}
+  .acc-spm{display:inline-flex; flex:none; align-items:center; gap:6px; height:38px; padding:0 12px 0 8px; border-radius:99px; border:1px solid var(--ligne); background:var(--carte2); color:var(--texte); font:700 15px/1 var(--f-cond); letter-spacing:.06em; cursor:pointer}
+  .acc-spm svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+}
 /* 18 nov 2026 (Mathieu : « quand je clique sur une selection, la pastille ne change pas de couleur ») : un choix coche se voit */
 .q-o.on{border-color:var(--acc) !important; background:color-mix(in srgb, var(--acc) 20%, var(--carte2)) !important; color:var(--texte);
   box-shadow:0 0 0 1px var(--acc), 0 0 18px -6px var(--acc)}
@@ -8784,11 +8800,24 @@ function majNavSport(){
   n.querySelector('.ns-ic').dataset.l = k === 'baseball' ? 'MLB' : 'NHL';
   n.querySelector('.ns-t').textContent = nom + ' · ' + (k === 'baseball' ? 'MLB' : 'NHL');
   n.setAttribute('aria-label', tt('Sport : ', 'Sport: ') + nom);
-  n.onclick = (e) => { e.preventDefault(); vibrer();
-    popOuvrir(`<button class="pop-x" id="ns-x" aria-label="${esc(tt('Fermer', 'Close'))}">${ICONES.x || '×'}</button><div class="pop-tete"><h3>${tt('Ton sport', 'Your sport')}</h3></div>
-      <div class="pop-corps">${htmlSports().replace('class="acc-sports"', 'class="acc-sports ns-pop"')}</div>`, popFermer);
-    $('#ns-x').onclick = popFermer; $$('.ns-pop .acc-sp').forEach(b => b.addEventListener('click', popFermer)); };
+  n.onclick = (e) => { e.preventDefault(); ouvrirChoixSport(); };
 }
+function ouvrirChoixSport(){
+  vibrer();
+  popOuvrir(`<button class="pop-x" id="ns-x" aria-label="${esc(tt('Fermer', 'Close'))}">${ICONES.x || '×'}</button><div class="pop-tete"><h3>${tt('Ton sport', 'Your sport')}</h3></div>
+    <div class="pop-corps">${htmlSports().replace('class="acc-sports"', 'class="acc-sports ns-pop"')}</div>`, popFermer);
+  $('#ns-x').onclick = popFermer; $$('.ns-pop .acc-sp').forEach(b => b.addEventListener('click', popFermer));
+}
+// 30 nov 2026 (Mathieu, capture du cell en admin : « pourquoi t'as mis les sports en haut de cette maniere-la ? ca a tout shrinke
+// les cases en dessous » ; « un petit cercle en haut ; quand tu cliques dessus, ca pop tous les sports, comme un selecteur ; il
+// reste tout le temps a la meme place ») : au cell, UN petit cercle (le sport en cours) au bout de la ligne « Bonsoir » ; un
+// toucher ouvre le choix. Rien quand un seul sport est pret.
+function htmlSportMini(){
+  if (!htmlSports()) return '';
+  const k = sportApp();
+  return `<button type="button" class="acc-spm" data-spm aria-label="${esc(tt('Changer de sport', 'Switch sport'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_SPORT[k]}</svg><b>${k === 'baseball' ? 'MLB' : 'NHL'}</b></button>`;
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('[data-spm]')) return; e.preventDefault(); ouvrirChoixSport(); });
 function htmlSports(){
   const adm = !!(S.forfait || {}).admin, cur = sportApp();
   // 20 nov 2026 (rapport ergonomie) : les sports « Bientôt » ne sont plus montres ; un seul sport pret : pas de selecteur
@@ -12126,6 +12155,7 @@ async function chargerForfait(){
   // parfois apres l'accueil : on pose le choix a ce moment-la
   const zs = document.querySelector('.acc-tete');
   if (zs && f.admin && !zs.querySelector('.acc-sports')) { const t_ = zs.querySelector('.acc-sec'); if (t_) t_.insertAdjacentHTML('beforebegin', htmlSports()); }
+  { const s2_ = $('#acc-salut2'); if (s2_ && f.admin && !s2_.querySelector('.acc-spm')) s2_.insertAdjacentHTML('beforeend', htmlSportMini()); }
   let h = $('#badge-coin');
   if (!h) { h = document.createElement('div'); h.id = 'badge-coin'; h.className = 'badge-coin'; document.body.appendChild(h); }
   // 12 nov 2026 (Mathieu : « dans la version Pro, sur l'ordi, j'ai nulle part ou switcher entre les versions ») : sur l'ordi,
@@ -12900,7 +12930,9 @@ function ouvrirMiseEbay(x){
   let parti = false;
   const vu = () => { if (document.hidden) parti = true; };
   document.addEventListener('visibilitychange', vu);
-  location.href = 'ebay://launch?itm=' + encodeURIComponent(x.item_id);      // l'app eBay (si elle est installee)
+  // 30 nov 2026 (Mathieu, capture : « m'amene pas a la bonne place » : l'app eBay s'ouvrait sur « Mon eBay ») : « launch?itm= »
+  // ouvre l'app sans l'annonce ; le lien profond de l'annonce est « link/?nav=item.view&id= »
+  location.href = 'ebay://link/?nav=item.view&id=' + encodeURIComponent(x.item_id);
   setTimeout(() => { document.removeEventListener('visibilitychange', vu); if (!parti && !document.hidden) window.open(web); }, 1600);
   return true;
 }
@@ -15217,8 +15249,30 @@ function rondsDeals(F, sp){
   // le sport (s'il y en a plusieurs) et Filtres. L'ordre (Meilleur deal par defaut) vit dans la feuille Filtres.
   const ri = (id, svg, lib, n) => `<button class="d-rond d-rond-i" id="${id}" aria-label="${esc(lib)}"><span class="ap-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>${n ? `<em>${n}</em>` : ''}</span></button>`;
   void triL;
-  return `<div class="d-barre"><div class="dq-bar" id="dq-bar"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_D.loupe}</svg><input id="dq-in" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(q)}" placeholder="${esc(tt('Joueur, set, vendeur…', 'Player, set, seller…'))}"><span class="dq-n" id="dq-n"></span><button class="dq-x" id="dq-x" aria-label="${esc(tt('Effacer', 'Clear'))}" ${q ? '' : 'hidden'}>×</button></div>
-    ${sp.length > 1 ? ri('dr-sp', icSport(un), spL) : ''}${ri('dr-fil', IC_D.filtre, tt('Filtres', 'Filters'), nf + (F.tri && F.tri !== 'rabais' ? 1 : 0) + (F.type ? 1 : 0))}</div>`;
+  // 30 nov 2026 (Mathieu, 3 captures Admin / Platine / Pro : « juste le Pro qui est a la bonne entete » ; « Platine devrait juste
+  // avoir plus d'options, mais la meme interface ») : la meme rangee que le Pro : « Mon radar » (ses reglages, et pour l'admin et
+  // le Platine les outils en plus), la loupe (le champ prend la place de la rangee, son × la referme) et le tri
+  const nTot = nf + (F.tri && F.tri !== 'rabais' ? 1 : 0) + (F.type ? 1 : 0);
+  const ic = (id, svg, lib) => `<button class="md-ic" id="${id}" aria-label="${esc(lib)}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`;
+  return `<div class="d-barre dm${q ? ' rech' : ''}"><div class="md-barre dm-barre"><button class="rq-glow md-glow" id="dr-fil"><div class="md-g-t"><span>${tt('Mon radar', 'My radar')}</span></div><i class="md-g-eng" aria-label="${esc(tt('Régler mon radar', 'Set up my radar'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.reglages}</svg>${nTot ? `<em class="dm-n">${nTot}</em>` : ''}</i></button>
+    ${ic('dr-loupe', IC_D.loupe, tt('Chercher dans le Radar', 'Search the Radar'))}${sp.length > 1 ? ic('dr-sp', icSport(un), spL) : ''}${ic('dr-tri', IC_D.tri, tt('Trier', 'Sort'))}</div>
+    <div class="dq-bar" id="dq-bar"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_D.loupe}</svg><input id="dq-in" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(q)}" placeholder="${esc(tt('Joueur, set, vendeur…', 'Player, set, seller…'))}"><span class="dq-n" id="dq-n"></span><button class="dq-x" id="dq-x" aria-label="${esc(tt('Fermer la recherche', 'Close search'))}">×</button></div></div>`;
+}
+// 30 nov 2026 : les outils admin / Platine qui etaient sur la rangee des onglets (prochain tour, relire les encheres, annonces
+// verifiees, outils) vont en haut de la feuille « Mon radar ». Les boutons d'origine restent (caches au cell) : on les touche.
+function outilsDansMonRadar(){
+  const f = $('#feuille'); if (!f || f.querySelector('.dm-outils')) return;
+  const t = $('#d-tour'), e = $('#d-enc'), pv = $('#d-preuve .d-pil, #d-preuve button, #d-preuve a'), ao = $('#d-adm-o');
+  if (!t && !e && !pv && !ao) return;
+  const txt = (x) => esc(String((x && x.textContent) || '').replace(/\s+/g, ' ').trim());
+  const L = [t && txt(t) ? ['dmo-t', tt('Prochain tour', 'Next run') + ' · ' + txt(t)] : null, e ? ['dmo-e', tt('Relire les enchères', 'Re-read auctions')] : null,
+    pv && txt(pv) ? ['dmo-p', txt(pv)] : null, ao ? ['dmo-a', tt('Outils admin du Radar', 'Radar admin tools')] : null].filter(Boolean);
+  const h3 = f.querySelector('h3');
+  const html = `<div class="dm-outils">${L.map(([id, l]) => `<button class="pilule" id="${id}">${l}</button>`).join('')}</div>`;
+  const anc = h3 && h3.parentElement && h3.parentElement !== f && !h3.parentElement.matches('.feuille-corps, [id]') ? h3.parentElement : h3;
+  if (anc) anc.insertAdjacentHTML('afterend', html); else f.insertAdjacentHTML('afterbegin', html);
+  const go = (id, el) => { const b = $('#' + id); if (b && el) b.onclick = () => { vibrer(); fermerFeuille(); el.click(); }; };
+  go('dmo-t', t); go('dmo-e', e); go('dmo-p', pv); go('dmo-a', ao);
 }
 function brancherRondsDeals(F, sp){
   const go = () => { sauverDealsF(); fermerFeuille(); chargerDeals(); };
@@ -15231,13 +15285,15 @@ function brancherRondsDeals(F, sp){
       <div class="r-titre" style="margin:14px 0 8px">${tt('Annonces', 'Listings')}</div>${segV('dr-type', [['', tt('Toutes', 'All')], ['fixe', tt('Prix fixe', 'Buy It Now')], ['encan', tt('Encans', 'Auctions')]], F.type || '')}`);
     $$('[data-dtri]').forEach(b => b.onclick = () => { F.tri = b.dataset.dtri; go(); });
     $$('#dr-type button').forEach(b => b.onclick = () => { F.type = b.dataset.v; if (F.type === 'encan' && F.tri === 'rabais') F.tri = 'fin'; go(); }); };
-  $('#dr-fil').onclick = () => { vibrer(); feuilleFiltresDeals(); };
+  $('#dr-fil').onclick = async () => { vibrer(); await feuilleFiltresDeals(); outilsDansMonRadar(); };
+  { const db = $('.d-barre.dm'), lp = $('#dr-loupe');
+    if (db && lp) lp.onclick = () => { vibrer(); db.classList.add('rech'); const i = $('#dq-in'); if (i) try { i.focus({preventScroll: true}); } catch (e) { i.focus(); } }; }
   const bar = $('#dq-bar'), inp = $('#dq-in');
   if (bar && inp) {
     let t_ = null;
-    inp.oninput = () => { $('#dq-x').hidden = !inp.value; clearTimeout(t_); t_ = setTimeout(() => filtrerDealsQ(inp.value), 180); };
+    inp.oninput = () => { clearTimeout(t_); t_ = setTimeout(() => filtrerDealsQ(inp.value), 180); };
     inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } };
-    $('#dq-x').onclick = () => { vibrer(); inp.value = ''; $('#dq-x').hidden = true; filtrerDealsQ(''); };
+    $('#dq-x').onclick = () => { vibrer(); inp.value = ''; filtrerDealsQ(''); const db = $('.d-barre.dm'); if (db) db.classList.remove('rech'); };
     if (S.dealsQ) filtrerDealsQ(S.dealsQ, true);
   }
 
@@ -16710,7 +16766,7 @@ async function vueAccueil(arg){
   // 13 nov 2026 (Mathieu : « tout faire apparaitre en meme temps ») : un seul chargement au centre, puis toute la page
   // d'un coup (les chiffres, les joueurs a surveiller, les pastilles), plus de morceaux qui arrivent un par un
   V().innerHTML = `<section class="ecran acc leger bento acc-ft-mode acc-charge">${fetesActives() ? htmlNeige(16) : ''}<div class="acc-roue-g" aria-hidden="true">${roue}</div>
-    <div class="acc-salut-tel" id="acc-salut2"></div>
+    <div class="acc-salut-tel" id="acc-salut2"><span class="acc-salut-t"></span>${htmlSportMini()}</div>
     <button class="acc-mot" id="acc-mot" type="button"></button>
     <div class="bo b-hist"><div class="acc-sec" style="--c:var(--acc)"><span>${tt('Le Radar', 'The Radar')}</span><a href="#deals">${tt('Tout voir', 'See all')} ›</a></div>
     <div class="histoires" id="acc-hist" role="list"></div></div>
@@ -17174,7 +17230,7 @@ function demarrerAccueilLive(){
     const sa = $('#acc-salut'); if (sa) { const hr = n.getHours(), nm = (nomMarque() !== 'SlabCoach' && nomMarque()) || (S.forfait && S.forfait.username) || '';
       const txt = (hr < 5 || hr >= 18 ? tt('Bonsoir', 'Good evening') : hr < 12 ? tt('Bonjour', 'Good morning') : tt('Bon après-midi', 'Good afternoon')) + (nm ? ', ' + nm : '');
       if (sa.textContent !== txt) sa.textContent = txt; }
-    const s2 = $('#acc-salut2'); if (s2 && sa && s2.textContent !== sa.textContent) s2.textContent = sa.textContent;
+    const s2 = $('#acc-salut2 .acc-salut-t'); if (s2 && sa && s2.textContent !== sa.textContent) s2.textContent = sa.textContent;
   };
   chargerConseils(false);
   // les comptes d'avant le questionnaire : une fois, sur l'accueil ; ensuite les conseils s'adaptent
@@ -23847,7 +23903,9 @@ async function pourquoiScore(x){
       [raisonsYG(m.raisons), dp != null ? tt(`d’habitude ${dp > 0 ? '+' : ''}${dp} % en 2 mois dans cette situation`, `usually ${dp > 0 ? '+' : ''}${dp}% in 2 months in this situation`) : ''].filter(Boolean).join(' · ')]); }
   if (x.petit_vendeur) R.push(['vendeur', tt('Petit vendeur', 'Small seller'), (x.vendeur_score != null ? x.vendeur_score + ' ' + tt('évaluations', 'ratings') + ' · ' : '') + tt('souvent moins vu', 'often less seen')]);
   z.innerHTML = (R.length ? `<div class="ps-l">${R.slice(0, 5).map(([k, a, b]) => `<div class="ps-r"><span class="ps-i ${k}"></span><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span></div>`).join('')}</div>`
-    : `<div class="sous">${tt('Une carte courante d’un joueur peu suivi.', 'A common card of a less-followed player.')}</div>`)
+    // 30 nov 2026 (Mathieu : une YG PSA 10 d'Ovechkin, A+, disait « une carte courante d'un joueur peu suivi ») : sans raison
+    // particuliere, la phrase suit la note : jamais « peu suivi » pour une carte A- et plus
+    : `<div class="sous">${(x.score || 0) >= 80 ? tt('Une carte recherchée : sa sorte et son joueur sont bien notés.', 'A sought-after card: its type and its player are rated high.') : tt('Une carte courante, sans raison particulière de sortir du lot.', 'A common card, with nothing special that makes it stand out.')}</div>`)
     + (x.titre && S.forfait && (S.forfait.pro || S.forfait.admin) ? `<div class="ps-h" id="ps-h"><div class="ps-h-t">${tt('L’histoire de la carte', 'The card’s story')}</div><div class="ps-h-c"><span class="roue"></span> ${tt('SlabIQ cherche ce qui rend cette carte spéciale…', 'SlabIQ is looking up what makes this card special…')}</div></div>` : '');
   // 13 nov 2026 (Mathieu : « quand tu cliques sur le score : pourquoi cette carte-la est interessante ; surtout les annees 90,
   // debut 2000 ») : l'histoire de la carte (recherche web une fois par carte, gardee pour tous), sous le pourquoi du score
