@@ -61,6 +61,19 @@ assert all(u.startswith("https://") for u in appels) and all("suggest.json" in u
 r = bp.pour("2025-26-ud-series-1")
 assert r["meilleur"]["magasin"] == "a" and r["n"] == 3 and r["n_dispo"] == 2 and r["mediane"] == 150.0
 assert bp.pour("inconnu") is None
+# 1er dec 2026 : les mots du set seuls (« series 1 hockey »), puis avec la saison ; 12 magasins
+qs = {u.split("q=")[1].split("&")[0] for u in appels if "suggest.json" in u}
+assert "series+1+hockey" in qs and "2025-26+series+1" in qs, qs
+assert all("fields%5D=title" in u for u in appels if "suggest.json" in u)
+assert len(bp.MAGASINS) >= 12
+# l'historique : un point par jour (meilleur prix en stock, mediane) ; la tendance sur 30 jours
+d = bp.lire(); h = d["historique"]["2025-26-ud-series-1"]
+assert len(h) == 1 and h[0]["min"] == 150.0 and h[0]["med"] == 150.0, h
+d["historique"]["2025-26-ud-series-1"] = [{"j": "2026-10-20", "min": 170, "med": 180, "n": 3}, {"j": "2026-11-15", "min": 160, "med": 170, "n": 3}, {"j": "2026-12-01", "min": 150, "med": 162, "n": 3}]
+bp._ecrire(d)
+t = bp.tendance("2025-26-ud-series-1")
+assert t and t["depuis"] == "2026-10-20" and t["pct"] == -10.0 and len(t["points"]) == 3, t
+assert bp.pour("2025-26-ud-series-1")["tendance"]["pct"] == -10.0
 # 3. Pro seulement
 import lockerroom, forfaits
 api = lockerroom.Api.__new__(lockerroom.Api)

@@ -7727,7 +7727,8 @@ html body .md-barre .md-glow.rv > .md-g-eng:focus-visible{outline:2px solid var(
 .ana-px{display:flex; align-items:center; gap:8px; width:100%; margin:8px 0 0; padding:10px 12px; border-radius:14px; border:1px solid var(--ligne); background:rgba(255,255,255,.03); color:var(--texte); font:500 14px var(--f-txt, inherit); text-align:left; cursor:pointer}
 .ana-px svg{flex:none; width:17px; height:17px; fill:none; stroke:#9FE6D2; stroke-width:1.9; stroke-linejoin:round} .ana-px span{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .ana-px i{font-style:normal; color:var(--doux)} .ana-px small{flex:none; color:var(--doux); font-size:12.5px} .ana-px .badge-f{flex:none}
 .bx-tete{display:flex; flex-direction:column; gap:2px; margin:4px 0 10px} .bx-tete span{font-size:13px; color:var(--doux)} .bx-tete b{font:800 34px/1 var(--f-cond)} .bx-tete small{color:var(--doux); font-size:13px}
-.bx-vd{display:flex; align-items:center; gap:8px; margin:0 0 12px} .bx-vd small{color:var(--doux); font-size:12.5px}
+.bx-vd{display:flex; align-items:center; gap:8px; margin:0 0 12px}
+.bx-tend{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; font-size:13.5px; color:var(--doux)} .bx-tend b.vert{color:#9FE6D2} .bx-tend b.rouge{color:#F2A3A3} .bx-tend svg.ft-g{position:static !important; inset:auto !important; display:block; width:90px !important; height:28px !important; flex:none; opacity:1 !important} .bx-tend svg.ft-g path{fill:none; stroke-width:2; stroke:#9FE6D2} .bx-tend svg.ft-g.neg path{stroke:#F2A3A3} .bx-tend.vide-t{font-size:12.5px} .bx-vd small{color:var(--doux); font-size:12.5px}
 .bx-l{display:flex; flex-direction:column; gap:6px} .bx-o{display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:12px; border:1px solid var(--ligne); color:var(--texte); text-decoration:none}
 .bx-o > span{flex:1; display:flex; flex-direction:column} .bx-o small{color:var(--doux); font-size:12px} .bx-o.epuise{opacity:.55} .bx-o svg{width:14px; height:14px}
 /* 1er dec 2026 : la barre des mises a jour eBay */
@@ -7748,6 +7749,21 @@ html body .md-barre .md-glow.rv > .md-g-eng:focus-visible{outline:2px solid var(
 .pe-r{margin-top:14px; display:flex; flex-direction:column; gap:8px} .pe-r > b{font:700 13px var(--f-cond); letter-spacing:.12em; text-transform:uppercase; color:#F2A3A3}
 .pe-r > div{display:flex; flex-direction:column; padding:9px 11px; border-radius:12px; background:rgba(242,163,163,.06); border:1px solid rgba(242,163,163,.18)} .pe-r small{color:var(--doux); font-size:12.5px}
 @media (prefers-reduced-motion:reduce){ .pe-b i, .pe-b i::after, .pe-c.pe-in, .pe-ok-g{animation:none} .pe-b i{transition:none} }
+/* 1er dec 2026 (Mathieu, Breaks au cell : « un gros trou libre sous J'achete une place / Je fais un break » ; « l'espace entre les
+   cases n'est pas bon » ; « 56 pitons, ca vient lourd a l'oeil ») : la bande fixe vide ne prend plus de place ; le produit devient
+   un titre (plus de boite ni de vignette), le meilleur prix une ligne de texte dessous (plus de cadre), les deux petits boutons
+   ronds restent ; un seul espacement (10 px) entre les rangees */
+.bk-fixe:has(> #an-rech:empty){padding-top:0 !important; padding-bottom:0 !important; min-height:0; margin-bottom:-16px !important}
+.ecran.bk-page > .entete{margin-bottom:0 !important}
+#an-z .ana-tete2{margin:4px 0 2px !important; gap:8px !important; align-items:center}
+#an-z .ana-tete2 .ana-prod{background:none !important; padding:0 !important; border:0 !important; gap:0 !important}
+#an-z .ana-tete2 .ap-img{display:none !important}
+#an-z .ana-tete2 .ana-prod b{font:800 21px/1.15 var(--f-cond) !important; letter-spacing:.01em; -webkit-line-clamp:2 !important}
+#an-z .ana-tete2 .ana-prod small{font-size:12.5px !important; color:var(--acc)}
+#an-z .ana-px{margin:0 0 10px !important; padding:2px 0 !important; border:0 !important; background:none !important; font-size:14px; color:var(--texte2, var(--texte))}
+#an-z .ana-px svg{width:15px; height:15px}
+#an-z .seg{margin:0 0 10px !important}
+#an-z > .an-fixe > .ana-resume + .ana-px{margin-top:0 !important}
 </style>
 <script>
 
@@ -13533,7 +13549,7 @@ const imgProduit = (id, nom) => { const u = (S.imgProd || {})[id]; return u ? `<
 async function vueAnalyse(arg){
   const vendeur = breakVendeur(), A = S.ana;
   if (arg && arg !== 'choisir' && A.produit !== decodeURIComponent(arg)) anaCharger(decodeURIComponent(arg));
-  V().innerHTML = `<section class="ecran large bk-page"><div class="entete bk-ent"><div class="titre">${tt('Breaks', 'Breaks')}</div><div class="bk-mode" role="tablist" aria-label="${esc(tt('Je…', 'I…'))}">${[['acheteur', tt('J’achète une place', 'I buy a spot')], ['breaker', tt('Je fais un break', 'I run a break')]].map(([k, l]) =>
+  V().innerHTML = `<section class="ecran large bk-page"><div class="entete bk-ent"><div class="titre">${tt('Breaks & scellés', 'Breaks & sealed')}</div><div class="bk-mode" role="tablist" aria-label="${esc(tt('Je…', 'I…'))}">${[['acheteur', tt('J’achète une place', 'I buy a spot')], ['breaker', tt('Je fais un break', 'I run a break')]].map(([k, l]) =>
       `<button role="tab" aria-selected="${S.breakMode === k}" class="${S.breakMode === k ? 'on' : ''}" data-bkm="${k}">${l}</button>`).join('')}</div>
       <div class="pastilles">${vendeur ? '<a class="pilule" href="#breaks/liste">' + tt('Mes breaks', 'My breaks') + '</a>' : ''}</div></div>
     <div class="bk-fixe"><div id="an-rech"></div></div>
@@ -13986,6 +14002,9 @@ function feuilleBoitesMagasins(r){
   const quand = r.le ? new Date(r.le * 1000).toLocaleString(LOC(), {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
   ouvrirFeuille(`<h3>${tt('Où acheter la boîte', 'Where to buy the box')}</h3>
     <div class="bx-tete"><span>${tt('Meilleur prix', 'Best price')}</span><b>${argent(r.meilleur.prix, 2)}</b><small>${esc(r.meilleur.magasin_nom)}${r.sous_mediane > 0 ? ' · ' + tt(`${argent(r.sous_mediane, 0)} sous le prix habituel des magasins`, `${argent(r.sous_mediane, 0)} below the usual store price`) : ''}</small></div>
+    ${''/* 1er dec 2026 (Mathieu : « le trending des prix des boites ») : la mediane des magasins, suivie chaque jour */}
+    ${r.tendance ? `<div class="bx-tend"><span>${tt('Prix des magasins', 'Store prices')} <b class="${r.tendance.pct > 0 ? 'rouge' : r.tendance.pct < 0 ? 'vert' : ''}">${r.tendance.pct > 0 ? '+' : ''}${String(r.tendance.pct).replace('.', LOC().startsWith('fr') ? ',' : '.')} %</b> ${tt('depuis le', 'since')} ${esc(dateCourte(r.tendance.depuis) || r.tendance.depuis)}</span>${miniCourbe(r.tendance.points.map(x => x[1]), r.tendance.pct > 0 ? 'neg' : 'pos')}</div>`
+      : `<div class="bx-tend vide-t"><span>${tt('La tendance des prix s’affichera après quelques jours de suivi.', 'The price trend will show after a few days of tracking.')}</span></div>`}
     ${vd ? `<div class="bx-vd">${capsule(vd[0], vd[1])}<small>${tt('selon la valeur de ce que la boîte contient', 'based on the value of what the box holds')}</small></div>` : ''}
     <div class="bx-l">${r.offres.map(o => `<a class="bx-o${o.dispo ? '' : ' epuise'}" href="${esc(o.url)}" target="_blank" rel="noopener"><span><b>${esc(o.magasin_nom)}</b><small>${o.dispo ? tt('En stock', 'In stock') : tt('Épuisé', 'Sold out')}</small></span><b>${argent(o.prix, 2)}</b>${EXT}</a>`).join('')}</div>
     <div class="sous" style="margin-top:10px">${tt(`Prix affichés par les magasins, avant taxes et livraison${quand ? ' · lus le ' + quand : ''}. SlabCoach ne touche rien sur ces achats.`, `Prices shown by the stores, before tax and shipping${quand ? ' · read ' + quand : ''}. SlabCoach earns nothing on these purchases.`)}</div>`);
@@ -17150,7 +17169,8 @@ function tuilesAccueil(d, a, h, gestes, admin){
     tuileFT('ft-inv', 'carte', ach ? tt('Ma collection', 'My collection') : tt('Inventaire', 'Inventory'), argentKpi(st.valeur), st.nb ? `${st.nb} ${tt(st.nb > 1 ? 'cartes' : 'carte', st.nb !== 1 ? 'cards' : 'card')}` : tt('ajoute ta 1re carte', 'add your first card'), '#inventaire', 'k-stock'),
     tuileFT('ft-tend', 'pouls', tt('Tendances', 'Trends'), '', tt('Les joueurs qui montent', 'Players on the rise'), '#iq', 'k-tend', '<span class="ft-gz"></span>'),
     // 20 nov 2026 : Breaks sort de la barre du cell : sa tuile est toujours la (comme l'onglet l'etait), pas seulement pour un breaker
-    tuileFT('ft-breaks', 'breaks', 'Breaks', brk || '', brk ? tt(`${brk} en cours`, `${brk} in progress`) : tt('Le juste prix d’une place', 'The fair price of a spot'), brk ? '#breaks/liste' : '#analyse', 'k-breaks'),
+    // 1er dec 2026 (Mathieu : « la tuile devrait s'appeler Breaks & Sealed : le monde ne sait pas qu'il peut voir le prix des boites ») :
+    tuileFT('ft-breaks', 'breaks', tt('Breaks & scellés', 'Breaks & sealed'), brk || '', brk ? tt(`${brk} en cours`, `${brk} in progress`) : tt('Prix des boîtes et juste prix d’une place', 'Box prices and the fair price of a spot'), brk ? '#breaks/liste' : '#analyse', 'k-breaks'),
     // 20 nov 2026 (rapport ergonomie, Mathieu : « go fait tout ») : moins de tuiles. Vendre = la camera du centre de la barre ;
     // Admin = la tuile Admin du Profil ; Nouveautes = une ligne du Profil ; « A faire » seulement quand il reste quelque chose
     rien ? '' : tuileFT('ft-faire', 'faire', tt('À faire', 'To do'), gestes.length, ach ? tt('Pour bien partir', 'To get started') : tt('Le plus payant d’abord', 'Most profitable first'), '#', 'k-faire'),

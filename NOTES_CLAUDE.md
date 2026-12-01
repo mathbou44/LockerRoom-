@@ -2274,3 +2274,18 @@ Test : tests/test_audit_28nov.py.
   permises. Avant (21 nov) : ils baissaient dans la même proportion. L'erreur d'eBay en français est reconnue aussi
   (« refus automatique », « acceptation automatique », « meilleure offre ») : c'est sans doute pourquoi les 4 passaient à côté.
   Les refus restants s'affichent à la fin, carte par carte, avec la raison d'eBay.
+
+## p178 — 1er déc 2026, midi · Breaks : moins de bruit ; prix des boîtes : 12 magasins, bonne recherche, tendance
+- Mathieu (capture Tableau : « 2 magasins ? il y en a probablement 20 ») : la recherche des boutiques Shopify classe par
+  pertinence et rend 10 produits ; « 2025-26 tableau hobby » ramenait Series 2, Extended… pas Tableau (vérifié chez Cardboard
+  Memories). Maintenant 2 recherches par produit et magasin : les mots du set + « hockey », puis saison + mots du set, limitées
+  au titre (fields=title). + 4 magasins vérifiés : Miraj Trading, 401 Games, Eastridge (Tableau en tête), West's (à confirmer).
+  Les boutiques WooCommerce (CloutsnChara, Breakaway) ne répondent pas à une lecture : pas encore.
+- « Le trending des prix des boîtes » : boites_prix garde chaque jour le meilleur prix en stock et la médiane des magasins
+  (400 jours) ; tendance(pid, 30) ; la feuille dit « Prix des magasins −6,2 % depuis le 31 oct. » + petite courbe (après
+  quelques jours de suivi). Aucun prix d'eBay (le prix vendu des boîtes sur eBay = admin / Platine seulement, licence).
+- « Un gros trou sous J'achète / Je fais un break » ; « 56 pitons, lourd à l'œil » ; « l'espace entre les cases » : la bande fixe
+  vide ne prend plus de place (−16 px sur l'écart du flex) ; le produit devient un titre (plus de boîte ni de vignette), le
+  meilleur prix une ligne de texte dessous ; un seul espacement de 10 px.
+- « La tuile devrait s'appeler Breaks & Sealed : le monde ne sait pas qu'il peut voir le prix des boîtes » : tuile et titre
+  « Breaks & scellés » / « Breaks & sealed », sous-titre « Prix des boîtes et juste prix d'une place ».

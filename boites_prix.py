@@ -26,7 +26,7 @@ import urllib.request
 import reseau
 
 FRAICHEUR_S = 12 * 3600
-PAUSE_S = 1.0
+PAUSE_S = 0.6
 UA = "SlabCoach/1.0 (+https://slabcoach.com) prix des boites"
 
 # des boutiques canadiennes (prix en $ CA) qui vendent les boites de hockey ; a completer
@@ -39,6 +39,11 @@ MAGASINS = [
     {"id": "shopville", "nom": "Shopville", "site": "https://myshopville.com"},
     {"id": "acgames", "nom": "AC Games", "site": "https://acgamesonline.com"},
     {"id": "wizardtower", "nom": "Wizard's Tower", "site": "https://store.wizardtower.com"},
+    # 1er dec 2026 (Mathieu : « juste deux prix ? il y a probablement 20 boutiques ») : verifies (leur recherche repond en JSON)
+    {"id": "miraj", "nom": "Miraj Trading", "site": "https://www.mirajtrading.com"},
+    {"id": "401games", "nom": "401 Games", "site": "https://store.401games.ca"},
+    {"id": "eastridge", "nom": "Eastridge Sports Cards", "site": "https://www.ersportscards.ca"},
+    {"id": "wests", "nom": "West's Sports Cards", "site": "https://westssportscards.com"},
 ]
 
 _ETAT = {"en_cours": False}
@@ -145,7 +150,8 @@ def _prix(x):
 def chercher(magasin, q):
     """Les produits que la recherche du magasin rend pour q : [{titre, prix, dispo, url}]."""
     u = magasin["site"] + "/search/suggest.json?" + urllib.parse.urlencode(
-        {"q": q, "resources[type]": "product", "resources[limit]": 10})
+        {"q": q, "resources[type]": "product", "resources[limit]": 10, "resources[options][fields]": "title",
+         "resources[options][unavailable_products]": "last"})
     d = _get(u)
     l = (((d or {}).get("resources") or {}).get("results") or {}).get("products") or []
     out = []
@@ -188,19 +194,37 @@ def rafraichir(catalogue=None, magasins=None, pause=PAUSE_S):
         for m in (magasins or MAGASINS):
             vus = set()
             for p in catalogue:
-                q = " ".join([saison(p.get("saison") or p.get("nom")) or ""] + mots_set(p.get("nom")) + ["hobby"]).strip()
-                for o in chercher(m, q):
-                    if o["url"] in vus:
-                        continue
-                    pid = produit_de(o["titre"], catalogue)
-                    if not pid:
-                        continue
-                    vus.add(o["url"])
-                    par.setdefault(pid, []).append({**o, "magasin": m["id"], "magasin_nom": m["nom"]})
-                if pause:
-                    time.sleep(pause)
+                # 1er dec 2026 : la recherche des boutiques classe par pertinence et ne rend que 10 produits : « 2025-26 tableau
+                # hobby » ramenait Series 2, Extended… et pas Tableau. Les mots du set SEULS (« tableau ») la trouvent en tete ;
+                # une 2e recherche avec la saison departage les sets communs (« series 1 »).
+                ms_, sa_ = mots_set(p.get("nom")), saison(p.get("saison") or p.get("nom")) or ""
+                if not ms_:
+                    continue
+                for q in dict.fromkeys([" ".join(ms_ + ["hockey"]), (sa_ + " " + " ".join(ms_)).strip()]):
+                    for o in chercher(m, q):
+                        if o["url"] in vus:
+                            continue
+                        pid = produit_de(o["titre"], catalogue)
+                        if not pid:
+                            continue
+                        vus.add(o["url"])
+                        par.setdefault(pid, []).append({**o, "magasin": m["id"], "magasin_nom": m["nom"]})
+                    if pause:
+                        time.sleep(pause)
         out = {pid: _nettoyer(l) for pid, l in par.items()}
-        _ecrire({"le": time.time(), "produits": out, "magasins": [m["id"] for m in (magasins or MAGASINS)]})
+        # 1er dec 2026 (Mathieu : « savoir le trending des prix des boites ») : chaque jour, le meilleur prix en stock et la
+        # mediane des magasins, gardes 400 jours : la tendance se lit ensuite (30 et 90 jours), sans aucun prix d'eBay
+        ancien = lire()
+        hist = dict(ancien.get("historique") or {})
+        jour = time.strftime("%Y-%m-%d")
+        for pid, l in out.items():
+            if not l:
+                continue
+            dispo = [o["prix"] for o in l if o["dispo"]]
+            h = [x for x in (hist.get(pid) or []) if x.get("j") != jour]
+            h.append({"j": jour, "min": round(min(dispo or [o["prix"] for o in l]), 2), "med": round(statistics.median(o["prix"] for o in l), 2), "n": len(l)})
+            hist[pid] = h[-400:]
+        _ecrire({"le": time.time(), "produits": out, "magasins": [m["id"] for m in (magasins or MAGASINS)], "historique": hist})
         return out
     finally:
         _ETAT["en_cours"] = False
@@ -233,6 +257,21 @@ def rafraichir_si_besoin():
     return True
 
 
+def tendance(pid, jours=30):
+    """La mediane des magasins aujourd'hui contre il y a ~jours : {pct, depuis, points} ; None sans assez d'historique."""
+    h = (lire().get("historique") or {}).get(pid) or []
+    if len(h) < 2:
+        return None
+    import datetime as _dt
+    fin = h[-1]
+    lim = (_dt.date.fromisoformat(fin["j"]) - _dt.timedelta(days=jours)).isoformat()
+    av = [x for x in h if x["j"] <= lim] or ([h[0]] if h[0]["j"] < fin["j"] else [])
+    if not av or not av[-1].get("med"):
+        return None
+    a0 = av[-1]
+    return {"pct": round(100 * (fin["med"] / a0["med"] - 1), 1), "depuis": a0["j"], "points": [[x["j"], x["med"], x["min"]] for x in h[-120:]]}
+
+
 def pour(pid):
     """Les offres d'un produit : {offres, meilleur, mediane, n, le} ; None si aucune."""
     d = lire()
@@ -243,4 +282,4 @@ def pour(pid):
     med = statistics.median(o["prix"] for o in l)
     meil = (dispo or l)[0]
     return {"offres": l, "meilleur": meil, "mediane": round(med, 2), "n": len(l), "n_dispo": len(dispo),
-            "sous_mediane": round(med - meil["prix"], 2) if meil["prix"] < med else 0, "le": d.get("le")}
+            "sous_mediane": round(med - meil["prix"], 2) if meil["prix"] < med else 0, "le": d.get("le"), "tendance": tendance(pid)}
