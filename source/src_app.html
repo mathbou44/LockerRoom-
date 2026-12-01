@@ -371,6 +371,15 @@ details.reglage summary::-webkit-details-marker{display:none}
 .sel-barre .pilule.rouge{background:var(--rouge); color:#fff; border-color:transparent} .sel-barre .pilule[disabled]{opacity:.4}
 /* 12 nov 2026 : sur l'ordi, la barre de selection centree sur le contenu (pas sous le menu de gauche), en bas de l'ecran */
 @media (min-width:900px){ .sel-barre{left:calc(50% + 38px); right:auto; transform:translateX(-50%); width:min(620px, calc(100vw - 140px)); bottom:24px} }
+/* 30 nov 2026 : deux rangees au cell (le X ne sort plus du cadre) ; une seule a l'ordi, le X au bout */
+.sel-barre{flex-direction:column; align-items:stretch}
+.sel-barre .sb-h, .sel-barre .sb-act{display:flex; align-items:center; gap:8px; min-width:0}
+.sel-barre .sb-t{flex-direction:row; align-items:baseline; gap:8px; min-width:0; white-space:nowrap}
+.sel-barre .sb-act .pilule{flex:1; min-width:0; justify-content:center}
+.sel-barre .sb-act #sb-pct{flex:0 0 auto; min-width:56px}
+.sel-barre .sb-x{flex:none; width:40px; padding:0; justify-content:center}
+@media (min-width:900px){ .sel-barre{flex-direction:row; align-items:center} .sel-barre .sb-h, .sel-barre .sb-act{display:contents}
+  .sel-barre .sb-act .pilule{flex:none} .sel-barre .sb-x{order:9} }
 .pg-bulle{position:fixed; left:12px; right:12px; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:34; display:flex; align-items:stretch; border-radius:18px; background:var(--carte2); border:1px solid var(--acc); box-shadow:0 10px 30px rgba(0,0,0,.45); overflow:hidden}
 .pg-bulle .pgb-go{flex:1; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:12px 14px; background:none; border:0; color:var(--texte); font:inherit; text-align:left; cursor:pointer}
 .pg-bulle .pgb-go small{color:var(--doux); font-size:12.5px} .pg-bulle .pgb-x{width:48px; background:none; border:0; border-left:1px solid var(--ligne); color:var(--doux); font-size:16px; cursor:pointer}
@@ -9301,7 +9310,11 @@ function majBarreMode(){
     b.innerHTML = voir ? `<button class="haut-plus haut-aide" data-guide aria-label="${esc(tt('Que veux-tu faire ?', 'What do you want to do?'))}">${ICO_AIDE}</button>
       <div class="haut-nom" id="h-nom"><span class="haut-ligne">${perso && S.logo ? `<img class="haut-logo" src="${esc(S.logo)}" alt="">` : LOGO_HOLO('haut-logo', true)}<span class="haut-mot">${perso ? esc(nomMarque()) : '<b>slab</b>coach'}</span></span>
 </div>
-      <span class="haut-dr">${(S.forfait || {}).admin_reel ? `<button class="haut-vue v-${esc(S.forfait.vue || 'admin')}" id="h-vue" aria-label="${esc(tt('Changer de vue', 'Switch view'))}">${S.forfait.vue === 'pro' ? 'PRO' : S.forfait.vue === 'platine' ? 'PLATINE' : S.forfait.vue === 'gratuit' ? tt('GRATUIT', 'FREE') : sportApp() === 'baseball' ? 'MLB' : 'ADMIN'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>` : ''}
+      <span class="haut-dr">${(S.forfait || {}).admin_reel ? `<button class="haut-vue v-${esc(S.forfait.vue || 'admin')}" id="h-vue" aria-label="${esc(tt('Changer de vue', 'Switch view'))}">${S.forfait.vue === 'pro' ? 'PRO' : S.forfait.vue === 'platine' ? 'PLATINE' : S.forfait.vue === 'gratuit' ? tt('GRATUIT', 'FREE') : sportApp() === 'baseball' ? 'MLB' : 'ADMIN'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`
+        // 30 nov 2026 (Mathieu : « je pouvais switch d'account et la je peux pu ») : apres une deconnexion, la session neuve doit
+        // reconfirmer l'admin (code sur l'iPhone) ; la pastille de vue disparaissait sans rien dire. Elle reste, avec un cadenas :
+        // un toucher ouvre la verification. admin_a_verifier n'est vrai que pour le compte admin (personne d'autre ne la voit)
+        : (S.forfait || {}).admin_a_verifier ? `<button class="haut-vue v-admin" data-admin2 aria-label="${esc(tt('Confirmer l’admin', 'Confirm admin'))}">ADMIN<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg></button>` : ''}
       <button class="rond haut-cloche" data-alertes aria-label="${esc(tt('Alertes', 'Alerts'))}">${ICO_CLOCHE}<i class="pt" id="h-pt" hidden></i><span class="haut-pro" aria-hidden="true">PRO</span></button></span>` : '';
     const hv = $('#h-vue', b); if (hv) hv.onclick = (e) => { e.stopPropagation(); vibrer(); popVue(); };
     // 29 nov 2026 (Mathieu, TestFlight : « quand je clique sur la pastille PRO, rien ne se passe ») : elle etait un decor ; elle ouvre la fiche Pro
@@ -13750,7 +13763,10 @@ function vignetteJoueur(nom, equipe){
 }
 const nbFr = (v, d = 1) => (Math.round((+v || 0) * 10 ** d) / 10 ** d).toLocaleString(LOC());
 // 26 oct 2026 (Mathieu : « 26 cartes de Misa sur 1040, dont des /100, /250 ») : « 1 sur N » plutôt que « < 1 % »
-const chanceTxt = (p) => p >= 0.995 ? '> 99 %' : p >= 0.05 ? Math.round(p * 100) + ' %' : p > 0 ? tt('1 sur ', '1 in ') + Math.round(1 / p).toLocaleString(LOC()) : '—';
+// 30 nov 2026 (Mathieu : « pourquoi y'a des fractions et des % ? ») : sous 5 %, « 1 sur N » ; au-dessus, des % : deux formats cote
+// a cote. Maintenant des % partout ; une petite chance garde ses decimales (1,5 %, 0,74 %), jamais « < 1 % » (26 oct)
+const chanceTxt = (p) => !(p > 0) ? '—' : p >= 0.995 ? '> 99 %' : p >= 0.095 ? Math.round(p * 100) + ' %'
+  : p >= 0.0001 ? (p * 100).toLocaleString(LOC(), {maximumSignificantDigits: 2}) + ' %' : tt('< 0,01 %', '< 0.01%');
 // 26 oct 2026 (Mathieu : « la chance de tomber sur une numérotée, patch, auto, auto-patch, SSP ; tous évalués sur les
 // mêmes métriques ») : les mêmes 5 catégories pour chaque joueur et chaque équipe, dans le même ordre
 const CATS_HIT = [['numerotee', () => tt('Numérotée', 'Numbered'), () => tt('Num.', 'Num.')], ['auto', () => 'Auto', () => 'Auto'],
@@ -13967,7 +13983,7 @@ async function rendreAnalyse(){
     // le detail par sorte (Num., Auto, Patch...) et le calcul restent dans « Comment c'est calculé »
     const detailPlace = (x, vue, r, n, cle, val0, ph) => {
       const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-      const big = (p) => !(p > 0) ? '—' : p >= 0.995 ? '> 99 %' : p >= 0.05 ? Math.round(p * 100) + ' %' : tt('1 sur ', '1 in ') + Math.round(1 / p).toLocaleString(LOC());
+      const big = chanceTxt;
       const t = (cls, icone, p, lib) => `<div class="bk ${cls} ${p > 0 ? '' : 'off'}"><span class="bk-i">${ic(icone)}</span><b>${big(p)}</b><small>${lib}</small></div>`;
       const lui = vue === 'equipes' ? tt('de l’équipe', 'from the team') : tt('de lui', 'of him');
       const rec = x.p_recrue_carte != null ? x.p_recrue_carte : x.p_recrue;
@@ -15900,7 +15916,15 @@ async function vueValeur(arg){
             return `<div class="vj-mk"><span><small>${tt('Marché', 'Market')}</small><b class="${famCl(m.lettre)}">${esc(m.lettre)}</b></span>
               ${m.lettre_valeur ? `<span><small>${tt('Valeur', 'Value')}</small><b class="${famCl(m.lettre_valeur)}">${esc(m.lettre_valeur)}</b></span>` : ''}
               ${m.lettre_liquidite ? `<span><small>${tt('Liquidité', 'Liquidity')}</small><b class="${famCl(m.lettre_liquidite)}">${esc(m.lettre_liquidite)}</b></span>` : ''}
-              ${tp != null ? `<span><small>${tt('Tendance', 'Trend')}</small><b class="${tp > 3 ? 'vert' : tp < -3 ? 'rouge' : ''}">${tp > 0 ? '▲ +' : tp < 0 ? '▼ ' : ''}${tp} %</b></span>` : ''}</div>
+              ${tp != null ? `<span><small>${tt('Tendance', 'Trend')}</small><b class="${tp > 3 ? 'vert' : tp < -3 ? 'rouge' : ''}">${tp > 0 ? '▲ +' : tp < 0 ? '▼ ' : ''}${tp} %</b></span>` : ''}
+              ${(() => { // 30 nov 2026 (Mathieu : « les performances sur la glace ») : la saison en cours a bouge sa cote d'un demi-cran
+                const s = (r.joueur_iq || {}).saison; if (!s || !s.cran) return '';
+                const pc = s.ref ? Math.round(100 * (s.ppm / s.ref - 1)) : null, d_ = s.pos === 'D';
+                const v = s.raison === 'elite' ? `${s.rang}${tt(s.rang === 1 ? 'er' : 'e', s.rang === 1 ? 'st' : s.rang === 2 ? 'nd' : s.rang === 3 ? 'rd' : 'th')} ${d_ ? tt('D', 'D') : tt('att.', 'fwd')}` : (pc != null ? `${pc > 0 ? '+' : ''}${pc} %` : '');
+                const ti = s.raison === 'elite' ? tt(`Parmi les meilleurs ${d_ ? 'défenseurs' : 'attaquants'} aux points par match : sa cote monte d’un demi-cran`, `Among the top ${d_ ? 'defensemen' : 'forwards'} in points per game: his rating goes up half a grade`)
+                  : s.cran > 0 ? tt('Bien au-dessus de ses 2 dernières saisons : sa cote monte d’un demi-cran', 'Well above his last 2 seasons: his rating goes up half a grade')
+                  : tt('Bien sous ses 2 dernières saisons : sa cote baisse d’un demi-cran', 'Well below his last 2 seasons: his rating goes down half a grade');
+                return `<span title="${esc(ti)}"><small>${tt('Saison', 'Season')}</small><b class="${s.cran > 0 ? 'vert' : 'rouge'}">${s.cran > 0 ? '▲' : '▼'} ${v}</b></span>`; })()}</div>
               ${m.moyenne != null ? `<div class="vj-mk-a">${tt('90 j', '90 d')} · ${tt('moyenne', 'average')} ${argent(m.moyenne, 0)} · ${tt('médiane', 'median')} ${argent(m.mediane, 0)} · ${m.n} ${tt('ventes', 'sales')} (${String(m.par_semaine).replace('.', tt(',', '.'))}/${tt('sem', 'wk')})</div>` : ''}`; })()}
           <div class="pastilles j-tend" id="v-tend-j"></div></div>
         <div id="v-iq" class="v-iq vj-iq"></div></div>
@@ -18744,12 +18768,14 @@ function barreSelInv(){
   if (!b) { b = document.createElement('div'); b.id = 'sel-inv'; b.className = 'sel-barre'; document.body.appendChild(b); }
   const n = S.selInv.size, l = S.invL || [];
   const ebayN = l.filter(c => S.selInv.has(c.id) && c.item_number && c.statut === 'Listée').length;
-  b.innerHTML = `<div class="sb-t"><span><b>${n}</b> ${n > 1 ? tt('cartes', 'cards') : tt('carte', 'card')}</span>${ebayN ? `<small>${ebayN} ${tt('sur eBay', 'on eBay')}</small>` : ''}</div>
+  // 30 nov 2026 (Mathieu, capture du cell : « le X se fait tasser hors du frame quand on a selectionne une carte ») : au cell, deux
+  // rangees : le compte, « Toutes » et le X en haut (le X toujours visible) ; les actions en dessous, de largeur egale
+  b.innerHTML = `<div class="sb-h"><div class="sb-t"><span><b>${n}</b> ${n > 1 ? tt('cartes', 'cards') : tt('carte', 'card')}</span>${ebayN ? `<small>${ebayN} ${tt('sur eBay', 'on eBay')}</small>` : ''}</div>
     <button class="pilule" id="sb-tout">${n === l.length ? tt('Aucune', 'None') : tt('Toutes', 'All')}</button>
-    ${S.selBut === 'consig' ? '' : `<button class="pilule rouge" id="sb-ret" ${n ? '' : 'disabled'}>${tt('Retirer', 'Remove')}</button>`}
+    <button class="pilule sb-x" id="sb-x" aria-label="${esc(tt('Annuler', 'Cancel'))}">✕</button></div>
+    <div class="sb-act">${S.selBut === 'consig' ? '' : `<button class="pilule rouge" id="sb-ret" ${n ? '' : 'disabled'}>${tt('Retirer', 'Remove')}</button>`}
     ${S.selBut !== 'consig' && ebayN ? `<button class="pilule" id="sb-pct" aria-label="${esc(tt('Baisser le prix', 'Lower the price'))}">−%</button>` : ''}
-    <button class="pilule ${S.selBut === 'consig' ? 'acc' : ''}" id="sb-con" ${n ? '' : 'disabled'}>${tt('Consigner', 'Consign')}</button>
-    <button class="pilule" id="sb-x" aria-label="${esc(tt('Annuler', 'Cancel'))}">✕</button>`;
+    <button class="pilule ${S.selBut === 'consig' ? 'acc' : ''}" id="sb-con" ${n ? '' : 'disabled'}>${tt('Consigner', 'Consign')}</button></div>`;
   $('#sb-tout').onclick = () => { S.selInv = n === l.length ? new Set() : new Set(l.map(c => c.id)); chargerInventaire(); };
   $('#sb-x').onclick = () => { S.selInv = null; S.selBut = null; chargerInventaire(); };
   $('#sb-con').onclick = () => { vibrer(); feuilleConsigner(l.filter(c => S.selInv.has(c.id))); };

@@ -149,7 +149,7 @@ def calculer(rows, maintenant=None):
     forme = []
     for nom in J:
         c = (I.get(nom) or {}).get("criteres") or {}
-        forme.append(bq.note_joueur(nom, c, recrue=float(c.get("recrue") or 0) >= 90)[1])
+        forme.append(bq.note_joueur(nom, c, recrue=float(c.get("recrue") or 0) >= 90, saison=False)[1])
     val = {k: x["valeur_rel"] for k, x in J.items() if x["valeur_rel"]}
     liq = {k: x["par_semaine"] for k, x in J.items()}
     lv, ll = _lettres(val, forme), _lettres(liq, forme)

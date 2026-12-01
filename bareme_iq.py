@@ -327,14 +327,48 @@ def cotes_audit():
     return _AUDIT["d"]
 
 
-def note_joueur(nom, criteres=None, recrue=False, jeune=False):
-    """La cote du joueur (_note_joueur0), corrigee par l'audit Pro (jamais un joueur cote par l'expert)."""
+ECHELLE_J = ("E", "D", "C", "C+", "B-", "B", "B+", "A-", "A", "A+")
+SAISON_PLAFOND = "A"            # la saison seule ne fait jamais un A+ (c'est la cote de l'expert ou le feu de la semaine)
+SAISON_PLANCHER = "C"           # ni un D : sous C, l'echelle n'a plus de demi-cran (C -> D serait un cran entier)
+
+
+def cran(note, k=1, plafond=None, plancher=None):
+    """30 nov 2026 : un demi-cran = la lettre suivante de l'echelle (B -> B+ -> A-), pas des points : +4 points laissaient un B
+    (68) a 72, encore un B, alors que « en feu » doit donner B+."""
+    if not k:
+        return float(note)
+    l = lettre_joueur(note)
+    i = max(0, min(len(ECHELLE_J) - 1, ECHELLE_J.index(l) + int(k)))
+    if plafond and k > 0:
+        i = min(i, max(ECHELLE_J.index(plafond), ECHELLE_J.index(l)))
+    if plancher and k < 0:
+        i = max(i, min(ECHELLE_J.index(plancher), ECHELLE_J.index(l)))
+    return float(NOTE[ECHELLE_J[i]])
+
+
+def saison_joueur(nom):
+    """{cran, raison, rang, pos, ...} : la saison LNH en cours du joueur (indice_joueurs.saisons), ou {}."""
+    try:
+        import indice_joueurs
+        return (indice_joueurs.indice(nom) or {}).get("saison") or {}
+    except Exception:
+        return {}
+
+
+def note_joueur(nom, criteres=None, recrue=False, jeune=False, saison=True):
+    """La cote du joueur (_note_joueur0), corrigee par l'audit Pro (jamais un joueur cote par l'expert), puis d'un demi-cran
+    par sa saison en cours (30 nov 2026) ; jamais quand Mathieu l'a cote lui-meme dans « SlabIQ demande »."""
     r = _note_joueur0(nom, criteres, recrue=recrue, jeune=jeune)
     if r[2] != "expert":
         # 18 nov 2026 : l'audit Pro corrige d'un cran, dans un sens ou dans l'autre (annonces surpayees, prix final des encans)
         cap = cotes_audit().get(str(nom or "").lower())
         if cap and cap != r[1]:
-            return float(NOTE[cap]), cap, "marche"
+            r = (float(NOTE[cap]), cap, "marche")
+    if saison and nom and not cotes_apprises().get(str(nom).lower()):
+        k = saison_joueur(nom).get("cran") or 0
+        if k:
+            n = cran(r[0], k, plafond=SAISON_PLAFOND, plancher=SAISON_PLANCHER)
+            r = (n, lettre_joueur(n), r[2])
     return r
 
 

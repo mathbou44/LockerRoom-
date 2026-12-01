@@ -557,6 +557,57 @@ def creux(h, aujourdhui=None):
     return out
 
 
+# 30 nov 2026 (Mathieu : « Evan Bouchard, top 3 defenseur de la Ligue, comment ca se fait que c'est un B ? » ; « un excellent
+# joueur qui a une moins bonne saison, sa cote va baisser d'une demi-cote certainement ») : la SAISON en cours fait bouger la
+# cote du joueur d'un demi-cran, dans un sens ou dans l'autre (que des stats publiques LNH, jamais un prix) :
+#   +1 « Saison d'elite »         : parmi les 10 meilleurs defenseurs (20 meilleurs attaquants) aux points par match
+#   +1 « Au-dessus de ses standards » : 30 % de mieux que ses 2 dernieres saisons, a un niveau qui compte (top 30 D / 60 A)
+#   -1 « Sous ses standards »     : un excellent joueur (0,55 pt/m un D, 0,80 un A) a 75 % ou moins de son rythme
+# Au moins 15 matchs ; un gardien n'est pas note sur ses points (rien pour l'instant).
+SAISON_MJ_MIN = 15
+SAISON_TOP = {"D": 10, "A": 20}
+SAISON_TOP_HAUT = {"D": 30, "A": 60}
+SAISON_HAUT, SAISON_BAS = 1.30, 0.75
+SAISON_EXCELLENT = {"D": 0.55, "A": 0.80}
+SAISON_SUR_MIN = 40             # un rang « top 10 » ne veut rien dire sur une poignee de joueurs
+
+
+def saisons(base, aujourdhui=None):
+    """{nom: {cran -1|0|1, raison, pos, rang, sur, ppm, ref, mj}} pour les patineurs actifs d'au moins 15 matchs cette saison."""
+    cour_s = saison_lnh(aujourdhui)
+    lignes = {}
+    for nom, e in (base or {}).items():
+        h = (e or {}).get("nhl") or {}
+        if h.get("actif") is False or not h.get("pos") or h.get("pos") == "G":
+            continue
+        sa = h.get("saison") or {}
+        mj, pts = sa.get("gamesPlayed") or 0, sa.get("points")
+        if mj < SAISON_MJ_MIN or pts is None:
+            continue
+        avant = sorted([x for x in h.get("par_saison") or [] if x.get("l") == "NHL" and x.get("s") and x["s"] < cour_s
+                        and (x.get("gp") or 0) >= 40 and x.get("p") is not None], key=lambda x: x["s"])[-2:]
+        ref = sum(x["p"] for x in avant) / sum(x["gp"] for x in avant) if avant else None
+        lignes[nom] = {"pos": "D" if h["pos"] == "D" else "A", "ppm": pts / mj, "mj": mj, "ref": ref}
+    for p in ("D", "A"):
+        grp = sorted((v["ppm"], n) for n, v in lignes.items() if v["pos"] == p)
+        grp.reverse()
+        for k, (_, n) in enumerate(grp):
+            lignes[n]["rang"], lignes[n]["sur"] = k + 1, len(grp)
+    out = {}
+    for n, v in lignes.items():
+        p, ppm, ref = v["pos"], v["ppm"], v["ref"]
+        cran, raison = 0, None
+        if ref and ref >= SAISON_EXCELLENT[p] and ppm <= SAISON_BAS * ref:
+            cran, raison = -1, "sous_standards"
+        elif v["rang"] <= SAISON_TOP[p] and v["sur"] >= SAISON_SUR_MIN:
+            cran, raison = 1, "elite"
+        elif ref and ppm >= SAISON_HAUT * ref and v["rang"] <= SAISON_TOP_HAUT[p] and v["sur"] >= SAISON_SUR_MIN:
+            cran, raison = 1, "au_dessus"
+        out[n] = {"cran": cran, "raison": raison, "pos": p, "rang": v["rang"], "sur": v["sur"], "ppm": round(ppm, 2),
+                  "ref": round(ref, 2) if ref else None, "mj": v["mj"]}
+    return out
+
+
 def _rangs(valeurs):
     """{cle: valeur} -> {cle: rang 0-100} (les egalites au meme rang ; None ignore)."""
     v = {k: x for k, x in valeurs.items() if x is not None}
@@ -1058,6 +1109,11 @@ def calculer(d=None, base=None, demande=None):
         blesses = {}
     d["absents"] = absents_                            # garde pour la fiche du joueur (« a rate N matchs »)
     rangs = {k: _rangs(v) for k, v in brut.items()}
+    try:
+        saison_j = saisons(base)
+    except Exception as e:
+        print("Saison : " + repr(e)[:160], flush=True)
+        saison_j = {}
     out = {}
     for nom in noms:
         i = info[nom]
@@ -1147,6 +1203,11 @@ def calculer(d=None, base=None, demande=None):
             out[nom]["echange"] = {k: ex[k] for k in ("de", "vers", "le", "sens", "de_nom", "vers_nom")}
         if i.get("creux"):
             out[nom]["creux"] = i["creux"]
+        if saison_j.get(nom) and i["actif"]:
+            sj_ = dict(saison_j[nom])
+            if sj_["cran"] < 0 and i["legende_vraie"]:            # une legende garde sa cote (ses cartes vivent de sa carriere)
+                sj_["cran"], sj_["raison"] = 0, None
+            out[nom]["saison"] = sj_
     return out
 
 

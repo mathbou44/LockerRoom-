@@ -38,7 +38,8 @@ L = a.inventaire_liste({"dispo": 1}); L = L if isinstance(L, list) else L.get("c
 bed = [x for x in L if "Bedard" in x["titre"]]
 assert [x["emplacement"] for x in bed] == ["Réserve"], bed
 assert any("Bedard" in x["titre"] for x in a.achetees_tableau()["cartes"])
-c = a._db(); c.execute("UPDATE cartes SET emplacement='Collection' WHERE id=?", (bed[0]["id"],)); c.commit(); c.close()
+# (une copie de l'ancienne version : faite avant le 21 nov ; 30 nov 2026 : une carte plus recente n'est jamais deplacee)
+c = a._db(); c.execute("UPDATE cartes SET emplacement='Collection', cree_le='2026-11-15' WHERE id=?", (bed[0]["id"],)); c.commit(); c.close()
 a.reglages_sauver({"auto_coll_corrige": False}); a.achats_ajouter_auto()
 L = a.inventaire_liste({"dispo": 1}); L = L if isinstance(L, list) else L.get("cartes")
 assert [x["emplacement"] for x in L if "Bedard" in x["titre"]] == ["Réserve"]

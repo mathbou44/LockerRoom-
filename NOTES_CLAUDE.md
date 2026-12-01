@@ -2127,3 +2127,37 @@ Test : tests/test_audit_28nov.py.
 - ATTENTION (même journal) : ce compte Apple test a relié le MÊME eBay que le compte principal de Mathieu → _unifier_ebay a
   fusionné le compte principal (1027 cartes, 31 suivies) DANS le compte Apple test, et l'ancien compte renvoie maintenant
   vers lui (rien d'effacé). Vérifier avec Mathieu que tout y est (cartes, admin, Pro offert).
+
+## p169 — 30 nov 2026 · la saison LNH bouge la cote du joueur ; la Collection après une fusion ; l'app eBay
+- Mathieu : « Evan Bouchard, top 3 défenseur, comment ça se fait que c'est un B ? » ; « un excellent joueur qui a une moins
+  bonne saison, sa cote va baisser d'une demi-cote certainement ». Avant : la forme ne comptait que dans l'Indice et le
+  demi-cran « en feu » ; et ce demi-cran était +4 points : un B (68) restait B (72 < 73). Corrigé : `bareme_iq.cran()` =
+  la lettre suivante de l'échelle (E D C C+ B- B B+ A- A A+), utilisé pour « en feu » au niveau joueur (Tendances, fiche,
+  liste des A/B). Le +4 des CARTES (score_slab) est inchangé.
+- `indice_joueurs.saisons()` (stats LNH publiques, patineurs, ≥ 15 matchs, ≥ 40 joueurs à la position) : +1 « élite »
+  (top 10 D / top 20 attaquants aux points par match) ; +1 « au-dessus » (≥ 130 % de ses 2 dernières saisons et top 30 D /
+  60 A) ; −1 « sous ses standards » (réf ≥ 0,55 D / 0,80 A et ≤ 75 %). Une légende ne baisse pas. Rangé dans l'indice
+  (`saison`), appliqué dans `note_joueur` (donc aux cartes aussi), plafond A (jamais un A+ par la saison), plancher C ;
+  jamais sur une cote donnée par Mathieu dans « SlabIQ demande ». cote_marche classe ses lettres sans la saison
+  (`saison=False`, pas de boucle). Fiche joueur : case « Saison ▲ 1er D » / « ▼ −32 % ». Tests du site refaits
+  (empreinte a155a68a…) : mêmes chiffres publiés. Actif au prochain calcul de l'indice (chaque heure).
+- Carte Austin Wolf « disparue » de la Collection : pas effacée. Journal : 18 h 42 59 UTC fusion (même eBay, 1027 cartes)
+  dans le compte Apple, puis 18 h 43 11 « 1 copie(s) automatique(s) remise(s) dans Achetees » : la correction unique du
+  20 nov (auto_coll_corrige) a été REFAITE dans le compte neuf sur la carte fusionnée. Corrigé : la fusion marque les
+  corrections uniques comme faites ; la correction ne touche que les copies d'avant le 21 nov ; `_reparer_collection_fusion`
+  (une fois par compte) remet dans la Collection une carte « achat eBay » en Réserve qui était dans la Collection d'un compte
+  fusionné ici (même titre et photo).
+- Mini-courbes des Tendances : RÉELLES (marche_joueurs._depuis : un point aux 4 semaines sur 12 mois, puis aujourd'hui ; des
+  niveaux relatifs des ventes, jamais un prix), mais l'échelle de chaque courbe est étirée du min au max.
+- « Pourquoi ça ouvre pas direct dans l'app eBay ? » : le code (ouvrirEbayApp, 31 oct) attend le module AppLauncher, qui
+  n'était PAS dans mobile/package.json (même cause que l'achat, p166) : repli sur la fenêtre Safari. Ajouté
+  @capacitor/app-launcher ^8.0.1 (npm ci + cap sync ios : 9 modules). Ne compte qu'au PROCHAIN build, après la revue d'Apple.
+- « Je pouvais switch d'account et là je peux pu » : session neuve apres la deconnexion -> l'admin doit etre reconfirme (code
+  sur l'iPhone) ; la pastille de vue (ADMIN/PRO ▾) disparaissait sans rien dire. Elle reste maintenant, « ADMIN » + cadenas
+  (data-admin2 -> feuilleVerifAdmin), seulement si admin_a_verifier (le compte admin). Mathieu a confirme avec le code.
+- « Pourquoi y'a des fractions et des % ? » (Breaks, détail d'une place) : sous 5 % c'était « 1 sur N », au-dessus des % :
+  les deux côte à côte. chanceTxt : des % partout (12 %, 1,5 %, 0,74 %, « < 0,01 % »), jamais « < 1 % » ; le détail de
+  la place (big) utilise la même fonction.
+- Barre de sélection de l'Inventaire : au cell, le ✕ sortait du cadre (Toutes, Retirer, −%, Consigner, ✕ sur une rangée).
+  Deux rangées au cell (compte + Toutes + ✕ ; puis les actions à largeur égale), une seule à l'ordi avec le ✕ au bout.
+  Vérifié en 390 px et 1280 px (le ✕ à 13 px du bord).

@@ -70,6 +70,7 @@ REGLAGES_DEFAUT = {
     "trivia": {},                                               # 20 nov 2026 : le trivia du hobby (serie de jours, scores)
     "depart_cache": False,
     "auto_coll_corrige": False,
+    "fusion_coll_reparee": False,                               # 30 nov 2026 : Collection remise apres une fusion (une fois)
     "non_cartes_retires": False,                                # 20 nov 2026 : les objets (cadres, photos...) sortis une fois                                 # 20 nov 2026 : copies d'achats remises une fois dans « Achetees »                                      # 20 nov 2026 : « Pour bien partir » ferme par la personne
     "prix_auto": {},                                            # 27 oct 2026 : mode Auto des prix eBay (voir prix_auto_regler)
     "port_auto": {},                                            # 24 nov 2026 : {"seuil": 30, "montant": 3} : l'envoi paye des petites ventes eBay ; vide = eteint
@@ -785,7 +786,7 @@ def a_acheter_noms():
             c = nv[1].get("criteres") or {}
             note = _bq.note_joueur(nv[0], c, recrue=float(c.get("recrue") or 0) >= 90)[0]
             if "en_feu" in past:
-                note = min(100.0, note + _bq.FEU_PTS)
+                note = _bq.cran(note, 1)                       # 30 nov 2026 : un vrai demi-cran (B -> B+)
             if str(_bq.lettre_joueur(note) or "E")[:1] in ("A", "B"):
                 out[str(nv[0]).lower()] = x.get("vs_mediane_pct")
         A["v"] = out
@@ -5028,6 +5029,14 @@ class Api:
             finally:
                 c.close()
         comptes.maj(source, fusionne_dans=cible, fusionne_le=datetime.now().isoformat(timespec="seconds"))
+        # 30 nov 2026 (Mathieu : « pourquoi ma carte d'Austin Wolf a disparu de ma collection ? ») : les corrections faites UNE
+        # fois par compte (le 20 nov : les achats eBay ranges dans la Collection remis dans « Achetees ») ont deja ete faites sur
+        # ces cartes dans l'ancien compte ; le compte qui les recoit ne doit pas les refaire (la carte remise en Collection par la
+        # personne depuis retournait dans « Achetees »)
+        try:
+            self.reglages_sauver({"auto_coll_corrige": True, "non_cartes_retires": True})
+        except Exception as e:
+            print("Fusion (reglages) : " + repr(e)[:120], flush=True)
         print(f"Fusion de comptes : {n_c} cartes, {n_w} suivies", flush=True)
         return {"ok": True, "cartes": n_c, "watchlist": n_w}
 
@@ -9368,7 +9377,7 @@ class Api:
         def cote(nom, v):
             _c = (v or {}).get("criteres") or {}
             n = _bq.note_joueur(nom, _c, recrue=float(_c.get("recrue") or 0) >= 90)[0]       # 17 nov : une recrue jamais sous B
-            return min(100.0, n + (_bq.FEU_PTS if "en_feu" in ((v or {}).get("pastilles") or []) else 0))
+            return _bq.cran(n, 1 if "en_feu" in ((v or {}).get("pastilles") or []) else 0)    # 30 nov : B en feu -> B+, plus 72
 
         def fiche(nom, v):
             c = v.get("criteres") or {}
@@ -9381,7 +9390,9 @@ class Api:
                     "semaine": {"pts": w.get("pts"), "b": w.get("b"), "mj": w.get("mj")} if w.get("mj") else None,
                     "creux": {k: cx.get(k) for k in ("etat", "ppm", "avant_ppm", "ecart_pct", "age", "l5")} if cx else None,
                     "criteres": {k: round(float(c[k])) for k in ("forme", "ascension", "rythme", "buzz", "notoriete", "demande", "marche", "actu", "legende", "recrue") if c.get(k) is not None},
-                    "actu": ((v.get("actu") or [None])[0]) if isinstance(v.get("actu"), list) else None}
+                    "actu": ((v.get("actu") or [None])[0]) if isinstance(v.get("actu"), list) else None,
+                    "saison": {k: (v.get("saison") or {}).get(k) for k in ("cran", "raison", "rang", "pos")}
+                    if (v.get("saison") or {}).get("cran") and not _bq.cotes_apprises().get(str(nom).lower()) else None}
         cats = {}
         # 28 nov 2026 (audit complet) : « 36 en feu cette semaine » en haut, mais la section « En feu » en montrait 30 : la liste
         # des joueurs en feu les prend maintenant tous (jusqu'a 60), le chiffre et la liste disent la meme chose
@@ -10203,9 +10214,12 @@ class Api:
             _c = _v.get("criteres") or {}
             _n, _l, _src = _bq.note_joueur(nom, _c, recrue=float(_c.get("recrue") or 0) >= 90, jeune=_ss._jeune(nom))
             if "en_feu" in (_v.get("pastilles") or []):
-                _n = min(100.0, _n + _bq.FEU_PTS)
+                _n = _bq.cran(_n, 1)
                 _l = _bq.lettre_joueur(_n)
             out.update(note=round(_n, 1), lettre=_l, equipe=_v.get("equipe"), source=_src)
+            _sj = _v.get("saison") or {}
+            if _sj.get("cran") and not _bq.cotes_apprises().get(str(nom).lower()):      # 30 nov 2026 : pourquoi la cote bouge
+                out["saison"] = {k: _sj.get(k) for k in ("cran", "raison", "rang", "sur", "pos", "ppm", "ref", "mj")}
             import cote_marche as _cm
             _m = _cm.joueur(nom)
             if _m:
@@ -10931,11 +10945,53 @@ class Api:
     # tout doit etre automatise, pour les utilisateurs aussi ») : chaque achat eBay (une carte) qui n'est relie a aucune carte
     # devient une carte de l'inventaire, avec le vrai prix paye. Un collectionneur (mode acheteur ou objectif collection) : dans sa
     # Collection ; un vendeur : en Reserve. Une carte supprimee par la personne ne revient pas (l'achat garde son lien).
+    def _reparer_collection_fusion(self):
+        """30 nov 2026 (la carte d'Austin Wolf) : une fois par compte : une carte qui etait dans la Collection d'un compte fusionne
+        ici, et qui s'est retrouvee dans « Achetees » apres la fusion (la correction du 20 nov refaite par erreur), retourne dans
+        la Collection. La meme carte = meme titre et meme photo ; rien n'est efface."""
+        import sqlite3
+        cible = comptes.courant()
+        n = 0
+        for autre in comptes.par_champ("fusionne_dans", cible) if cible else []:
+            with comptes.utiliser(autre):
+                ch = self.chemin_db
+            if not os.path.isfile(ch):
+                continue
+            cx = sqlite3.connect(ch, timeout=30)
+            try:
+                coll = {(r[0] or "", r[1] or "") for r in cx.execute(
+                    "SELECT titre, photo FROM cartes WHERE emplacement='Collection' AND statut='En stock'")}
+            except sqlite3.OperationalError:
+                coll = set()
+            finally:
+                cx.close()
+            if not coll:
+                continue
+            with _verrou:
+                c = self._db()
+                try:
+                    for cid_, t, ph in c.execute("SELECT id, titre, photo FROM cartes WHERE emplacement='Réserve' AND statut='En stock' "
+                                                 "AND source='achat eBay'").fetchall():
+                        if (t or "", ph or "") in coll:
+                            n += c.execute("UPDATE cartes SET emplacement='Collection' WHERE id=?", (cid_,)).rowcount
+                    c.commit()
+                finally:
+                    c.close()
+        if n:
+            print(f"Collection : {n} carte(s) remise(s) dans la Collection apres la fusion", flush=True)
+        self.reglages_sauver({"fusion_coll_reparee": True})
+        return n
+
     def achats_ajouter_auto(self):
         # 20 nov 2026 (Mathieu : « ou sont tous mes cartes ?! ») : un achat eBay arrive dans « Achetees » (la Reserve), pour tout
         # le monde. Avant, en mode collection, il allait direct dans la Collection et disparaissait de « Achetees ».
         rg = self.reglages_lire()
         emp = "Réserve"
+        if not rg.get("fusion_coll_reparee"):
+            try:
+                self._reparer_collection_fusion()
+            except Exception as e:
+                print("Collection (fusion) : " + repr(e)[:160], flush=True)
         with _verrou:
             c = self._db()
             try:
@@ -10944,9 +11000,11 @@ class Api:
                 if not rg.get("auto_coll_corrige"):
                     cols_ = {r[1] for r in c.execute("PRAGMA table_info(cartes)")}
                     if "source" in cols_ and "emplacement" in cols_:
+                        # 30 nov 2026 : seulement les copies d'AVANT le 21 nov (l'ancien comportement) ; une carte ajoutee ensuite
+                        # et rangee dans la Collection par la personne y reste
                         cur = c.execute("UPDATE cartes SET emplacement='Réserve' WHERE source='achat eBay' AND emplacement='Collection' "
-                                        "AND statut='En stock' AND COALESCE(item_number,'')='' AND id IN (SELECT carte_id FROM achats_ebay "
-                                        "WHERE carte_id IS NOT NULL)")
+                                        "AND statut='En stock' AND COALESCE(item_number,'')='' AND COALESCE(cree_le,'') < '2026-11-21' "
+                                        "AND id IN (SELECT carte_id FROM achats_ebay WHERE carte_id IS NOT NULL)")
                         if cur.rowcount:
                             print(f"Achats : {cur.rowcount} copie(s) automatique(s) remise(s) dans Achetees", flush=True)
                         c.commit()
