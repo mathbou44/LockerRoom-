@@ -298,7 +298,7 @@ app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024        # 5 nov 2026 : photos
 #        # 23 oct 2026 - 2 photos ; 3 nov 2026 : + rasantes et 8 gros plans des coins
 # pages qui restent publiques : break partage, retour et avis eBay, pages legales, icones
 _PUBLIQUES = ("/b/", "/api/b/", "/api/ebay_retour", "/ebay/suppression-compte", "/confidentialite", "/conditions",
-              "/support", "/securite", "/security", "/x/", "/tarifs", "/pricing", "/a-propos", "/about", "/preuve", "/proof", "/slabiq", "/langue", "/robots.txt", "/sitemap.xml", "/logo_sc_", "/site-3d.js", "/syne-800.woff2", "/manrope-", "/barlow-", "/connexion", "/icone", "/favicon", "/manifest.json", "/stripe/webhook", "/apple/notifications", "/sante", "/csp-rapport", "/.well-known/security.txt", "/security.txt")
+              "/support", "/securite", "/security", "/x/", "/tarifs", "/pricing", "/a-propos", "/about", "/hockey", "/vs/", "/preuve", "/proof", "/slabiq", "/langue", "/robots.txt", "/sitemap.xml", "/logo_sc_", "/site-3d.js", "/syne-800.woff2", "/manrope-", "/barlow-", "/connexion", "/icone", "/favicon", "/manifest.json", "/stripe/webhook", "/apple/notifications", "/sante", "/csp-rapport", "/.well-known/security.txt", "/security.txt")
 
 
 import comptes  # noqa: E402
@@ -1088,6 +1088,17 @@ SITE_PAGES = {
     "securite": ("/securite", "site_securite.html", "Sécurité · SlabCoach", "Security · SlabCoach",
                  "Paiement par Stripe ou Apple, aucun mot de passe gardé, connexion chiffrée, comptes séparés, données jamais vendues.",
                  "Payment by Stripe or Apple, no password kept, encrypted connection, separate accounts, data never sold."),
+    # 1er dec 2026 (Mathieu : « on est tres NHL ; quand le monde tape Card Ladder ou Market Movers, on doit sortir aussi ») : la page
+    # Hockey et deux comparaisons (les faits des autres : leur fiche App Store, lue et datee ; jamais plus que ce qui est mesure)
+    "hockey": ("/hockey", "site_hockey.html", "L’app des cartes de hockey · SlabCoach", "The hockey card app · SlabCoach",
+               "SlabCoach a commencé par le hockey : stats de la LNH, échanges et chances de séries dans la lettre A+ à E de chaque carte. Essai Pro de 14 jours.",
+               "SlabCoach started with hockey: NHL stats, trades and playoff odds built into every card’s A+ to E grade. 14-day Pro trial."),
+    "vs_cardladder": ("/vs/card-ladder", None, "SlabCoach ou Card Ladder ? · Cartes de hockey", "Card Ladder alternative for hockey cards · SlabCoach",
+                      "SlabCoach ou Card Ladder : une lettre A+ à E sur chaque carte, le hockey d’abord, en français et en anglais, 8,99 $ CA par mois.",
+                      "SlabCoach vs Card Ladder: an A+ to E grade on every card, hockey first, in English and French, $8.99 CAD a month."),
+    "vs_marketmovers": ("/vs/market-movers", None, "SlabCoach ou Market Movers ? · Cartes de hockey", "Market Movers alternative for hockey cards · SlabCoach",
+                        "SlabCoach ou Market Movers : une lettre A+ à E sur chaque carte, le hockey d’abord, en français et en anglais, 8,99 $ CA par mois.",
+                        "SlabCoach vs Market Movers: an A+ to E grade on every card, hockey first, in English and French, $8.99 CAD a month."),
     "apropos": ("/a-propos", "site_apropos.html", "Qui nous sommes · SlabCoach", "About us · SlabCoach",
                 "SlabCoach est fait au Québec par un collectionneur qui voulait passer plus de temps avec ses cartes, et moins à chercher.",
                 "SlabCoach is made in Quebec by a collector who wanted to spend more time with his cards, and less time searching."),
@@ -1408,6 +1419,77 @@ def fichier_temporaire(jeton, nom):
     if not f["type"].startswith("text/html"):       # a l'ordi (?d=1) : telecharge ; au cell : Safari l'ouvre (apercu, Partager)
         h["Content-Disposition"] = ("attachment" if request.args.get("d") == "1" else "inline") + '; filename="' + _re.sub(r"[^A-Za-z0-9._-]+", "-", f["nom"]) + '"'
     return (f["octets"], 200, h)
+
+
+@app.route("/hockey")
+def page_hockey():
+    if "LockerRoomiOS" in (request.headers.get("User-Agent") or ""):
+        from flask import redirect
+        return redirect("/connexion")
+    return _page_vitrine("hockey")
+
+
+# 1er dec 2026 : les comparaisons. Ce qu'on dit des autres vient de leur fiche App Store (US), lue le 1er decembre 2026 ; leurs
+# forces sont dites aussi (une comparaison honnete est celle qu'on croit). A relire quand leurs prix changent.
+COMPARAISONS = {
+    "card-ladder": {"page": "vs_cardladder", "nom": "Card Ladder", "lu": "2026-12-01", "app": "https://apps.apple.com/app/id1541535971",
+        "force": ("Card Ladder est très bon pour l’historique des ventes de tous les sports et ses indices de marché.",
+                  "Card Ladder is great for all-sports sales history and its market indexes."),
+        "voit": ("Historique des ventes et valeur estimée", "Sales history and estimated value"),
+        "sports": ("Plusieurs sports", "Multiple sports"),
+        "deals": ("Achat sur plusieurs marketplaces", "Buy on several marketplaces"),
+        "prix": ("19,99 $ US par mois", "$19.99 USD a month")},
+    "market-movers": {"page": "vs_marketmovers", "nom": "Market Movers", "lu": "2026-12-01", "app": "https://apps.apple.com/app/id1561027917",
+        "force": ("Market Movers est très bon pour les prix, les ratios de joueurs et les cartes de tous les sports et TCG.",
+                  "Market Movers is great for prices, player ratios and cards across every sport and TCG."),
+        "voit": ("Prix, ventes et ratios", "Prices, sales and ratios"),
+        "sports": ("Tous les sports et les TCG", "Every sport and TCG"),
+        "deals": ("Deals et filtre «\u00a0Great Deal\u00a0»", "Deals and a “Great Deal” filter"),
+        "prix": ("de 9,99 $ à 49,99 $ US par mois", "$9.99 to $49.99 USD a month")},
+}
+
+
+@app.route("/vs/<rival>")
+def page_vs(rival):
+    import html as _h
+    c = COMPARAISONS.get(rival)
+    if not c:
+        from flask import abort
+        abort(404)
+    if "LockerRoomiOS" in (request.headers.get("User-Agent") or ""):
+        from flask import redirect
+        return redirect("/connexion")
+    t = lambda fr, en: f'<span class="fr">{fr.replace(" ?", chr(160) + "?").replace(" :", chr(160) + ":")}</span><span class="en">{en}</span>'
+    n = _h.escape(c["nom"])
+    lignes = [
+        (t("Sur chaque carte", "On every card"), t("Une lettre de A+ à E : se revend-elle, garde-t-elle sa valeur ?", "A letter from A+ to E: will it resell, will it hold its value?"), t(*c["voit"])),
+        (t("Hockey", "Hockey"), t("Notre sport principal : stats de la LNH, échanges, chances de séries", "Our main sport: NHL stats, trades, playoff odds"), t(*c["sports"])),
+        (t("Trouver des cartes", "Finding cards"), t("Le Radar : les cartes B+ et mieux de tes joueurs et de tes équipes", "The Radar: B+ and better cards from your players and teams"), t(*c["deals"])),
+        (t("Langues", "Languages"), t("Français et anglais", "English and French"), t("Anglais", "English")),
+        (t("Prix du Pro", "Pro price"), t("8,99 $ CA par mois", "$8.99 CAD a month"), t(*c["prix"])),
+        (t("Pour essayer", "To try"), t("14 jours de Pro, sans carte de crédit", "14 days of Pro, no credit card"), t(*c["essai"]) if c.get("essai") else "—"),
+    ]
+    rangs = "".join(f'<tr><td>{a}</td><td><b>{b}</b></td><td>{d}</td></tr>' for a, b, d in lignes)
+    contenu = f"""<div class="page-tete"><div class="conteneur">
+  <p class="kicker holo-t">{t("Comparer", "Compare")}</p>
+  <h1>{t(f'SlabCoach ou {n} ? <span class="holo-t">Pour le hockey, la réponse tient en une lettre.</span>', f'SlabCoach or {n}? <span class="holo-t">For hockey, the answer fits in one letter.</span>')}</h1>
+  <p class="sous-titre">{t(*c["force"])} {t("SlabCoach est fait pour le collectionneur de hockey qui veut savoir, en une seconde, si une carte vaut la peine.", "SlabCoach is made for the hockey collector who wants to know, in a second, if a card is worth it.")}</p>
+  <div class="actions" style="justify-content:center"><a class="btn holo" href="/connexion">{t("Essayer Pro gratuitement", "Try Pro for free")}</a><a class="btn" href="/hockey">{t("SlabCoach et le hockey", "SlabCoach and hockey")}</a></div>
+</div></div>
+<section style="padding-top:20px"><div class="conteneur">
+  <table class="tab-f tab-vs"><thead><tr><th></th><th>SlabCoach</th><th>{n}</th></tr></thead><tbody>{rangs}</tbody></table>
+  <p class="intro" style="margin:18px auto 0;font-size:14px;text-align:center">{t(f'Ce que nous disons de {n} vient de <a href="{c["app"]}" rel="nofollow noopener" target="_blank">{c.get("source", ("sa fiche App Store",))[0]}</a>, lu le 1<sup>er</sup> décembre 2026{"" if c.get("source") else " (prix en dollars américains)"}. {n} est une marque de son propriétaire ; SlabCoach n’y est pas affilié.', f'What we say about {n} comes from <a href="{c["app"]}" rel="nofollow noopener" target="_blank">{c.get("source", (0, "its App Store listing"))[1]}</a>, read on December 1, 2026{"" if c.get("source") else " (prices in US dollars)"}. {n} is a trademark of its owner; SlabCoach is not affiliated with it.')}</p>
+</div></section>
+<section><div class="conteneur">
+  <p class="kicker holo-t">{t("Pourquoi SlabCoach", "Why SlabCoach")}</p>
+  <div class="etapes">
+    <div class="etape"><b>A+</b><h3>{t("Une lettre que tout le monde comprend", "A letter anyone understands")}</h3><p>{t("Pas besoin d’être dans le hobby tous les jours : A+, elle se revend et garde sa valeur ; E, elle risque de dormir dans une boîte.", "No need to be in the hobby every day: A+, it resells and holds its value; E, it may sleep in a box.")}</p></div>
+    <div class="etape"><b>LNH</b><h3>{t("Le hockey d’abord", "Hockey first")}</h3><p>{t("La saison de chaque joueur, les échanges et les chances de séries entrent dans la note de ses cartes.", "Each player’s season, trades and playoff odds feed his cards’ grade.")}</p></div>
+    <div class="etape"><b>✓</b><h3>{t("Testé, en public", "Tested, in public")}</h3><p>{t('Nos tests sont faits sur des ventes que SlabIQ n’avait jamais vues, et publiés : <a href="/slabiq#tests">voir les tests</a>.', 'Our tests run on sales SlabIQ had never seen, and are published: <a href="/slabiq#tests">see the tests</a>.')}</p></div>
+  </div>
+  <p class="intro" style="margin-top:26px">{t("Comparer aussi :", "Also compare:")} {" · ".join(f'<a href="/vs/{k}">SlabCoach vs {_h.escape(v["nom"])}</a>' for k, v in COMPARAISONS.items() if k != rival)}</p>
+</div></section>"""
+    return _page_vitrine(c["page"], contenu_force=contenu)
 
 
 @app.route("/a-propos")
@@ -1913,7 +1995,7 @@ _RESERVEES_SERVEUR = {"ebay_cles_sauver", "ebay_environnement", "ebay_avis_regle
 # pas ecrire sur eBay, ni toucher aux cles : ces gestes restent sur le PC lui-meme (ou avec LOCKERROOM_CODE).
 _ECRITURES_EBAY = {"ebay_publier", "annonce_publier", "ebay_changer_prix", "ebay_miser", "ebay_cles_sauver", "ebay_avis_regler",
                    "ebay_avis_jeton", "ebay_deconnecter", "ebay_environnement", "ebay_terminer", "ebay_url_connexion", "ebay_promouvoir",
-                   "prix_auto_appliquer", "prix_auto_regler", "offres_envoyer", "ebay_prix_lot", "annonce_reviser", "watch_vers_ebay", "annonce_promotion",
+                   "prix_auto_appliquer", "prix_auto_regler", "offres_envoyer", "ebay_prix_lot", "ebay_prix_lancer", "annonce_reviser", "watch_vers_ebay", "annonce_promotion",
                    "cartes_retirer"}
 
 
@@ -1924,7 +2006,7 @@ _ECRITURES_EBAY = {"ebay_publier", "annonce_publier", "ebay_changer_prix", "ebay
 _RYTHME_MAX = int(os.environ.get("LR_API_PAR_MIN") or 300)
 _RYTHME_LOURD_MAX = int(os.environ.get("LR_API_LOURD_PAR_MIN") or 40)
 _LOURDS = {"photo_identifier", "photos_trier", "paires_verifier", "lot_soumettre", "lot_relancer", "scan_decouper", "annonce_detail", "valeur_carte", "carte_gradations", "annonce_preparer", "carte_comps", "joueur_fiche", "comp_rapide", "mediane_3mois",
-           "deals_pourquoi", "ebay_publier", "annonce_publier", "cartes_retirer", "serie_programmer", "ebay_prix_lot", "offres_envoyer",
+           "deals_pourquoi", "ebay_publier", "annonce_publier", "cartes_retirer", "serie_programmer", "ebay_prix_lot", "ebay_prix_lancer", "offres_envoyer",
            "carte_photos_studio", "carte_etat", "demande_envoyer", "code_appareil", "ebay_jeton_lier", "connexion_jeton_lier",
            "sante_rafraichir", "alertes_verifier", "alarmes_verifier", "ebay_synchroniser", "importer_annonces_ebay", "importer_ventes_ebay", "radar_chercher", "deals_encans_rafraichir"}
 # 12 nov 2026 (revue de securite) : des methodes publiques de l'Api servent au serveur lui-meme, jamais a l'ecran
@@ -2236,6 +2318,12 @@ def _valeurs_auto():
             sorties.rafraichir_si_besoin()
         except Exception as e:
             print("Sorties : " + str(e), flush=True)
+        try:                                    # 1er dec 2026 - le prix des boites de hockey dans les magasins canadiens (12 h)
+            import boites_prix as _bp_
+            if _bp_.rafraichir_si_besoin():
+                print("Prix des boites : passe lancee", flush=True)
+        except Exception as e:
+            print("Prix des boites : " + str(e), flush=True)
         try:                                    # 19 nov 2026 - la chance de series de chaque equipe (12 h) et les sets cultes (semaine)
             import series as _se_, sets_cultes as _sc_
             _se_.rafraichir_si_besoin()

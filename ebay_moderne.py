@@ -406,12 +406,11 @@ def _prix_avec_offres(item_id, o, prix):
             return float((bo.get(k) or {}).get("value") or 0)
         except (TypeError, ValueError):
             return 0.0
-    auto, mini = ebay_ecriture.seuils_offres(prix, ancien, nb("autoAcceptPrice"), nb("autoDeclinePrice"))
-    for k, v in (("autoAcceptPrice", auto), ("autoDeclinePrice", mini)):
-        if v > 0:
-            bo[k] = {"value": f"{v:.2f}", "currency": "CAD"}
-        else:
-            bo.pop(k, None)
+    # 1er dec 2026 (Mathieu : « enlever la limite d'acceptation d'offre ; c'est plus simple ») : les seuils sont retires
+    void_ = (ebay_ecriture, ancien, nb)
+    auto = mini = 0.0
+    bo.pop("autoAcceptPrice", None)
+    bo.pop("autoDeclinePrice", None)
     lp["bestOfferTerms"] = bo
     ps["price"] = {"value": f"{prix:.2f}", "currency": "CAD"}
     corps = {k: v for k, v in of.items() if k not in ("offerId", "status", "listing", "marketplaceId_", "errors", "warnings")}
@@ -420,7 +419,7 @@ def _prix_avec_offres(item_id, o, prix):
     if int(st or 200) >= 400:
         raise RuntimeError("Prix refusé par eBay : " + " · ".join(e.get("message", "") for e in (r or {}).get("errors") or []))
     return {"ok": True, "item_id": str(item_id), "prix": round(prix, 2), "avertissements": [], "api": "inventaire",
-            "offres": {"auto": auto or None, "mini": mini or None}}
+            "offres": {"auto": None, "mini": None, "seuils_retires": True}}
 
 
 def retirer(item_id):

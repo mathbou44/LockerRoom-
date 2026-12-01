@@ -1,0 +1,69 @@
+<!-- 1er dec 2026 (Mathieu : « on est tres, tres NHL : c'est le sport le plus avance de notre app ; aucune app n'est avancee cote
+     hockey ; une lettre pour savoir vite si une carte vaut la peine, meme si on n'est pas tout le temps dans le hobby ») : la page
+     Hockey. Seulement ce que l'app fait vraiment (aucun prix derive d'eBay, aucun chiffre qui ne soit pas mesure ailleurs sur le site). -->
+<style>
+.hk-h{padding:56px 0 18px;text-align:center}
+.hk-h h1{margin:12px auto 0;max-width:16ch}
+.hk-h .sous-titre{margin:18px auto 0;max-width:40ch}
+.hk-h .actions{justify-content:center}
+.hk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.hk-g > div{padding:22px;border-radius:20px;border:1px solid var(--ligne);background:linear-gradient(160deg,rgba(255,255,255,.03),transparent 60%)}
+.hk-g svg{width:26px;height:26px;color:#9FE6D2}
+.hk-g h3{margin:12px 0 8px;font:800 24px/1.1 'Barlow Condensed',sans-serif}
+.hk-g p{margin:0;font-size:16px;line-height:1.55;color:var(--doux)}
+.hk-l{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center;margin-top:26px}
+.hk-lt{display:flex;gap:8px}
+.hk-lt b{display:grid;place-items:center;width:62px;height:76px;border-radius:14px;border:1px solid var(--ligne);background:var(--carte);font:800 30px 'Barlow Condensed',sans-serif}
+.hk-lt b.e{color:var(--doux)}
+.hk-l p{margin:0 0 12px;font-size:18px;line-height:1.55;color:var(--doux)} .hk-l p b{color:var(--texte);font-weight:600}
+.hk-pain{margin-top:26px;padding:24px 26px;border-radius:20px;border:1px solid var(--ligne);background:var(--carte);max-width:760px}
+.hk-pain p{margin:0;font-size:18px;line-height:1.6} .hk-pain p + p{margin-top:10px;color:var(--doux);font-size:16px}
+@media (max-width:900px){.hk-g{grid-template-columns:1fr} .hk-l{grid-template-columns:1fr;gap:18px} .hk-h{padding:34px 0 10px} .hk-lt b{width:52px;height:64px;font-size:26px}}
+</style>
+<div class="hk-h"><div class="conteneur">
+  <p class="kicker holo-t"><span class="fr">Hockey d’abord</span><span class="en">Hockey first</span></p>
+  <h1><span class="fr">Les cartes de hockey, <span class="holo-t">en une lettre.</span></span><span class="en">Hockey cards, <span class="holo-t">in one letter.</span></span></h1>
+  <p class="sous-titre"><span class="fr">Les grosses apps de cartes couvrent tous les sports. SlabCoach a commencé par le hockey, et c’est là qu’il va le plus loin : la LNH entre dans la note de chaque carte.</span><span class="en">The big card apps cover every sport. SlabCoach started with hockey, and that’s where it goes deepest: the NHL is built into every card’s grade.</span></p>
+  <div class="actions"><a class="btn holo" href="/connexion"><span class="fr">Essayer Pro gratuitement</span><span class="en">Try Pro for free</span></a><a class="btn" href="/slabiq"><span class="fr">Comment SlabIQ note</span><span class="en">How SlabIQ grades</span></a></div>
+</div></div>
+
+<section><div class="conteneur">
+  <p class="kicker holo-t"><span class="fr">Ce que SlabCoach suit pour toi</span><span class="en">What SlabCoach tracks for you</span></p>
+  <h2><span class="fr">Ce qui se passe sur la glace se voit sur la carte.</span><span class="en">What happens on the ice shows on the card.</span></h2>
+  <div class="hk-g">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19H2"/></svg>
+      <h3><span class="fr">La saison de chaque joueur</span><span class="en">Every player’s season</span></h3>
+      <p><span class="fr">Les stats de la LNH entrent dans la lettre : un joueur parmi l’élite de sa position fait monter ses cartes, une saison sous ses standards les fait baisser.</span><span class="en">NHL stats feed the letter: a player among the elite at his position lifts his cards, a season below his standards lowers them.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg>
+      <h3><span class="fr">Les échanges</span><span class="en">Trades</span></h3>
+      <p><span class="fr">Un joueur change d’équipe ? Sa carte le dit tout de suite, et si ça joue pour ou contre ses cartes.</span><span class="en">A player gets traded? His card says so right away, and whether it helps or hurts his cards.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3a3 3 0 0 1-3 4"/><path d="M7 6H4a3 3 0 0 0 3 4"/></svg>
+      <h3><span class="fr">Les chances de séries</span><span class="en">Playoff odds</span></h3>
+      <p><span class="fr">La chance de son équipe d’aller en séries, sur chaque carte, calculée à partir du classement de la LNH.</span><span class="en">His team’s odds of making the playoffs, on every card, computed from the NHL standings.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6"/></svg>
+      <h3><span class="fr">Les Young Guns</span><span class="en">Young Guns</span></h3>
+      <p><span class="fr">Suivies une par une, avec le bon moment pour acheter : le marché de chaque recrue n’est pas au même point.</span><span class="en">Tracked one by one, with the right moment to buy: every rookie’s market is at a different point.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>
+      <h3><span class="fr">Les sets cultes</span><span class="en">Cult sets</span></h3>
+      <p><span class="fr">Les sets et les cartes clés que les collectionneurs de hockey recherchent sont reconnus et marqués.</span><span class="en">The sets and key cards hockey collectors hunt for are recognized and flagged.</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3"/><path d="M12 18v3"/></svg>
+      <h3><span class="fr">Ton équipe, ton radar</span><span class="en">Your team, your radar</span></h3>
+      <p><span class="fr">Choisis les Canadiens, les Oilers ou tes joueurs : Mon radar ne te montre que leurs cartes, de la meilleure à B+.</span><span class="en">Pick the Canadiens, the Oilers or your players: My radar shows only their cards, best first, down to B+.</span></p></div>
+  </div>
+</div></section>
+
+<section><div class="conteneur">
+  <p class="kicker holo-t"><span class="fr">Une lettre, pas un tableur</span><span class="en">A letter, not a spreadsheet</span></p>
+  <h2><span class="fr">Tu n’as pas besoin de suivre le hobby tous les jours.</span><span class="en">You don’t need to follow the hobby every day.</span></h2>
+  <div class="hk-l">
+    <div class="hk-lt" aria-hidden="true"><b><span class="holo-t">A+</span></b><b><span class="holo-t">B+</span></b><b class="e">E</b></div>
+    <div><p><span class="fr"><b>A+ : très recherchée</b>, elle se revend et garde sa valeur. <b>E</b> : elle risque de dormir dans une boîte.</span><span class="en"><b>A+: highly sought</b>, it resells and holds its value. <b>E</b>: it may end up sleeping in a box.</span></p>
+      <p><span class="fr">Pas de courbes à lire, pas de comparables à fouiller. La lettre est la même partout dans l’app, sur chaque carte.</span><span class="en">No charts to read, no comps to dig through. The letter is the same everywhere in the app, on every card.</span></p></div>
+  </div>
+  <div class="hk-pain">
+    <p><span class="fr">Tu reviens dans le hobby après 20 ans ? Des centaines de sorties, des dizaines de parallèles par carte, et la peur de payer trop cher.</span><span class="en">Coming back to the hobby after 20 years? Hundreds of releases, dozens of parallels per card, and the fear of overpaying.</span></p>
+    <p><span class="fr">Pointe ton téléphone sur une carte, ou cherche-la : la lettre te dit en une seconde si elle vaut la peine.</span><span class="en">Point your phone at a card, or search for it: the letter tells you in a second if it’s worth it.</span></p>
+  </div>
+  <div class="actions"><a class="btn holo" href="/connexion"><span class="fr">Essayer Pro gratuitement</span><span class="en">Try Pro for free</span></a><a class="btn" href="/slabiq#tests"><span class="fr">Voir nos tests</span><span class="en">See our tests</span></a></div>
+  <p class="intro" style="margin-top:26px"><span class="fr">Tu compares&nbsp;?</span><span class="en">Comparing?</span> <a href="/vs/card-ladder">SlabCoach vs Card Ladder</a> · <a href="/vs/market-movers">SlabCoach vs Market Movers</a></p>
+</div></section>

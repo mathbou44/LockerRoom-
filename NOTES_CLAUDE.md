@@ -2224,3 +2224,53 @@ Test : tests/test_audit_28nov.py.
 - Menu « La preuve » → /slabiq (en haut) au lieu de /slabiq#tests (presque en bas au cell).
 - Google : _langue() sert l'ANGLAIS sans langue demandée (Googlebot n'en envoie pas : il lisait le français) ; hreflang en
   (adresse simple) / fr (?lang=fr) / x-default ; chaque version a sa canonical ; JSON-LD SoftwareApplication sur l'accueil.
+- « Mon radar » avec les Rangers : aucune carte. Une équipe = UNE recherche des annonces les plus récentes de 5 joueurs (cartes
+  de base, C ou D) et sans le filtre hockey (les Rangers du Texas). _radar_annonces_equipe : hockey seulement, 8 joueurs, et une
+  2e recherche (Young Guns, auto, patch, /99, PSA 10) de ces joueurs, mise en premier (tests/test_radar_equipe_bons.py).
+  Au cell, « Mon radar » lit d'abord le profil frais du serveur.
+
+## p175 — 1er déc 2026 · la page Hockey et les comparaisons Card Ladder / Market Movers
+- Mathieu : « on est très, très NHL : le sport le plus avancé de l'app ; aucune app n'est avancée côté hockey » ; « une lettre pour
+  savoir vite si une carte vaut la peine, même si on n'est pas tout le temps dans le hobby » ; « quand le monde tape Card Ladder ou
+  Market Movers, on doit sortir aussi » ; « oui pour la page hockey aussi ».
+- /hockey (ui/site_hockey.html) : la saison LNH dans la lettre, les échanges, les chances de séries, les Young Guns, les sets
+  cultes, Mon radar par équipe ; la lettre pour celui qui revient dans le hobby. Aucun prix, aucun chiffre nouveau.
+- /vs/card-ladder, /vs/market-movers (server.COMPARAISONS, page_vs) : un tableau SlabCoach / eux. Ce qu'on dit d'eux vient de leur
+  fiche App Store US lue le 1er déc 2026 (lien sur la page) : Card Ladder Pro 19,99 $ US/mois, Market Movers 9,99 à 49,99 $ US/mois,
+  anglais seulement, aucune lettre ni le hockey sur leur fiche. Leurs forces sont dites (historique des ventes, indices ; prix,
+  ratios, Deals « Great Deal »). « Marque de son propriétaire ; SlabCoach n'y est pas affilié. » À RELIRE quand leurs prix changent.
+- « Hockey » dans le menu (ordi et cell), le pied de page (qui passe à la ligne au cell : les liens étaient coupés) et le plan du
+  site ; « Hockey · les autres sports bientôt » de l'accueil mène à /hockey. Au cell, le tableau de comparaison en cartes.
+- Mathieu, 11 h 02 : « pas mettre directement [ce concurrent] : on ne doit pas nommer direct le compétiteur ». La page de comparaison
+  du concurrent hockey canadien est retirée avant d'être publiée ; son nom n'apparaît nulle part sur le site (tests/test_site_hockey_vs.py).
+- Titre de /hockey : « Les cartes de hockey, en une lettre. » (Mathieu : « L'app des cartes de hockey. Pour vrai. », c'est bizarre).
+  Chaque page vs lie les autres ; /hockey lie les deux.
+
+## p176 — 1er déc 2026 · le comparateur de prix des boîtes (Pro)
+- Mathieu : « démolir [le concurrent hockey], c'est offrir tout ce qu'il offre, en beaucoup mieux, et plus encore » ; leur cœur =
+  le prix des boîtes scellées dans des dizaines de magasins. Choix : « Comparateur de boîtes », puis « Pro ».
+- boites_prix.py : 8 magasins canadiens sur Shopify (MAGASINS : Gamebreakers, HPW, Cardboard Memories, Rémi Card Trader,
+  La Pioche, Shopville, AC Games, Wizard's Tower ; à compléter). Leur recherche publique (/search/suggest.json), une par produit
+  du catalogue et par magasin, une seconde entre deux appels, aux 12 h (boucle de server.py). Le bon produit : saison + mots du
+  set (le plus précis gagne), une BOÎTE HOBBY (pas case, pack, blaster, tin, holiday, place de break). Une fiche à plusieurs
+  formats : la variante « Box » lue dans la fiche. Prix aberrants (hors ½ à 2× la médiane) écartés avant de choisir l'offre
+  de chaque magasin ; un lien qui sort du site du magasin est écarté. Fichier : DONNEES/boites_prix.json.
+- Api.boites_prix(produit_id) : Pro (essai compris) et admin ; en Gratuit, seulement le nombre de magasins (verrou → feuillePro('boites')).
+  Prix des magasins (pas d'eBay) : la licence eBay ne s'applique pas. + le verdict de la boîte (ouvrir / garder scellée) du catalogue.
+- Breaks : une ligne « Meilleur prix 150 $ · Gamebreakers · 4 magasins › » sous le produit ; la feuille : meilleur prix, écart
+  avec le prix habituel des magasins, verdict, chaque magasin (stock, lien), « avant taxes et livraison ; SlabCoach ne touche rien ».
+- À venir : alertes de baisse sous un prix, une page publique des prix des boîtes (Google), plus de magasins.
+- Baisse de prix eBay (sélection, « % ») : « une loading bar un peu plus sexy » (11 h 29). progEbayHtml / progEbayCarte /
+  progEbayAvance : le gros compte holo « 19 / 43 », le %, une barre holo qui avance d'un cran par annonce (reflet qui passe),
+  la carte en cours (photo, nom, ancien → nouveau prix), « ✓ 18 mises à jour · ✕ 1 refusée », puis « C'est fait » et la barre
+  pleine 0,65 s avant de fermer. Mouvement réduit respecté.
+- « Le loading arrête quand je sors de l'application » (11 h 32) : la baisse en lot tournait dans l'app (iOS la met en pause).
+  Api.ebay_prix_lancer(items) lance un fil sur le SERVEUR (contexte du compte copié), Api.ebay_prix_suivi(id) dit où il en est ;
+  l'app lit aux 700 ms (au retour, la barre saute à la vraie place) ; un lot par compte ; gardé 1 h après la fin ; écriture
+  eBay + geste lourd dans server.py (tests/test_prix_lot_serveur.py).
+- « 4 refusés : le prix est plus bas que la limite d'acceptation des offres ; il faut changer cette limite automatiquement et
+  l'enlever, c'est plus simple » (11 h 33) : quand un seuil d'offres bloque un prix, les seuils (acceptation ET refus
+  automatiques) sont RETIRÉS (Trading : DeletedField ; Inventory API : bestOfferTerms sans les seuils) ; les offres restent
+  permises. Avant (21 nov) : ils baissaient dans la même proportion. L'erreur d'eBay en français est reconnue aussi
+  (« refus automatique », « acceptation automatique », « meilleure offre ») : c'est sans doute pourquoi les 4 passaient à côté.
+  Les refus restants s'affichent à la fin, carte par carte, avec la raison d'eBay.

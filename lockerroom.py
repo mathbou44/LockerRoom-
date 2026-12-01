@@ -1831,6 +1831,25 @@ class Api:
     # -- catalogue (cle en main) -------------------------------------------------------------
     _EV_CACHE = {}
 
+    # 1er dec 2026 (Mathieu : « offrir tout ce que [le concurrent] offre, en mieux » ; « Pro ») : le prix d'une boite hobby dans les
+    # magasins canadiens (boites_prix.py), le meilleur d'abord, avec le verdict de la boite (ouvrir ou garder scellee). Reserve
+    # au Pro (essai compris) et a l'admin ; en Gratuit, seulement combien de magasins l'ont (pour donner le gout).
+    def boites_prix(self, produit_id):
+        import boites_prix as _bp
+        import forfaits
+        pid = str(produit_id or "")[:120]
+        r = _bp.pour(pid)
+        if not r:
+            return {"ok": True, "offres": [], "n": 0}
+        if not (forfaits.est_pro() or self._est_admin()):
+            return {"ok": True, "verrou": True, "n": r["n"]}
+        ouv = None
+        try:
+            ouv = next((p.get("ouvrir") for p in (self.catalogue_liste() or {}).get("produits") or [] if p.get("id") == pid), None)
+        except Exception:
+            ouv = None
+        return {"ok": True, **r, "ouvrir": ouv}
+
     def catalogue_liste(self):
         """Produits du catalogue + valeur attendue par boite (algo SlabCoach)."""
         ajouts = catalogue.dossier_ajouts()
@@ -8018,6 +8037,65 @@ class Api:
             res = list(ex.map(lambda j: j[0].run(un, j[1]), taches))
         return {"ok": True, "faits": sum(1 for r in res if r["ok"]), "resultats": res}
 
+    # 1er dec 2026 (Mathieu : « le loading arrete quand je sors de l'application ; je reviens, il est encore a la meme place ») : la
+    # boucle tournait dans l'app (iOS la met en pause en arriere-plan). Le serveur fait maintenant le travail : l'app lance le lot,
+    # puis lit ou il en est ; il continue meme app fermee. Un lot par compte a la fois ; garde 1 h en memoire apres la fin.
+    _LOTS_PRIX = {}
+    _LOTS_PRIX_VERROU = threading.Lock()
+
+    def ebay_prix_lancer(self, items):
+        import contextvars
+        import secrets
+        lst = []
+        for x in (items or [])[:300]:
+            if not isinstance(x, dict):
+                continue
+            iid, p = str(x.get("item_number") or "").strip()[:30], _float(x.get("prix"))
+            if iid and p and p > 0:
+                lst.append((iid, round(p, 2)))
+        if not lst:
+            return {"ok": False, "erreur": "Aucun prix à changer"}
+        qui = str(comptes.courant() if comptes.MULTI else "local")
+        with Api._LOTS_PRIX_VERROU:
+            maint = time.time()
+            for k in [k for k, v in Api._LOTS_PRIX.items() if v["fini_le"] and maint - v["fini_le"] > 3600]:
+                Api._LOTS_PRIX.pop(k, None)
+            cours = next((k for k, v in Api._LOTS_PRIX.items() if v["qui"] == qui and not v["fini_le"]), None)
+            if cours:
+                return {"ok": True, "id": cours, "deja": True}
+            jid = secrets.token_urlsafe(9)
+            L = Api._LOTS_PRIX[jid] = {"qui": qui, "n": len(lst), "ok": 0, "ko": 0, "i": 0, "item": None, "fini_le": None,
+                                       "refus": [], "debut": maint}
+
+        def travail():
+            for k, (iid, p) in enumerate(lst):
+                L["i"], L["item"] = k, iid
+                try:
+                    r = self.ebay_changer_prix(iid, p)
+                except Exception as e:                   # jamais une erreur muette
+                    r = {"ok": False, "erreur": f"{type(e).__name__} : {e}"}
+                if r.get("ok"):
+                    L["ok"] += 1
+                else:
+                    L["ko"] += 1
+                    L["refus"].append({"item_number": iid, "erreur": str(r.get("erreur") or "eBay")[:160]})
+            L["item"], L["fini_le"] = None, time.time()
+
+        ctx = contextvars.copy_context()                  # le compte de l'utilisateur suit le travail
+        threading.Thread(target=lambda: ctx.run(travail), daemon=True, name="ebay-prix-lot").start()
+        return {"ok": True, "id": jid, "n": len(lst)}
+
+    def ebay_prix_suivi(self, jid=None):
+        qui = str(comptes.courant() if comptes.MULTI else "local")
+        with Api._LOTS_PRIX_VERROU:
+            L = Api._LOTS_PRIX.get(str(jid or ""))
+            if L is None and not jid:
+                L = next((v for v in sorted(Api._LOTS_PRIX.values(), key=lambda v: -v["debut"]) if v["qui"] == qui), None)
+            if not L or L["qui"] != qui:
+                return {"ok": False, "inconnu": True}
+            return {"ok": True, "n": L["n"], "faits": L["ok"], "refuses": L["ko"], "item": L["item"], "fini": bool(L["fini_le"]),
+                    "refus": L["refus"][-20:]}
+
     def ebay_miser(self, item_id, montant):
         """Mise MAXIMUM sur une enchere. Un tap = une mise ; jamais programmee ni automatique."""
         return self._ecrire_ebay("miser", item_id, montant)
@@ -9259,20 +9337,36 @@ class Api:
         out.sort(key=lambda x: (0, str(x.get("fin") or "")) if x["encan"] else (1, ""))
         return out[:limite]
 
+    # 1er dec 2026 (Mathieu : « j'ai mis les Rangers, ca sort aucune carte ; Lafreniere, Gabe Perreault ? ») : une equipe, c'etait
+    # UNE recherche des annonces les plus recentes de 5 joueurs (des cartes de base, notees C ou D : rien a B+), sans le filtre
+    # hockey (« Rangers » ramenait aussi les Rangers du Texas). Maintenant : hockey seulement, 8 joueurs, et une 2e recherche des
+    # cartes qui valent la peine (Young Guns, autos, patchs, numerotees, gradees) de ces joueurs, la ou se trouvent les B+ et mieux.
+    EQUIPE_MOTS_BONS = ("young guns", "auto", "patch", "/99", "psa 10")
+
     def _radar_annonces_equipe(self, eq, coll, pmin, pmax, limite):
         import cartes_match
-        joueurs = self._joueurs_equipe(eq["abrev"])
+        joueurs = self._joueurs_equipe(eq["abrev"], 8)
         noms = [eq["surnom"]] + [j.split()[-1].lower() for j in joueurs]
         grp = "(" + ", ".join(dict.fromkeys(noms)) + ")"
         mots = list(dict.fromkeys(m for k in (coll or []) for m in self.RADAR_MOTS.get(k, ())))
         q = (grp + (" (" + ", ".join(mots) + ")" if mots else ""))[:100]
+        asp = self.SPORT_ASPECT.get("hockey")
+        bons = " (" + ", ".join(self.EQUIPE_MOTS_BONS) + ")"
+        nj = []
+        for j in [j.split()[-1].lower() for j in joueurs]:
+            if len("(" + ", ".join(nj + [j]) + ")" + bons) > 100:
+                break
+            nj.append(j)
+        q2 = ("(" + ", ".join(nj) + ")" + bons) if nj and not mots else None
         res = []
-        for ench in (False, True):
+        for q_, ench in ((q, False), (q, True)) + (((q2, False), (q2, True)) if q2 else ()):
             try:
-                res += ebay_compte.rechercher(q, categorie=CATEGORIE_CARTES, limite=100 if ench else 200, fond=False, encheres=ench,
-                                              recentes=not ench, prix_max=pmax, prix_min=pmin, pays=self._pays_radar()) or []
+                res += ebay_compte.rechercher(q_, categorie=CATEGORIE_CARTES, limite=100 if ench else 200, fond=False, encheres=ench,
+                                              recentes=not ench, prix_max=pmax, prix_min=pmin, aspects=asp, pays=self._pays_radar()) or []
             except TypeError:
                 pass
+            except Exception as e:
+                print("Radar equipe : " + repr(e)[:160], flush=True)
         maint = time.time()
         vus, out = set(), []
         for x in res:
@@ -9299,7 +9393,10 @@ class Api:
                         "encan": bool(x.get("encan")), "fin": x.get("fin"), "mises": x.get("mises"), "joueur": qui or None,
                         "equipe": eq["nom"], "lieu": x.get("lieu"), **_vendeur_info(x)})
         out.sort(key=lambda x: (0, str(x.get("fin") or "")) if x["encan"] else (1, ""))
-        return out[:limite]
+        # les cartes des bonnes recherches d'abord (sinon la limite les coupait derriere les cartes de base)
+        bon = lambda x: any(m in cartes_match.norm(x["titre"]) for m in ("young guns", "auto", "patch", "psa 10", "/99", "/25", "/10"))
+        out.sort(key=lambda x: 0 if bon(x) else 1)
+        return out[:limite * 2 if q2 else limite]
 
     _TEND_IQ = {"le": 0.0, "v": None}
 

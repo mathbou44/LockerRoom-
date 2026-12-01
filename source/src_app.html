@@ -7723,6 +7723,31 @@ html body .md-barre .md-glow.rv > .md-g-eng:focus-visible{outline:2px solid var(
 @media (min-width:1100px) and (min-height:640px){ html:not(.tel-large) body .tete-fixe .md-barre .md-glow.rv{min-width:290px; flex:none}
   html:not(.tel-large) body .tete-fixe .md-barre .md-glow.rv .rv-seg span{font-size:15px !important; letter-spacing:.07em !important} html:not(.tel-large) body .tete-fixe .md-glow.rv .rv-seg button{padding:0 10px} }
 .rv-vide{text-align:center} .rv-vide-b{display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:14px}
+/* 1er dec 2026 : le prix de la boite dans les magasins (Breaks) */
+.ana-px{display:flex; align-items:center; gap:8px; width:100%; margin:8px 0 0; padding:10px 12px; border-radius:14px; border:1px solid var(--ligne); background:rgba(255,255,255,.03); color:var(--texte); font:500 14px var(--f-txt, inherit); text-align:left; cursor:pointer}
+.ana-px svg{flex:none; width:17px; height:17px; fill:none; stroke:#9FE6D2; stroke-width:1.9; stroke-linejoin:round} .ana-px span{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .ana-px i{font-style:normal; color:var(--doux)} .ana-px small{flex:none; color:var(--doux); font-size:12.5px} .ana-px .badge-f{flex:none}
+.bx-tete{display:flex; flex-direction:column; gap:2px; margin:4px 0 10px} .bx-tete span{font-size:13px; color:var(--doux)} .bx-tete b{font:800 34px/1 var(--f-cond)} .bx-tete small{color:var(--doux); font-size:13px}
+.bx-vd{display:flex; align-items:center; gap:8px; margin:0 0 12px} .bx-vd small{color:var(--doux); font-size:12.5px}
+.bx-l{display:flex; flex-direction:column; gap:6px} .bx-o{display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:12px; border:1px solid var(--ligne); color:var(--texte); text-decoration:none}
+.bx-o > span{flex:1; display:flex; flex-direction:column} .bx-o small{color:var(--doux); font-size:12px} .bx-o.epuise{opacity:.55} .bx-o svg{width:14px; height:14px}
+/* 1er dec 2026 : la barre des mises a jour eBay */
+.pe{padding:4px 0 6px} .pe-t{display:flex; align-items:baseline; justify-content:space-between; gap:10px} .pe-t span{font:800 22px var(--f-cond); letter-spacing:.02em} .pe-t small{color:var(--doux); font-size:13px}
+.pe-n{display:flex; align-items:baseline; gap:6px; margin:14px 0 10px} .pe-n b{font:900 56px/0.9 var(--f-cond); background:linear-gradient(90deg,var(--h1,#9FE6D2),var(--h2,#B9BEFF),var(--h3,#F2B3D6),var(--h4,#F1D58E)); -webkit-background-clip:text; background-clip:text; color:transparent; font-variant-numeric:tabular-nums}
+.pe-n span{font:700 22px var(--f-cond); color:var(--doux)} .pe-n em{margin-left:auto; font:700 16px var(--f-cond); font-style:normal; color:var(--doux); font-variant-numeric:tabular-nums}
+.pe-b{position:relative; height:12px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden}
+.pe-b i{position:absolute; inset:0 auto 0 0; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--h1,#9FE6D2),var(--h2,#B9BEFF),var(--h3,#F2B3D6),var(--h4,#F1D58E),var(--h1,#9FE6D2)); background-size:200% 100%; animation:rq-reflet 2.4s linear infinite; transition:width .45s cubic-bezier(.2,.8,.2,1); box-shadow:0 0 18px color-mix(in srgb, var(--h2,#B9BEFF) 60%, transparent)}
+.pe-b i::after{content:''; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%); background-size:220% 100%; animation:pe-lueur 1.4s ease-in-out infinite}
+@keyframes pe-lueur{from{background-position:120% 0} to{background-position:-120% 0}}
+.pe-c{display:flex; align-items:center; gap:12px; min-height:64px; margin-top:16px; padding:10px 12px; border-radius:14px; border:1px solid var(--ligne); background:rgba(255,255,255,.03)}
+.pe-c img, .pe-c .pe-ph{flex:none; width:40px; height:54px; border-radius:6px; object-fit:cover; display:grid; place-items:center; background:var(--carte)} .pe-c .pe-ph svg{width:22px; height:22px}
+.pe-c > span:last-child{display:flex; flex-direction:column; min-width:0} .pe-c b{white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .pe-c small{color:var(--doux); font-size:13px; font-variant-numeric:tabular-nums}
+.pe-c.pe-in{animation:pe-in .35s ease-out} @keyframes pe-in{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+.pe-s{display:flex; gap:14px; margin-top:10px; font-size:13.5px} .pe-s .ok{color:#9FE6D2} .pe-s .ko{color:#F2A3A3}
+.pe-ok-g{flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font:900 20px var(--f-cond); color:#0B0B0E; background:linear-gradient(135deg,var(--h1,#9FE6D2),var(--h2,#B9BEFF)); animation:pe-in .35s ease-out}
+.pe.fini .pe-b i{animation:none; background-position:0 0}
+.pe-r{margin-top:14px; display:flex; flex-direction:column; gap:8px} .pe-r > b{font:700 13px var(--f-cond); letter-spacing:.12em; text-transform:uppercase; color:#F2A3A3}
+.pe-r > div{display:flex; flex-direction:column; padding:9px 11px; border-radius:12px; background:rgba(242,163,163,.06); border:1px solid rgba(242,163,163,.18)} .pe-r small{color:var(--doux); font-size:12.5px}
+@media (prefers-reduced-motion:reduce){ .pe-b i, .pe-b i::after, .pe-c.pe-in, .pe-ok-g{animation:none} .pe-b i{transition:none} }
 </style>
 <script>
 
@@ -12288,6 +12313,7 @@ async function feuillePro(raison){
     radar_semaine: tt('Tu as utilisé tes recherches gratuites de la semaine dans le Radar.', 'You used your free Radar searches this week.'),
     repere: tt('Le repère prix sur toutes tes cartes est une fonction Pro.', 'The price check on all your cards is a Pro feature.'),
     deals: tt('Tous les deals sont dans le Pro.', 'All deals are in Pro.'),
+    boites: tt('Le prix de la boîte dans chaque magasin, le stock et si elle vaut la peine : dans le Pro.', 'The box price in every store, stock, and whether it’s worth it: in Pro.'),
     tendances: tt('Les plus gros mouvements de chaque liste sont dans le Pro. En Gratuit : les 5 derniers.', 'The biggest moves in each list are in Pro. Free: the last 5.'),
     radar: tt('Les meilleures cartes de ton Radar t’attendent : débloque-les toutes avec le Pro.', 'The best cards in your Radar are waiting: unlock them all with Pro.'), offres_jour: tt('Tes offres gratuites du jour sont envoyées. En Pro, c’est illimité.', 'Your free offers for today are sent. Pro is unlimited.'), prix_auto: tt('Le mode Auto des prix fait partie de Pro.', 'Auto pricing is part of Pro.'), breaks: tt('L’analyse de tous les produits est dans le Pro.', 'Analysis of every product is in Pro.'), comps: tt('Les dernières ventes et la médiane de chaque carte scannée sont dans le Pro.', 'The latest sales and median of every card you scan are in Pro.')}[raison] || '';
   ouvrirFeuille(`<div class="pro-tete"><span class="badge-f pro grand">✦ PRO</span>
@@ -13942,6 +13968,28 @@ function feuilleReglagesAna(r, vendeur){
     A.boites = n0; anaSauver(); fermerFeuille(); rendreAnalyse();
   };
 }
+// 1er dec 2026 (Mathieu : « offrir tout ce que [le concurrent] offre, en beaucoup mieux, et plus encore » ; « Pro ») : le prix de la
+// boite hobby dans les magasins canadiens, sur une ligne sous le produit ; un toucher : tous les magasins, le stock, le lien, et
+// ce que les autres n'ont pas : si la boite vaut la peine (ouvrir ou garder scellee). En Gratuit : combien de magasins, et le Pro.
+async function prixBoiteMagasins(pid, z){
+  const r = await API.boites_prix(pid).catch(() => null);
+  if (!r || !r.ok || !r.n || !z.isConnected || $('#an-px', z)) return;
+  const res = $('#an-res', z); if (!res) return;
+  const ic = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg>';
+  res.insertAdjacentHTML('afterend', r.verrou
+    ? `<button class="ana-px" id="an-px">${ic}<span>${tt(`Prix de la boîte dans ${r.n} magasin${r.n > 1 ? 's' : ''}`, `Box price in ${r.n} store${r.n > 1 ? 's' : ''}`)}</span><span class="badge-f pro">✦ PRO</span></button>`
+    : `<button class="ana-px" id="an-px">${ic}<span>${tt('Meilleur prix', 'Best price')} <b>${argent(r.meilleur.prix, 0)}</b> · ${esc(r.meilleur.magasin_nom)}</span>${r.n > 1 ? `<small>${r.n} ${tt('magasins', 'stores')}</small>` : ''}<i>›</i></button>`);
+  $('#an-px', z).onclick = () => { vibrer(); if (r.verrou) return feuillePro('boites'); feuilleBoitesMagasins(r); };
+}
+function feuilleBoitesMagasins(r){
+  const ouv = r.ouvrir, vd = ouv && ouv.verdict === 'ouvrir' ? [tt('Vaut la peine d’ouvrir', 'Worth opening'), 'vert'] : ouv && ouv.verdict === 'garder' ? [tt('Vaut plus scellée', 'Worth more sealed'), 'or'] : ouv ? [tt('Neutre : ni gain ni perte à l’ouvrir', 'Even: no gain or loss opening it'), ''] : null;
+  const quand = r.le ? new Date(r.le * 1000).toLocaleString(LOC(), {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+  ouvrirFeuille(`<h3>${tt('Où acheter la boîte', 'Where to buy the box')}</h3>
+    <div class="bx-tete"><span>${tt('Meilleur prix', 'Best price')}</span><b>${argent(r.meilleur.prix, 2)}</b><small>${esc(r.meilleur.magasin_nom)}${r.sous_mediane > 0 ? ' · ' + tt(`${argent(r.sous_mediane, 0)} sous le prix habituel des magasins`, `${argent(r.sous_mediane, 0)} below the usual store price`) : ''}</small></div>
+    ${vd ? `<div class="bx-vd">${capsule(vd[0], vd[1])}<small>${tt('selon la valeur de ce que la boîte contient', 'based on the value of what the box holds')}</small></div>` : ''}
+    <div class="bx-l">${r.offres.map(o => `<a class="bx-o${o.dispo ? '' : ' epuise'}" href="${esc(o.url)}" target="_blank" rel="noopener"><span><b>${esc(o.magasin_nom)}</b><small>${o.dispo ? tt('En stock', 'In stock') : tt('Épuisé', 'Sold out')}</small></span><b>${argent(o.prix, 2)}</b>${EXT}</a>`).join('')}</div>
+    <div class="sous" style="margin-top:10px">${tt(`Prix affichés par les magasins, avant taxes et livraison${quand ? ' · lus le ' + quand : ''}. SlabCoach ne touche rien sur ces achats.`, `Prices shown by the stores, before tax and shipping${quand ? ' · read ' + quand : ''}. SlabCoach earns nothing on these purchases.`)}</div>`);
+}
 async function rendreAnalyse(){
   const z = $('#an-z'), A = S.ana, vendeur = breakVendeur();
   const zr_ = $('#an-rech'); if (zr_) zr_.innerHTML = '';
@@ -14081,6 +14129,7 @@ async function rendreAnalyse(){
   // 16 nov 2026 (Mathieu : « pourquoi encore autant de texte dans les breaks ? mettre un ? ou une ampoule ») : le bandeau
   // « nouveau produit » et l'explication du classement vivent derriere l'ampoule (un point dessus s'il y a un avertissement)
   z.innerHTML = tete + corps;
+  prixBoiteMagasins(P.id, z);
   // 20 nov 2026 (Mathieu : « il devrait rester tout l'entete ») : le produit, Joueurs/Equipes et la recherche restent fixes eux
   // aussi, sous « J'achete / Je fais un break » ; seule la liste defile
   { const sl = $(':scope > .score-liste', z); if (sl) { const fx = document.createElement('div'); fx.className = 'an-fixe';
@@ -18909,6 +18958,46 @@ function barreSelInv(){
 // 27 nov 2026, 21 h 13 (Mathieu : « une option rapide et clean pour appliquer un % de reduction sur les cartes selectionnees ») : les
 // cartes choisies qui sont en vente sur eBay : -5, -10, -15 ou -20 % ; un exemple et une confirmation, puis chaque annonce est mise a
 // jour (ebay_changer_prix : eBay ET la carte) ; rien ne change sur une annonce qu'eBay refuse
+// 1er dec 2026 (Mathieu : « une loading bar un peu plus sexy quand on envoie une liste de prix a modifier a eBay ») : le gros compte,
+// une barre holo qui avance pour vrai (une annonce = un cran), la carte en cours (sa photo, son nom, l'ancien et le nouveau prix),
+// les reussites et les refus ; a la fin, la barre pleine et un crochet
+function progEbayHtml(n, quoi){
+  return `<div class="pe" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="0" id="pe">
+    <div class="pe-t"><span>${tt('Mise à jour sur eBay', 'Updating eBay')}</span>${quoi ? `<small>${esc(quoi)}</small>` : ''}</div>
+    <div class="pe-n"><b id="pe-k">0</b><span>/ ${n}</span><em id="pe-p">0 %</em></div>
+    <div class="pe-b"><i id="pe-i"></i></div>
+    <div class="pe-c" id="pe-c"></div>
+    <div class="pe-s"><span class="ok" id="pe-ok"></span><span class="ko" id="pe-ko"></span></div></div>`;
+}
+function progEbayCarte(c, ligne){
+  const z = $('#pe-c'); if (!z) return;
+  z.innerHTML = `${photoOk(c.photo) ? `<img src="${esc(photoNet(c.photo, 120))}" alt="">` : `<span class="pe-ph">${SVG_CARTE}</span>`}
+    <span><b>${esc(c.joueur || titreCourt(c.titre) || tt('Carte', 'Card'))}</b><small>${esc(ligne || '')}</small></span>`;
+  z.classList.remove('pe-in'); void z.offsetWidth; z.classList.add('pe-in');
+}
+function progEbayAvance(ok, ko, n){
+  const k = ok + ko, pct = Math.round(100 * k / Math.max(1, n));
+  const i = $('#pe-i'); if (i) i.style.width = pct + '%';
+  const e = $('#pe-k'); if (e) e.textContent = k; const pp = $('#pe-p'); if (pp) pp.textContent = pct + ' %';
+  const a = $('#pe-ok'); if (a) a.textContent = ok ? '✓ ' + ok + ' ' + tt(ok > 1 ? 'mises à jour' : 'mise à jour', 'updated') : '';
+  const b = $('#pe-ko'); if (b) b.textContent = ko ? '✕ ' + ko + ' ' + tt(ko > 1 ? 'refusées' : 'refusée', 'refused') : '';
+  const z = $('#pe'); if (z) { z.setAttribute('aria-valuenow', k); if (k >= n) { z.classList.add('fini'); const c = $('#pe-c'); if (c) c.innerHTML = `<span class="pe-ok-g">✓</span><span><b>${tt('C’est fait', 'Done')}</b><small>${tt(`${ok} annonce${ok > 1 ? 's' : ''} à jour sur eBay`, `${ok} listing${ok > 1 ? 's' : ''} updated on eBay`)}</small></span>`; } }
+}
+// lit l'avancement du lot sur le serveur jusqu'a la fin (aux 700 ms ; au retour de l'arriere-plan, la barre saute a la vraie place)
+async function suivreLotPrix(id, n, carteDe){
+  let der = null, vu = null;
+  for (;;) {
+    const r = await API.ebay_prix_suivi(id).catch(() => null);
+    if (r && r.inconnu) return der || {faits: 0, refuses: 0, fini: true};
+    if (r && r.ok) {
+      der = r;
+      if (r.item && r.item !== vu) { vu = r.item; const cc = carteDe(r.item); if (cc) progEbayCarte(cc[0], cc[1]); }
+      progEbayAvance(r.faits, r.refuses, n);
+      if (r.fini) return r;
+    }
+    await new Promise(r_ => setTimeout(r_, 700));
+  }
+}
 async function feuilleBaisse(cartes){
   const L_ = cartes.filter(c => nb(c.prix_demande) > 0); if (!L_.length) { toast(tt('Aucune carte sur eBay avec un prix', 'No card on eBay with a price'), 2500); return; }
   const neuf = (x, p) => { const v = x * (1 - p); return Math.max(0.99, v >= 10 ? Math.round(v) : Math.round(v * 100) / 100); };
@@ -18919,14 +19008,24 @@ async function feuilleBaisse(cartes){
     const p = +b.dataset.bx / 100, x0 = L_[0], a = nb(x0.prix_demande);
     if (!await confirmer(tt(`Baisser ${L_.length} prix de ${b.dataset.bx} % ?`, `Lower ${L_.length} prices by ${b.dataset.bx}%?`),
       tt(`Par exemple ${argent(a, a < 10 ? 2 : 0)} → ${argent(neuf(a, p), a < 10 ? 2 : 0)}. Les annonces eBay sont mises à jour.`, `For example ${argent(a, a < 10 ? 2 : 0)} → ${argent(neuf(a, p), a < 10 ? 2 : 0)}. The eBay listings are updated.`), tt('Baisser', 'Lower'))) return;
-    let ok = 0, ko = 0;
-    ouvrirFeuille(`<h3>${tt('Mise à jour sur eBay…', 'Updating eBay…')}</h3><p class="sous" id="bx-av">0 / ${L_.length}</p>`);
-    for (const c of L_) {
-      const r = await API.ebay_changer_prix(c.item_number, neuf(nb(c.prix_demande), p)).catch(e => ({ok: false, erreur: e.message}));
-      if (r && r.ok) ok++; else ko++;
-      const av = $('#bx-av'); if (av) av.textContent = `${ok + ko} / ${L_.length}`;
+    // 1er dec 2026 : le SERVEUR fait la mise a jour (elle continue si l'app passe en arriere-plan ou se ferme) ; l'app lit ou il en est
+    const items = L_.map(c => ({item_number: c.item_number, prix: neuf(nb(c.prix_demande), p)}));
+    const parItem = Object.fromEntries(L_.map(c => [String(c.item_number), c]));
+    const ln = await API.ebay_prix_lancer(items).catch(e => ({ok: false, erreur: e.message}));
+    if (!ln || !ln.ok) { toast(esc((ln && ln.erreur) || tt('eBay ne répond pas : réessaie', 'eBay isn’t answering: try again')), 3500); return; }
+    ouvrirFeuille(progEbayHtml(L_.length, tt(`Baisse de ${b.dataset.bx} %`, `${b.dataset.bx}% off`)));
+    const fin = await suivreLotPrix(ln.id, L_.length, (it) => { const c = parItem[String(it)]; if (!c) return null;
+      const v0 = nb(c.prix_demande), v1 = neuf(v0, p); return [c, `${argent(v0, v0 < 10 ? 2 : 0)} → ${argent(v1, v1 < 10 ? 2 : 0)}`]; });
+    const ok = fin.faits || 0, ko = fin.refuses || 0;
+    // 1er dec 2026 (Mathieu : « reste a savoir pourquoi il y en a 4 qui ont ete refuses ») : les refus restent a l'ecran, carte par
+    // carte, avec la raison donnee par eBay ; sans refus, la fenetre se ferme seule
+    if (ko && $('#pe')) {
+      $('#pe').insertAdjacentHTML('beforeend', `<div class="pe-r"><b>${tt('Refusées par eBay', 'Refused by eBay')}</b>${(fin.refus || []).map(x => { const c = parItem[String(x.item_number)] || {};
+        return `<div><span>${esc(c.joueur || titreCourt(c.titre) || x.item_number)}</span><small>${esc(x.erreur || '')}</small></div>`; }).join('')}</div>`);
+      MEMO.clear(); S.selInv = null; chargerInventaire(); return;
     }
-    fermerFeuille(); MEMO.clear();
+    await new Promise(r_ => setTimeout(r_, 650));             // la barre pleine et le crochet, un instant
+    if ($('#pe')) fermerFeuille(); MEMO.clear();
     toast(ko ? tt(`${ok} prix baissés · ${ko} refusés par eBay (rien n’a changé pour eux)`, `${ok} prices lowered · ${ko} refused by eBay (unchanged)`) : tt(`${ok} prix baissés`, `${ok} prices lowered`), 4500);
     S.selInv = null; chargerInventaire();
   });
@@ -24065,7 +24164,7 @@ async function vueMesDeals(z, frais){
         S.mdAttente = RQ === 'en';
         const mots = q.split(/\s+/); l = [...tous.values()].filter(x => (!S.mdF || x._g.has(S.mdF) || x.recherche) && !(sans0 && x.encan && +x.mises === 0 && x.mises != null) && !x.contredit).filter(x => { const t = sa((x.joueur_n || '') + ' ' + (x.joueur || '') + ' ' + (x.titre || '')); return mots.every(m => t.includes(m)); }); } }
     // 1er dec 2026 : l'onglet « Mon radar » : seulement ses joueurs et ses equipes, B+ et mieux
-    const RV = radarVue(S.dealsProfil || r.profil), CR = choixRadar(S.dealsProfil && (S.dealsProfil.favoris || []).length ? S.dealsProfil : (r.profil || S.dealsProfil));
+    const RV = radarVue(S.dealsProfil || r.profil), CR = choixRadar(r.profil && (r.profil.favoris || []).length ? r.profil : S.dealsProfil);   // le profil frais du serveur d'abord
     if (RV === 'moi') l = l.filter(x => x.score != null && x.score >= RV_MIN && dansMonRadar(x, CR));
     const fin_ = (x) => x.encan && x.fin ? Date.parse(x.fin) : 9e15;
     l.sort(S.mdTri === 'ecart' ? (a, b) => ((a.admin_vendu || {}).ecart_pct ?? 999) - ((b.admin_vendu || {}).ecart_pct ?? 999) : S.mdTri === 'fin' ? (a, b) => fin_(a) - fin_(b) : S.mdTri === 'prix' ? (a, b) => (a.total || 0) - (b.total || 0)

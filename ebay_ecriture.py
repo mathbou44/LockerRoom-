@@ -183,7 +183,11 @@ def changer_prix(item_id, prix):
 # the Buy It Now price ; il faut baisser la limite d'acceptation automatique en meme temps ») : quand eBay refuse un prix a cause
 # des seuils d'offres, on lit ces seuils, on les baisse dans la MEME proportion que le prix (refus auto 70 % reste 70 %), et on
 # envoie le tout ensemble.
-_RE_OFFRES = re.compile(r"auto.?decline|auto.?accept|best ?offer", re.I)
+# 1er dec 2026 (Mathieu, une baisse de 10 % : « 4 refuses : le prix est plus bas que la limite d'acceptation des offres ; quand ca
+# arrive, il faut automatiquement changer cette limite pour que notre prix soit accepte, et enlever la limite d'acceptation
+# d'offre ; c'est plus simple comme ca ») : les seuils d'offres (acceptation et refus automatiques) qui bloquent un prix sont
+# RETIRES (les offres restent permises : on y repond a la main) ; et eBay repond parfois en francais (eBay Canada).
+_RE_OFFRES = re.compile(r"auto.?decline|auto.?accept|best ?offer|refus automatique|acceptation automatique|meilleure offre|offre automatique", re.I)
 
 
 def seuils_offres(prix, ancien, auto, mini):
@@ -199,23 +203,13 @@ def seuils_offres(prix, ancien, auto, mini):
 
 
 def _prix_avec_offres(item_id, prix):
-    g = ebay_compte.trading("GetItem", f'<?xml version="1.0" encoding="utf-8"?><GetItemRequest xmlns="{NS}"><ItemID>{item_id}</ItemID>'
-                            "<OutputSelector>Item.StartPrice</OutputSelector><OutputSelector>Item.ListingDetails</OutputSelector></GetItemRequest>")
-
-    def nb(ch):
-        try:
-            return float(ebay_compte._txt(g, ch) or 0)
-        except ValueError:
-            return 0.0
-    ancien = nb("e:Item/e:StartPrice")
-    auto0, mini0 = nb("e:Item/e:ListingDetails/e:BestOfferAutoAcceptPrice"), nb("e:Item/e:ListingDetails/e:MinimumBestOfferPrice")
-    auto, mini = seuils_offres(prix, ancien, auto0, mini0)
-    det = ((f'<BestOfferAutoAcceptPrice currencyID="CAD">{auto:.2f}</BestOfferAutoAcceptPrice>' if auto > 0 else "")
-           + (f'<MinimumBestOfferPrice currencyID="CAD">{mini:.2f}</MinimumBestOfferPrice>' if mini > 0 else ""))
+    """Le prix, et les seuils d'offres retires (DeletedField) : eBay n'a plus de limite a comparer au nouveau prix."""
     r = ebay_compte.trading("ReviseFixedPriceItem", _requete("ReviseFixedPriceItem",
-        f"<Item><ItemID>{item_id}</ItemID><StartPrice>{prix:.2f}</StartPrice>" + (f"<ListingDetails>{det}</ListingDetails>" if det else "") + "</Item>"))
+        f"<Item><ItemID>{item_id}</ItemID><StartPrice>{prix:.2f}</StartPrice></Item>"
+        "<DeletedField>Item.ListingDetails.BestOfferAutoAcceptPrice</DeletedField>"
+        "<DeletedField>Item.ListingDetails.MinimumBestOfferPrice</DeletedField>"))
     return {"ok": True, "item_id": item_id, "prix": round(prix, 2), "avertissements": ebay_compte.avertissements(r),
-            "offres": {"auto": auto or None, "mini": mini or None}}
+            "offres": {"auto": None, "mini": None, "seuils_retires": True}}
 
 
 # 8 nov 2026 (Mathieu : « les cartes a retirer de mon inventaire devraient aussi se supprimer dans eBay ») : terminer une

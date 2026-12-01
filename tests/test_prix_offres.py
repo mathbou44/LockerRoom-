@@ -23,10 +23,21 @@ def faux(appel, corps, fond=False):
 ebay_compte.trading = faux
 ebay_moderne.changer_prix = lambda i, p: None
 r = E.changer_prix("257796099259", 10)
-assert r["ok"] and r["prix"] == 10 and r["offres"] == {"auto": 9.0, "mini": 7.0}, r
-assert [a[0] for a in APPELS] == ["ReviseInventoryStatus", "GetItem", "ReviseFixedPriceItem"]
+# 1er dec 2026 (Mathieu : « enlever la limite d'acceptation d'offre ; c'est plus simple ») : les seuils sont RETIRES
+assert r["ok"] and r["prix"] == 10 and r["offres"].get("seuils_retires"), r
+assert [a[0] for a in APPELS] == ["ReviseInventoryStatus", "ReviseFixedPriceItem"]
 x = APPELS[-1][1]
-assert "<StartPrice>10.00</StartPrice>" in x and ">9.00</BestOfferAutoAcceptPrice>" in x and ">7.00</MinimumBestOfferPrice>" in x
+assert "<StartPrice>10.00</StartPrice>" in x and "<DeletedField>Item.ListingDetails.BestOfferAutoAcceptPrice</DeletedField>" in x
+assert "<DeletedField>Item.ListingDetails.MinimumBestOfferPrice</DeletedField>" in x and x.index("</Item>") < x.index("<DeletedField>")
+# eBay Canada repond parfois en francais
+APPELS.clear()
+def faux_fr(appel, corps, fond=False):
+    APPELS.append((appel, corps))
+    if appel == "ReviseInventoryStatus":
+        raise RuntimeError("eBay a refusé : Le montant de refus automatique ne peut pas être supérieur ou égal au prix Achat immédiat.")
+    return ET.fromstring(f'<R xmlns="{NS}"><Ack>Success</Ack></R>')
+ebay_compte.trading = faux_fr
+assert E.changer_prix("257796099259", 10)["ok"] and APPELS[-1][0] == "ReviseFixedPriceItem"
 # une autre erreur d'eBay reste une erreur
 def faux2(appel, corps, fond=False):
     raise RuntimeError("eBay a refusé : Listing has ended.")
