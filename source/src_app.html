@@ -152,6 +152,16 @@ details.reglage summary::-webkit-details-marker{display:none}
 .charge{display:flex; justify-content:center; padding:40px}
 /* 28 oct 2026 (Mathieu : « le logo avec le C qui tourne autour du S pour le loading ») */
 .roue{position:relative; display:inline-block; width:30px; height:30px; flex-shrink:0; vertical-align:middle}
+/* 30 nov 2026 : « eBay connecté » plein écran, puis l'accueil */
+.ecran.eb-ok{min-height:calc(100vh - 220px); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px; padding:24px}
+.eb-ok-rond{width:96px; height:96px; border-radius:50%; display:grid; place-items:center; background:rgba(95,211,141,.12); margin-bottom:8px; animation:ebOk .45s cubic-bezier(.16,1,.3,1)}
+.eb-ok-rond svg{width:64px; height:64px; fill:none; stroke:var(--vert); stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round}
+.eb-ok-rond circle{opacity:.35} .eb-ok-rond path{stroke-dasharray:40; stroke-dashoffset:40; animation:ebTrait .5s .25s ease-out forwards}
+@keyframes ebOk{from{transform:scale(.6); opacity:0}} @keyframes ebTrait{to{stroke-dashoffset:0}}
+.eb-ok h2{margin:0; font-size:28px; font-weight:800} .eb-ok-c{margin:0; font-size:17px; color:var(--texte)}
+.eb-ok-l{display:flex; align-items:center; gap:10px; margin-top:14px; color:var(--doux); font-size:16px} .eb-ok-l .roue{width:18px; height:18px}
+.eb-ok-s{margin:6px 0 0; max-width:320px; color:var(--doux); font-size:14.5px; line-height:1.4}
+@media (prefers-reduced-motion:reduce){ .eb-ok-rond, .eb-ok-rond path{animation:none; stroke-dashoffset:0} }
 .logo-holo{position:relative; display:inline-block; width:28px; height:28px; flex-shrink:0; vertical-align:middle}
 .logo-holo .lh-c{position:absolute; inset:0; overflow:hidden; isolation:isolate;
   -webkit-mask:url(/logo_sc_c.svg) center/contain no-repeat; mask:url(/logo_sc_c.svg) center/contain no-repeat}
@@ -25201,11 +25211,27 @@ async function blocAppareils(){
   });
   $$('[data-relier-ebay]', z).forEach(a => a.onclick = (e) => { e.preventDefault(); const g = $('#g-ebay'); if (g) g.scrollIntoView({behavior: 'smooth', block: 'center'}); });
 }
+function ecranEbayOk(){
+  try { fermerFeuille(); } catch (e) {} try { popFermer(); } catch (e) {}
+  const st = API.ebay_statut().catch(() => null);
+  V().innerHTML = `<section class="ecran eb-ok" role="status" aria-live="polite">
+    <div class="eb-ok-rond"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+    <h2>${tt('eBay connecté', 'eBay connected')}</h2>
+    <p class="eb-ok-c" id="eb-ok-c">${tt('Ton compte est relié.', 'Your account is linked.')}</p>
+    <div class="eb-ok-l"><span class="roue"></span><span>${tt('On prépare ton accueil…', 'Getting your home ready…')}</span></div>
+    <p class="eb-ok-s">${tt('Tes annonces, tes ventes et tes achats arrivent en arrière-plan. Tu peux continuer pendant ce temps.', 'Your listings, sales and purchases are coming in the background. You can keep going meanwhile.')}</p>
+  </section>`;
+  vibrer();
+  st.then(r => { const c = $('#eb-ok-c'); if (c && r && r.compte) c.textContent = tt('Compte ', 'Account ') + r.compte + tt(' relié.', ' linked.'); });
+  suivrePremiereSynchro();
+  setTimeout(() => { if (document.querySelector('.eb-ok')) location.hash = '#accueil'; }, 2600);
+}
 async function vueReglages(arg){
   V().innerHTML = `<section class="ecran">${roue}</section>`;
-  if (arg === 'ebay-ok') { history.replaceState(null, '', '#reglages');
-    setTimeout(() => toast(tt('eBay connecté : on importe tes annonces et tes ventes…', 'eBay connected: importing your listings and sales…'), 4500), 300);
-    suivrePremiereSynchro(); }
+  // 30 nov 2026 (Mathieu : « après la connexion réussie sur eBay, ça devrait marquer connexion réussie, ensuite un peu de
+  // loading, après rediriger vers la page d'accueil ») : avant, le Profil revenait avec un petit message qui partait vite
+  // et la feuille « Compte eBay » semblait toujours dire « Pas encore connecté ». Un écran plein : ✓, puis l'accueil.
+  if (arg === 'ebay-ok') { history.replaceState(null, '', '#reglages'); ecranEbayOk(); return; }
   if (arg === 'ebay-erreur') setTimeout(() => toast(tt('Connexion eBay refusée : recommence ou colle l’adresse', 'eBay connection refused: try again or paste the address'), 4500), 300);
   if (arg === 'connexion-ok') { history.replaceState(null, '', '#reglages'); setTimeout(() => toast(tt('Connexion ajoutée : elle ouvre maintenant ce compte-ci', 'Sign-in added: it now opens this account'), 4500), 300); }
   let r, act;

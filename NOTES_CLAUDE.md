@@ -2116,3 +2116,14 @@ Test : tests/test_audit_28nov.py.
   verrouillées du Radar arrivent sans titre, prix ni lien ; un compte supprimé puis recréé garde sa date de création (pas de
   2e essai). Un seul processus gunicorn (-w 1) : le verrou suffit. Reste ouvert : une AUTRE identité (autre Google, Apple
   au lieu d'eBay) = un nouveau compte, un nouvel essai et de nouvelles limites. Décision de Mathieu à prendre.
+
+## p168 — 30 nov 2026 · « eBay connecté » : un écran plein, puis l'accueil
+- Mathieu (TestFlight, compte Apple test, Profil › Mon compte › Compte eBay) : « après la connexion réussie sur eBay, ça
+  devrait marquer connexion réussie, ensuite un peu de loading, après rediriger vers la page d'accueil ». Journal Render
+  (18 h 42 UTC) : ebay-lier → ebay_retour → /auth/terminer 302 vers /#reglages/ebay-ok : la connexion avait RÉUSSI, mais l'app
+  revenait au Profil avec un toast de 4,5 s ; la feuille « Compte eBay » semblait rester sur « Pas encore connecté ».
+- Maintenant (vueReglages('ebay-ok') → ecranEbayOk) : écran plein « ✓ eBay connecté · Compte <pseudo> relié · On prépare ton
+  accueil… », la synchro part en arrière-plan, et l'accueil s'ouvre après 2,6 s. Mouvement réduit respecté.
+- ATTENTION (même journal) : ce compte Apple test a relié le MÊME eBay que le compte principal de Mathieu → _unifier_ebay a
+  fusionné le compte principal (1027 cartes, 31 suivies) DANS le compte Apple test, et l'ancien compte renvoie maintenant
+  vers lui (rien d'effacé). Vérifier avec Mathieu que tout y est (cartes, admin, Pro offert).
