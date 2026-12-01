@@ -15,6 +15,8 @@
   }
   var st = document.createElement('style');
   st.textContent = '.fx-slab{position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}' +
+    '.fx-slab.fx-slab-cell{position:relative; inset:auto; display:block; height:300px; margin:6px 0 10px}' +
+    '.fx-slab.fx-ap-cell{position:relative; inset:auto; display:block; height:170px; margin:-6px 0 6px}' +
     '.hero .visuel{transform-style:preserve-3d; will-change:transform}' +
     '.fx-grille{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(16px,3vw,48px); max-width:620px; margin:30px auto 6px}' +
     '.fx-grille figure{margin:0} .fx-grille canvas{width:100%; display:block; aspect-ratio:1/1}' +
@@ -27,10 +29,15 @@
     if (!('IntersectionObserver' in window)) { f(true); return; }
     new IntersectionObserver(function (es) { es.forEach(function (e) { f(e.isIntersecting); }); }, {threshold: seuil || 0}).observe(el);
   }
-  function toile(c) {
+  // 1er dec 2026 (Mathieu : « je remonte, toutes les petites cartes ont disparu, ecran noir ») : sur l'iPhone, la barre de Safari qui
+  // revient en remontant envoie un « resize » ; redimensionner une toile l'efface, et les 100 cartes (dessinees une seule fois)
+  // ne revenaient plus. On ne touche la toile que si sa taille change vraiment, et on la redessine (apres) quand ca arrive.
+  function toile(c, apres) {
     var x = c.getContext('2d'), w = 0, h = 0;
-    function taille() { var r = c.getBoundingClientRect(); w = r.width; h = r.height; c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); x.setTransform(DPR, 0, 0, DPR, 0, 0); }
-    taille(); addEventListener('resize', taille);
+    function taille() { var r = c.getBoundingClientRect(), W2 = Math.round(r.width * DPR), H2 = Math.round(r.height * DPR);
+      if (W2 === c.width && H2 === c.height && w) return false;
+      w = r.width; h = r.height; c.width = W2; c.height = H2; x.setTransform(DPR, 0, 0, DPR, 0, 0); return true; }
+    taille(); addEventListener('resize', function () { if (taille() && apres) apres(); });
     return {x: x, w: function () { return w; }, h: function () { return h; }};
   }
 
@@ -51,7 +58,11 @@
   var zr = document.querySelector('#recap');
   if (zr) {
     zr.style.position = 'relative'; zr.style.overflow = 'hidden';
-    var c1 = document.createElement('canvas'); c1.className = 'fx-slab'; c1.setAttribute('aria-hidden', 'true'); zr.insertBefore(c1, zr.firstChild);
+    // 1er dec 2026 (Mathieu, au cell : « la carte derriere, c'est bizarre ») : au cell, le slab n'est plus pale DERRIERE le titre et
+    // les chiffres : il a sa propre place, entre le titre et les chiffres, et il y est plein
+    var c1 = document.createElement('canvas'); c1.className = 'fx-slab' + (petit ? ' fx-slab-cell' : ''); c1.setAttribute('aria-hidden', 'true');
+    var h2r = petit && zr.querySelector('.conteneur > h2');
+    if (h2r) h2r.insertAdjacentElement('afterend', c1); else zr.insertBefore(c1, zr.firstChild);
     var cont = zr.querySelector('.conteneur'); if (cont) { cont.style.position = 'relative'; cont.style.zIndex = '1'; }
     if (!petit) { var st2 = document.createElement('style'); st2.textContent = '@media (min-width:900px){ #recap > .conteneur > *{margin-right:32%} }'; document.head.appendChild(st2); }
     var T1 = toile(c1), N = petit ? 420 : 900, P = [];
@@ -75,20 +86,21 @@
       var t = (now - t0) / 1000, x = T1.x, w = T1.w(), h = T1.h();
       // 1er dec 2026 (Mathieu : « quand on est rendu sur la ligne, ca doit etre complet, la c'est encore un tas de pixels ») : le
       // slab est forme des que le haut de la section passe 60 % de l'ecran ; forme, il devient un vrai slab plein (k) et se tient droit
-      var r = zr.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.top - innerHeight * 0.6) / Math.max(1, innerHeight * 0.45)));
+      var r = (petit && h2r ? c1 : zr).getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.top - innerHeight * (petit && h2r ? 0.55 : 0.6)) / Math.max(1, innerHeight * 0.45)));
       var k = Math.max(0, Math.min(1, (0.1 - p) / 0.1)), lib = 1 - 0.85 * k;
       var ay = (Math.sin(t * 0.35) * 0.55 + mx * 0.6) * lib - p * 1.4, ax = (-0.18 + my * 0.3) * lib + p * 0.5;
       var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
       // a l'ordi, le slab a sa colonne a droite (le texte et les chiffres lui laissent la place) ; au cell, derriere le texte
       var cr = cont ? cont.getBoundingClientRect() : {left: 0, width: w}, col = cr.width * 0.3;
-      var s = petit ? Math.min(w * 0.6, h) * 0.42 : Math.min(col * 0.8 / W, h * 0.78 / H), ox = petit ? w * 0.5 : cr.left + cr.width - col / 2, oy = h * 0.5, e = p * p * 3.2;
+      var s = petit ? (h2r ? Math.min(w * 0.5 / W, h * 0.84 / H) : Math.min(w * 0.6, h) * 0.42) : Math.min(col * 0.8 / W, h * 0.78 / H), ox = petit ? w * 0.5 : cr.left + cr.width - col / 2, oy = h * 0.5, e = p * p * 3.2;
+      var pale = petit && !h2r;                          // pale seulement s'il est derriere le texte
       x.clearRect(0, 0, w, h);
       for (var i = 0; i < P.length; i++) {
         var o = P[i], X = o.x + o.dx * e, Y = o.y + o.dy * e, Z = o.z + o.dz * e;
         var x1 = X * cy + Z * sy, z1 = -X * sy + Z * cy, y1 = Y * cx - z1 * sx, z2 = Y * sx + z1 * cx;
         var f = 3.2 / (3.2 + z2), sx2 = ox + x1 * s * f, sy2 = oy + y1 * s * f;
         if (sx2 < -4 || sy2 < -4 || sx2 > w + 4 || sy2 > h + 4) continue;
-        x.globalAlpha = Math.max(0, Math.min(1, (0.55 + 0.6 * f - 0.2) * (1 - p * 0.7) * (petit ? 0.45 : 1) * (1 - 0.8 * k)));
+        x.globalAlpha = Math.max(0, Math.min(1, (0.55 + 0.6 * f - 0.2) * (1 - p * 0.7) * (pale ? 0.45 : 1) * (1 - 0.8 * k)));
         x.fillStyle = holo((o.x + o.y) * 0.35 + t * 0.06);
         var d = o.r * (petit ? 1.9 : 2.2) * f; x.fillRect(sx2 - d / 2, sy2 - d / 2, d, d);
       }
@@ -97,10 +109,10 @@
         var quad = function (x0, y0, x1, y1) { var q = [pr(x0, y0), pr(x1, y0), pr(x1, y1), pr(x0, y1)]; x.beginPath(); x.moveTo(q[0][0], q[0][1]); for (var j = 1; j < 4; j++) x.lineTo(q[j][0], q[j][1]); x.closePath(); return q; };
         var a0 = pr(-W / 2, -H / 2), a1 = pr(W / 2, H / 2), gr = x.createLinearGradient(a0[0], a0[1], a1[0], a1[1]);
         gr.addColorStop(0, holo(0 + t * 0.06)); gr.addColorStop(0.5, holo(0.4 + t * 0.06)); gr.addColorStop(1, holo(0.8 + t * 0.06));
-        x.globalAlpha = k * (petit ? 0.5 : 1);
+        x.globalAlpha = k * (pale ? 0.5 : 1);
         quad(-W / 2, -H / 2, W / 2, H / 2); x.fillStyle = 'rgba(21,21,25,.72)'; x.fill(); x.lineWidth = 2; x.strokeStyle = gr; x.stroke();
-        quad(-W / 2 + 0.06, -H / 2 + 0.06, W / 2 - 0.06, -H / 2 + Lh - 0.04); x.fillStyle = gr; x.globalAlpha = k * (petit ? 0.4 : 0.85); x.fill();
-        x.globalAlpha = k * (petit ? 0.5 : 1);
+        quad(-W / 2 + 0.06, -H / 2 + 0.06, W / 2 - 0.06, -H / 2 + Lh - 0.04); x.fillStyle = gr; x.globalAlpha = k * (pale ? 0.4 : 0.85); x.fill();
+        x.globalAlpha = k * (pale ? 0.5 : 1);
         quad(-W / 2 + 0.12, -H / 2 + Lh + 0.12, W / 2 - 0.12, H / 2 - 0.12); x.lineWidth = 1.5; x.stroke();
         var cc = pr(0, (Lh + 0.12) / 2), fs = Math.max(12, s * 0.62);
         x.font = '700 ' + fs.toFixed(0) + 'px "Barlow Condensed", Barlow, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -117,7 +129,11 @@
   var pt = document.querySelector('#tests') && document.querySelector('.page-tete');
   if (pt) {
     pt.style.position = 'relative'; pt.style.overflow = 'hidden';
-    var c3 = document.createElement('canvas'); c3.className = 'fx-slab'; c3.setAttribute('aria-hidden', 'true'); pt.insertBefore(c3, pt.firstChild);
+    // 1er dec 2026 (Mathieu, au cell : « ca fait bizarre, en arriere ») : au cell, le A+ n'est plus pale derriere le titre : il a sa
+    // place au-dessus, plein ; a l'ordi, il reste a droite, a cote du titre
+    var c3 = document.createElement('canvas'); c3.className = 'fx-slab' + (petit ? ' fx-ap-cell' : ''); c3.setAttribute('aria-hidden', 'true');
+    var cn0 = petit && pt.querySelector('.conteneur');
+    if (cn0) cn0.insertBefore(c3, cn0.firstChild); else pt.insertBefore(c3, pt.firstChild);
     var cn = pt.querySelector('.conteneur'); if (cn) { cn.style.position = 'relative'; cn.style.zIndex = '1'; }
     var T3 = toile(c3), Q = [], off = document.createElement('canvas'), ow = 220, oh = 120;
     off.width = ow; off.height = oh;
@@ -137,14 +153,15 @@
       var k = Math.max(0, Math.min(1, (t - 1.9) / 0.5)) * (1 - Math.max(0, Math.min(1, sc * 4))), lib = 1 - 0.9 * k;   // forme : plein et droit
       var ay = (Math.sin(t * 0.4) * 0.35 + mx * 0.5) * lib + sc * 1.2, ax = my * 0.25 * lib + sc * 0.4;
       var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-      var s = petit ? Math.min(w * 0.42, h * 0.4) : Math.min(w * 0.16, h * 0.38), ox = petit ? w * 0.74 : w * 0.86, oy = h * 0.5;
+      var s = cn0 ? Math.min(w * 0.16, h * 0.42) : petit ? Math.min(w * 0.42, h * 0.4) : Math.min(w * 0.16, h * 0.38), ox = cn0 ? w * 0.5 : petit ? w * 0.74 : w * 0.86, oy = h * 0.5;
+      var pale3 = petit && !cn0;
       x.clearRect(0, 0, w, h);
       for (var i = 0; i < Q.length; i++) {
         var o = Q[i], k = Math.max(0, Math.min(1, (t - o.d) / 1.4)), e = 1 - Math.pow(1 - k, 3), m = Math.max(1 - e, sc * sc);
         var X = o.x + (o.sx - o.x) * m, Y = o.y + (o.sy - o.y) * m, Z = o.z + (o.sz - o.z) * m;
         var x1 = X * cy + Z * sy, z1 = -X * sy + Z * cy, y1 = Y * cx - z1 * sx, z2 = Y * sx + z1 * cx;
         var f = 3.4 / (3.4 + z2), X2 = ox + x1 * s * f, Y2 = oy + y1 * s * f;
-        x.globalAlpha = Math.max(0, Math.min(1, (0.4 + 0.6 * f) * (1 - sc * 0.8) * (petit ? 0.4 : 0.95) * (1 - 0.85 * k)));
+        x.globalAlpha = Math.max(0, Math.min(1, (0.4 + 0.6 * f) * (1 - sc * 0.8) * (pale3 ? 0.4 : 0.95) * (1 - 0.85 * k)));
         x.fillStyle = holo(o.x * 0.12 + o.y * 0.1 + t * 0.05);
         var d = (petit ? 1.8 : 2.2) * f; x.fillRect(X2 - d / 2, Y2 - d / 2, d, d);
       }
@@ -152,7 +169,7 @@
         var fs = 112 / 60 * s, g3 = x.createLinearGradient(ox - 1.8 * s, oy - s, ox + 1.8 * s, oy + s);
         g3.addColorStop(0, holo(t * 0.05)); g3.addColorStop(0.5, holo(0.4 + t * 0.05)); g3.addColorStop(1, holo(0.8 + t * 0.05));
         x.font = '700 ' + fs.toFixed(0) + 'px "Barlow Condensed", Barlow, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-        x.globalAlpha = k * (petit ? 0.45 : 1); x.fillStyle = g3; x.fillText('A+', ox, oy + 6 / 60 * s);
+        x.globalAlpha = k * (pale3 ? 0.45 : 1); x.fillStyle = g3; x.fillText('A+', ox, oy + 6 / 60 * s);
       }
       x.globalAlpha = 1;
       requestAnimationFrame(rendre3);
@@ -180,7 +197,9 @@
         '<figure><canvas></canvas><figcaption><span class="fr"><b>' + nS + ' sur 100</b> seul</span><span class="en"><b>' + nS + ' out of 100</b> on your own</span></figcaption></figure>';
       (cmp.closest('.cmp') || cmp).insertAdjacentElement('afterend', gr);
       void en;
-      var cs = gr.querySelectorAll('canvas'), G = [[toile(cs[0]), nA, true], [toile(cs[1]), nS, false]], tg = null, on2 = false;
+      var cs = gr.querySelectorAll('canvas'), tg = null, on2 = false;
+      var redessiner = function () { if (tg === 'fin') { tg = -1e7; on2 = true; requestAnimationFrame(function (n) { tg = n - 1e7; rendre2(n); }); } };   // l'image finie, tout de suite
+      var G = [[toile(cs[0], redessiner), nA, true], [toile(cs[1], redessiner), nS, false]];
       var ordre = []; for (var k = 0; k < 100; k++) ordre.push(k);
       ordre.sort(function () { return Math.random() - 0.5; });
       function rendre2(now) {
@@ -209,7 +228,9 @@
         });
         if (!fini) requestAnimationFrame(rendre2); else { on2 = false; tg = 'fin'; }
       }
+      // et chaque fois que la grille revient a l'ecran, on la redessine finie (Safari peut vider une toile sortie de l'ecran)
       quandVisible(gr, function (v) { if (v && tg === null && !on2) { on2 = true; requestAnimationFrame(rendre2); } }, 0.35);
+      quandVisible(gr, function (v) { if (v) redessiner(); }, 0);
     }
   }
 

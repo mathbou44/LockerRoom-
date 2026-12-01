@@ -61,6 +61,8 @@ a{color:inherit}
 @media (max-width:480px){ .haut .btn{height:38px; padding:0 12px; font-size:13.5px} .lang{padding:5px 8px; font-size:12px} .marque .mot-sc{font-size:19px} .marque img{width:30px; height:30px} .marque{gap:8px} }
 /* hero */
 .hero{position:relative; padding:72px 0 40px}
+/* 1er dec 2026 (Mathieu, au cell : « pourquoi un si gros espace entre Hockey et l'entete ? ») : 72 px a l'ordi, 26 px au cell */
+@media (max-width:760px){ .hero{padding-top:26px} }
 .hero::before{content:''; position:absolute; inset:-120px 0 auto; height:720px; pointer-events:none; z-index:-1;
   background:radial-gradient(520px 320px at 30% 30%, rgba(159,230,210,.10), transparent 70%), radial-gradient(560px 340px at 70% 35%, rgba(242,179,214,.09), transparent 70%), radial-gradient(700px 420px at 50% 20%, rgba(185,190,255,.08), transparent 70%)}
 .hero .conteneur{display:grid; grid-template-columns:1.05fr .95fr; gap:40px; align-items:center}
@@ -446,7 +448,7 @@ h2{font-size:clamp(34px,4.6vw,54px)}
   </nav>
   <div class="menu-p">
     <a href="/#deals"><span class="fr">Fonctionnalités</span><span class="en">Features</span></a>
-    <a href="/slabiq#tests"><span class="fr">La preuve</span><span class="en">The proof</span></a>
+    <a href="/slabiq"><span class="fr">La preuve</span><span class="en">The proof</span></a>
     <a href="/tarifs"><span class="fr">Tarifs</span><span class="en">Pricing</span></a>
     <a href="/connexion"><span class="fr">Se connecter</span><span class="en">Sign in</span></a>
   </div>

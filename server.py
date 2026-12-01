@@ -1065,7 +1065,9 @@ def _langue():
     l = (request.args.get("lang") or request.cookies.get("lr_langue") or "").lower()
     if l in ("fr", "en"):
         return l
-    return "en" if (request.accept_languages.best_match(["fr", "en"]) or "fr") == "en" else "fr"
+    # 1er dec 2026 (Mathieu, capture Google : « pourquoi en francais la 1re description ? ») : Google lit le site SANS langue demandee ;
+    # on lui servait le francais. Sans langue (robots) ou une autre langue : l'anglais ; le francais a qui le demande.
+    return "fr" if request.accept_languages.best_match(["fr", "en"]) == "fr" else "en"
 
 
 # 16 nov 2026 (Mathieu : « une page principale qui montre tous nos avantages en menu defilant, une page d'abonnement, une page
@@ -1112,6 +1114,21 @@ def _page_vitrine(page="accueil", contenu_force=None):
     html = (html.replace("{{CONTENU}}", contenu).replace("{{SCRIPT}}", "")
             .replace("{{TITRE}}", _h.escape(t_en if l == "en" else t_fr)).replace("{{DESC}}", _h.escape(d_en if l == "en" else d_fr))
             .replace("{{CHEMIN}}", chemin))
+    # 1er dec 2026 : les deux langues annoncees a Google (hreflang) : l'anglais a l'adresse simple, le francais avec ?lang=fr ;
+    # chaque version se donne comme adresse officielle (avant : une seule adresse pour les deux, lue en francais)
+    _b = "https://slabcoach.com" + chemin
+    html = html.replace('<link rel="canonical" href="https://slabcoach.com' + chemin + '">',
+                        '<link rel="canonical" href="' + _b + ('?lang=fr' if l == "fr" else '') + '">'
+                        '<link rel="alternate" hreflang="en" href="' + _b + '"><link rel="alternate" hreflang="fr" href="' + _b + '?lang=fr">'
+                        '<link rel="alternate" hreflang="x-default" href="' + _b + '">', 1)
+    if page == "accueil":
+        import json as _js
+        ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "SlabCoach", "url": "https://slabcoach.com/",
+              "applicationCategory": "FinanceApplication", "operatingSystem": "iOS, Web",
+              "description": d_en if l == "en" else d_fr, "inLanguage": l,
+              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"},
+              "publisher": {"@type": "Organization", "name": "SlabCoach", "url": "https://slabcoach.com/", "logo": "https://slabcoach.com/icone-512.png"}}
+        html = html.replace("</head>", '<script type="application/ld+json">' + _js.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script></head>", 1)
     for k in SITE_PAGES:
         html = html.replace("{{ACT_" + k.upper() + "}}", "actif" if k == page else "")
     # 21 nov 2026 (page Securite) : ces 2 lignes s'affichent seulement si c'est vrai en ce moment

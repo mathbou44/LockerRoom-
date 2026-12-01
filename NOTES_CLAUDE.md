@@ -2212,3 +2212,15 @@ Test : tests/test_audit_28nov.py.
   chaque annonce comme `eq` dans _pastilles_radar) ou le nom du club dans le titre (sauf Stars, Wild, Kings, Jets, Blues,
   Lightning, Devils : trop de faux, « Rising Stars »…).
 - Vide : « Aucune carte B+… » + « Changer mes choix » / « Voir le radar SlabCoach ». Le nombre de l'accueil reste celui du radar SlabCoach.
+
+## p173 (suite) — 1er déc 2026 · site : effets au cell, « La preuve », Google en anglais
+- « Je remonte, toutes les petites cartes ont disparu, écran noir » : sur l'iPhone, la barre de Safari qui revient envoie un
+  « resize » ; redimensionner une toile l'efface. toile() ne touche plus la toile si sa taille ne change pas, et les 100 cartes
+  se redessinent (finies) si elle change, et chaque fois que la grille revient à l'écran (Safari peut vider une toile
+  sortie de l'écran ; 2e capture de Mathieu, 10 h 34).
+- Accueil au cell : 26 px (au lieu de 72) entre l'en-tête et « Hockey · … » (« pourquoi un si gros espace ? »).
+- « La carte derrière, c'est bizarre » / « le A+ en arrière » : au cell, le slab d'« En résumé » a sa place entre le titre et
+  les chiffres (300 px), le A+ de la page SlabIQ au-dessus du titre (170 px) ; pleins, plus pâles derrière le texte. L'ordi inchangé.
+- Menu « La preuve » → /slabiq (en haut) au lieu de /slabiq#tests (presque en bas au cell).
+- Google : _langue() sert l'ANGLAIS sans langue demandée (Googlebot n'en envoie pas : il lisait le français) ; hreflang en
+  (adresse simple) / fr (?lang=fr) / x-default ; chaque version a sa canonical ; JSON-LD SoftwareApplication sur l'accueil.
