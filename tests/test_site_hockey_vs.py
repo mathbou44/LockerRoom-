@@ -19,7 +19,9 @@ for k, v in server.COMPARAISONS.items():
 sm = open(os.path.join(ICI, "ui", "sitemap.xml"), encoding="utf-8").read()
 assert all(("https://slabcoach.com" + u) in sm for u in ("/hockey", "/vs/card-ladder", "/vs/market-movers"))
 hk = open(os.path.join(ICI, "ui", "site_hockey.html"), encoding="utf-8").read()
-assert not re.search(r"\d+\s?\$|\$\s?\d", hk), "la page Hockey ne montre aucun prix"
+# aucun prix de carte (jamais un prix derive d'eBay) : seulement le prix du Pro et l'exemple « 100 $ de trop » (comme l'accueil)
+hk_ = hk.replace("8,99 $ CA", "").replace("$8.99 CAD", "").replace("100 $ de trop", "").replace("by $100", "")
+assert not re.search(r"\d+\s?\$|\$\s?\d", hk_), "la page Hockey ne montre aucun prix de carte"
 # 1er dec 2026 (Mathieu : « pas mettre directement Puckly : on ne nomme pas le competiteur directement »)
 for f in ("server.py", "ui/site_hockey.html", "ui/sitemap.xml", "ui/site_base.html", "ui/site_accueil.html"):
     assert "puckly" not in open(os.path.join(ICI, f), encoding="utf-8").read().lower(), f

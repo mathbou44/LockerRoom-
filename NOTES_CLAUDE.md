@@ -2292,3 +2292,55 @@ Test : tests/test_audit_28nov.py.
 - 12 h 48 (Mathieu : « encore juste 2 magasins ? ») : la passe de 12 h 12 avait l'ancienne recherche et 8 magasins, et la suivante
   n'arrivait qu'aux 12 h. boites_prix.VERSION (2) : une nouvelle version de la recherche ou une autre liste de magasins relance une
   passe tout de suite (la boucle du serveur, ~3 min après le démarrage puis chaque heure). À monter à chaque changement de recherche.
+
+## p180 — 1er déc 2026, 13 h · la page Hockey « vendeuse »
+- Mathieu : « augmenter la qualité de l'information ; il faut être vraiment vendeur ; que la personne soit ultra convaincue en
+  lisant cette page, qu'on est la solution pour elle ». /hockey en recette : l'accroche (une lettre avant d'acheter, la LNH dans la
+  note, 14 jours, « testé sur 236 349 ventes »), la douleur (versions, payer trop cher, soirées à chercher), la réponse (la lettre),
+  la preuve (le comparatif de l'accueil « seul ou avec SlabCoach » + « 4× plus de reventes »), le hockey (6 tuiles), l'usage
+  (magasin, eBay, boîtes, breaks, collection, vendre), les objections (pas expert, mon équipe, si ça ne me plaît pas, autres
+  sports), l'appel final. Chiffres : iq_publie (ui/slabiq_tests.json) et le bloc <!--vs--> de site_accueil.html, injectés par
+  _page_vitrine (balises HK_) : toujours les derniers tests, jamais un chiffre écrit à la main. Aucune affirmation « les seuls ».
+
+## p181 (1er dec 2026) — le film de l'accueil
+- Mathieu : « une banniere video hero… cinematographique, qui accroche, vend, montre l'app ». 20 s en boucle, sans son, 4:5,
+  a la place des 3 tuiles du hero (elles montraient des prix d'exemple « En vente sur eBay »).
+- Fichiers : ui/film/hero_fr.mp4 / hero_en.mp4 (~1,7 Mo, H.264 faststart) + affiches .jpg. Source : /home/claude/pubs/reels/hero.html
+  (rendre(t), ?lang=&w=&h= ; 16:9 aussi : 1600x900). Rendu : hero_film.py (une video par scene, concat -c copy).
+- Langue = html lang ; « reduire les animations » = l'affiche seule ; hors ecran = pause. /film/ est public (_PUBLIQUES), mp4 cache 1 jour.
+- Textes : rien de plus que mesure (690 k+ = iq_publie ; prix de boite = magasins, pas eBay ; magasins anonymes « Magasin 1 »).
+- Test : tests/test_site_film.py.
+
+## p182 (1er dec 2026) — films IA SlabCoach + Clear Cut de base = D
+- **Films** (Mathieu : « c'est pas epic… », puis « 15 s ou moins, pas gaspiller de credits », puis « le branding doit etre DANS
+  la video, pas un ajout »). Faits dans Canva (create-video), ranges dans le dossier Canva « SlabCoach » (FAHcgkGYKN4), jamais
+  avec Onetwelve. La limite IA du 1er modele est epuisee (2 films de 20 s : VAHcgr-Rj8k, VAHcgwXnXOg, avec etiquette collee =
+  REFUSE par Mathieu) ; les 3 films retenus sont faits avec l'autre modele (15 s, 768p) en donnant NOTRE slab comme reference
+  (asset Canva MAHcg7Y4vr0 : photo du slab avec l'etiquette SlabCoach, filet holo, A+ SLABIQ) : la carte (VAHcgzeKlzM),
+  le Radar (VAHcg1uDe90), Grader ou pas (VAHcg6Lvko0).
+- Telechargement : le bac a sable ne joint pas media.canva.com ; Claude in Chrome ouvre l'URL de telechargement -> fichier dans
+  les Telechargements du PC -> device_stage_files. Envoi a Canva (upload) : idem bloque ; on cree un <input type=file> dans une
+  page canva.com dans Chrome, file_upload depuis /home/claude, puis fetch POST vers l'upload_url.
+- Montage : /home/claude/pubs/reels/montage.html (?src=images&fps=24&n=&plan=&coupe=&haut=&bas=&basp=) + montage_film.py
+  (NSRC = nb d'images source). Mots qui claquent, vrais ecrans de l'app floutes (prix eBay, photos de vendeurs, nom, montants),
+  fin logo + slogan + bouton ; version site (4:5, sans son, « mini » : logo seul, le H1 et le bouton sont deja sur la page) ;
+  version reel (9:16, avec la musique du film). Pas plus de 2 rendus a la fois (Chrome plante).
+- ATTENTION transfert de binaires vers le PC : device_commit_files REENCODE les images et videos (md5 different). Passer par
+  base64 (.b64.txt dans Telechargements\slabcoach_tmp, puis base64 -d dans device_bash).
+- Accueil : ui/film/hero_fr|en.mp4 (+ .jpg) = le film « la carte » (slab natif).
+- **SlabIQ** (Mathieu : « 2024-25 UD Extended Series All-Star McDavid #667 Clear Cut » notee A : « type D, base Clear Cut de
+  Series 1-2-Extended, ca vaut pas grand-chose ») : bareme_iq.py `FLAGSHIP` + raison `clear_cut_base` (D) : Clear Cut + Series 1 /
+  Series 2 / Extended, sans YG, sans auto ni patch. Inchanges : YG Clear Cut (A+), le produit UD Clear Cut (A), Manga et Color Blast
+  (A). Libelle app « Clear Cut de base ». Tests du site refaits et PUBLIES (« Publie ») : accord 0,692 -> 0,689, corrections 118 ->
+  117, Radar Pro identique (735 achats, 87,8 %). Test : tests/test_clear_cut_base.py.
+
+## p183 (1er dec 2026) — verifier le prix a partir d'un texte
+- Mathieu : une carte vue sur Facebook Marketplace (pas eBay) : « il rentre le nom du joueur, la carte, fait Enter, voit les
+  annonces de la meme carte, dit c'est celle-la, clique et voit ». Le serveur le savait deja (`Api.verifier_prix(item_id=None,
+  titre=texte)`) ; ajoute dans l'app :
+  * Radar : sous la recherche, une ligne « Verifier le prix de « … » sur eBay » (des 3 lettres) ; Entree fait pareil.
+  * Scanner (choixCamera) : « Pas la carte devant toi ? Ecris-la… » -> `feuilleTexteVerifier()` (un champ, un bouton).
+  * La feuille (`feuilleVerifier('', texte)`) : achats immediats (le moins cher d'abord) et encans, chacun avec « C'est celle-la »
+    (data-verif = l'annonce : re-verifie cette carte precise), « Voir les ventes sur eBay », « Changer la recherche ».
+  * Licence eBay : annonces telles quelles + lien vers les ventes terminees, jamais de mediane ni de prix suggere.
+  * `verifier_prix` est maintenant dans `_LOURDS` (plafond des gestes couteux). Test : tests/test_verifier_texte.py.

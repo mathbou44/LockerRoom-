@@ -104,6 +104,7 @@ ICE_PREM = _R(r"\bice\b.*\bpremieres?\b|\bpremieres?\b.*\bice\b")
 OPC_PLAT = _R(r"\bo-pee-chee platinum\b|\bopc platinum\b|\bplatinum\b")
 BD_GEMS = _R(r"\bblack diamond\b")
 INSERTS_A = _R(r"\bclear ?cut\b|\bmanga\b|\bcolou?r ?blast\b")
+FLAGSHIP = _R(r"\bseries (?:1|one|i|2|two|ii)\b|\bextended\b|\bs1\b|\bs2\b")
 FLUO = _R(r"\bfluorescence\b")
 DAZZ = _R(r"\bdazzlers?\b")
 
@@ -219,7 +220,14 @@ def sorte(titre):
         c.append(("A", "opc_plat_auto"))
     if BD_GEMS.search(t) and rc and auto:
         c.append(("A", "bd_gems"))                    # 18 nov (Mathieu, apres la mesure : se vend comme une A+ ; A- -> A)
-    if INSERTS_A.search(t):
+    # 1er dec 2026 (Mathieu, « 2024-25 Upper Deck Extended Series - All-Star Connor McDavid #667 Clear Cut » notee A : « type D,
+    # c'est une base Clear Cut de Series 1-2-Extended, ca vaut pas grand-chose ») : la Clear Cut des series de base (Series 1,
+    # Series 2, Extended) est une parallele de la base, pas l'insert vedette (le produit UD Clear Cut, ses autos et ses inserts)
+    # ni une Young Guns Clear Cut (variante de YG : A+). Manga et Color Blast ne changent pas.
+    cc_base = bool(re.search(r"\bclear ?cut\b", t + brut)) and bool(FLAGSHIP.search(t + brut)) and not yg and not auto and not patch
+    if cc_base:
+        c.append(("D", "clear_cut_base"))
+    if INSERTS_A.search(t) and not (cc_base and not re.search(r"\bmanga\b|\bcolou?r ?blast\b", t)):
         c.append(("A", "insert_a"))
     if poe and not auto and not serie:
         return ("B-", "poe")                          # teste aussi a C : accord 80,0 % (B- : 80,2 %) ; on garde B-
@@ -525,7 +533,8 @@ FAMILLES_VUE = [
       ("Young Guns Renewed Exclusives /100", "Young Guns Renewed Exclusives /100", "B"),
       ("Dazzlers", "Dazzlers", "C")]),
     ("eviter", "D", "À éviter", "Skip these",
-     [("Bases, lots, checklists", "Base cards, lots, checklists", "D"), ("Young Guns Renewed, Fluorescence", "Young Guns Renewed, Fluorescence", "D")]),
+     [("Bases, lots, checklists", "Base cards, lots, checklists", "D"), ("Young Guns Renewed, Fluorescence", "Young Guns Renewed, Fluorescence", "D"),
+      ("Clear Cut de base (Series 1, Series 2, Extended)", "Base Clear Cut (Series 1, Series 2, Extended)", "D")]),
 ]
 
 

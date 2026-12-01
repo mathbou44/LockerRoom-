@@ -22,7 +22,7 @@ assert "const mt2 = $('#md-t2', z); if (mt2) mt2.onclick = trier;" in vue and "c
 assert vue.index('class="tiq-rech md-rech"') < b0 and 'id="md-q-x"' in vue[:b0]
 assert "class=\"md${String(S.mdQ || '').trim() ? ' rech' : ''}\"" in vue, "une recherche en cours reste visible"
 assert "if (lp) lp.onclick = () => { vibrer(); ouvrir(true, true); };" in vue
-assert "q.value = ''; S.mdQ = ''; S.mdMax = 40; peindre(); } ouvrir(false); };" in vue
+assert "q.value = ''; S.mdQ = ''; S.mdMax = 40; peindre(); }" in vue and "if (vb) vb.hidden = true; ouvrir(false); };" in vue
 assert "html body .md > .md-rech{display:none" in s and "html body .md.rech > .md-rech{display:flex" in s and "html body .md.rech > .md-barre{display:none}" in s
 # la nouvelle WOW reste sous la barre, et « Voir ses cartes » ouvre le champ (sinon le filtre serait invisible)
 w0 = s.index("async function wowRadar("); wowf = s[w0:s.index("\n}", w0)]

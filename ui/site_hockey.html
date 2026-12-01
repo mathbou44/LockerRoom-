@@ -1,34 +1,86 @@
-<!-- 1er dec 2026 (Mathieu : « on est tres, tres NHL : c'est le sport le plus avance de notre app ; aucune app n'est avancee cote
-     hockey ; une lettre pour savoir vite si une carte vaut la peine, meme si on n'est pas tout le temps dans le hobby ») : la page
-     Hockey. Seulement ce que l'app fait vraiment (aucun prix derive d'eBay, aucun chiffre qui ne soit pas mesure ailleurs sur le site). -->
+<!-- 1er dec 2026 (Mathieu : « on est tres, tres NHL » ; puis, 12 h 59 : « augmenter la qualite de l'information ; il faut qu'on soit
+     vraiment vendeur ; que la personne soit ultra convaincue en lisant cette page, qu'on est la solution pour elle ») : la page Hockey
+     en recette de vente : l'accroche, la douleur, la solution, la preuve mesuree, l'usage de tous les jours, les objections, l'appel.
+     Les chiffres viennent des tests publies (ui/slabiq_tests.json, injectes par le serveur, balises HK_) : jamais plus que la mesure,
+     jamais un prix derive d'eBay. -->
 <style>
 .hk-h{padding:56px 0 18px;text-align:center}
 .hk-h h1{margin:12px auto 0;max-width:16ch}
-.hk-h .sous-titre{margin:18px auto 0;max-width:40ch}
+.hk-h .sous-titre{margin:18px auto 0;max-width:42ch}
 .hk-h .actions{justify-content:center}
+.hk-rass{margin:12px 0 0;font-size:14px;color:var(--doux)}
+.hk-preuve{margin:18px auto 0;font-size:15px;color:var(--doux)} .hk-preuve a{color:var(--texte);text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px}
 .hk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
 .hk-g > div{padding:22px;border-radius:20px;border:1px solid var(--ligne);background:linear-gradient(160deg,rgba(255,255,255,.03),transparent 60%)}
 .hk-g svg{width:26px;height:26px;color:#9FE6D2}
 .hk-g h3{margin:12px 0 8px;font:800 24px/1.1 'Barlow Condensed',sans-serif}
 .hk-g p{margin:0;font-size:16px;line-height:1.55;color:var(--doux)}
+.hk-mal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.hk-mal > div{padding:22px;border-radius:20px;border:1px solid rgba(242,163,163,.18);background:rgba(242,163,163,.04)}
+.hk-mal b{display:block;font:800 22px/1.15 'Barlow Condensed',sans-serif;margin-bottom:8px} .hk-mal p{margin:0;font-size:16px;line-height:1.55;color:var(--doux)}
 .hk-l{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center;margin-top:26px}
 .hk-lt{display:flex;gap:8px}
 .hk-lt b{display:grid;place-items:center;width:62px;height:76px;border-radius:14px;border:1px solid var(--ligne);background:var(--carte);font:800 30px 'Barlow Condensed',sans-serif}
 .hk-lt b.e{color:var(--doux)}
 .hk-l p{margin:0 0 12px;font-size:18px;line-height:1.55;color:var(--doux)} .hk-l p b{color:var(--texte);font-weight:600}
-.hk-pain{margin-top:26px;padding:24px 26px;border-radius:20px;border:1px solid var(--ligne);background:var(--carte);max-width:760px}
-.hk-pain p{margin:0;font-size:18px;line-height:1.6} .hk-pain p + p{margin-top:10px;color:var(--doux);font-size:16px}
-@media (max-width:900px){.hk-g{grid-template-columns:1fr} .hk-l{grid-template-columns:1fr;gap:18px} .hk-h{padding:34px 0 10px} .hk-lt b{width:52px;height:64px;font-size:26px}}
+.hk-chif{display:grid;grid-template-columns:1fr;gap:16px;margin-top:22px;max-width:620px}
+.hk-chif > div{display:flex;align-items:center;gap:18px;padding:20px 22px;border-radius:20px;border:1px solid var(--ligne);background:var(--carte)}
+.hk-chif b{display:block;flex:none;font:900 52px/1 'Barlow Condensed',sans-serif} .hk-chif > div > span{display:block;font-size:15.5px;line-height:1.45;color:var(--doux)}
+.hk-u{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+.hk-u li{display:flex;gap:16px;padding:18px 0;border-top:1px solid rgba(255,255,255,.07)}
+.hk-u .q{flex:none;width:96px;font:800 14px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:3px}
+.hk-u b{display:block;font-size:17px;margin-bottom:4px} .hk-u span{font-size:15.5px;line-height:1.5;color:var(--doux)}
+.hk-faq{margin-top:22px;max-width:780px}
+.hk-faq details{border:1px solid var(--ligne);border-radius:16px;padding:16px 20px;margin-bottom:10px;background:var(--carte)}
+.hk-faq summary{cursor:pointer;list-style:none;font:800 20px 'Barlow Condensed',sans-serif;display:flex;justify-content:space-between;gap:12px}
+.hk-faq summary::-webkit-details-marker{display:none} .hk-faq summary::after{content:'+';color:#B9BEFF} .hk-faq details[open] summary::after{content:'–'}
+.hk-faq p{margin:10px 0 0;font-size:16px;line-height:1.6;color:var(--doux)}
+.hk-fin{padding:70px 0;text-align:center}
+.hk-fin .grand{margin:0 auto;font:800 clamp(40px,6.5vw,80px)/.95 'Barlow Condensed',sans-serif}
+.hk-fin .actions{justify-content:center}
+@media (max-width:900px){.hk-g,.hk-mal,.hk-chif{grid-template-columns:1fr} .hk-l{grid-template-columns:1fr;gap:18px} .hk-h{padding:34px 0 10px} .hk-lt b{width:52px;height:64px;font-size:26px}
+  .hk-u{grid-template-columns:1fr} .hk-u li{flex-direction:column; gap:6px} .hk-u .q{width:auto; padding-top:0} .hk-chif b{font-size:38px} .hk-fin{padding:52px 0}}
 </style>
 <div class="hk-h"><div class="conteneur">
   <p class="kicker holo-t"><span class="fr">Hockey d’abord</span><span class="en">Hockey first</span></p>
   <h1><span class="fr">Les cartes de hockey, <span class="holo-t">en une lettre.</span></span><span class="en">Hockey cards, <span class="holo-t">in one letter.</span></span></h1>
-  <p class="sous-titre"><span class="fr">Les grosses apps de cartes couvrent tous les sports. SlabCoach a commencé par le hockey, et c’est là qu’il va le plus loin : la LNH entre dans la note de chaque carte.</span><span class="en">The big card apps cover every sport. SlabCoach started with hockey, and that’s where it goes deepest: the NHL is built into every card’s grade.</span></p>
+  <p class="sous-titre"><span class="fr">Avant d’acheter, sache en une seconde si la carte vaut la peine. SlabIQ note chaque carte de A+ à E, avec la saison de la LNH dans la note.</span><span class="en">Before you buy, know in one second if the card is worth it. SlabIQ grades every card from A+ to E, with the NHL season built into the grade.</span></p>
   <div class="actions"><a class="btn holo" href="/connexion"><span class="fr">Essayer Pro gratuitement</span><span class="en">Try Pro for free</span></a><a class="btn" href="/slabiq"><span class="fr">Comment SlabIQ note</span><span class="en">How SlabIQ grades</span></a></div>
+  <p class="hk-rass"><span class="fr">14 jours offerts · sans carte de crédit · en français et en anglais</span><span class="en">14 days free · no credit card · in English and French</span></p>
+  <p class="hk-preuve"><span class="fr">Testé sur <a href="/slabiq#tests">{{HK_VENTES_FR}} ventes de hockey</a> que SlabIQ n’avait jamais vues.</span><span class="en">Tested on <a href="/slabiq#tests">{{HK_VENTES_EN}} hockey sales</a> SlabIQ had never seen.</span></p>
 </div></div>
 
 <section><div class="conteneur">
-  <p class="kicker holo-t"><span class="fr">Ce que SlabCoach suit pour toi</span><span class="en">What SlabCoach tracks for you</span></p>
+  <p class="kicker holo-t"><span class="fr">Le hobby a changé</span><span class="en">The hobby changed</span></p>
+  <h2><span class="fr">Collectionner est devenu un deuxième emploi.</span><span class="en">Collecting turned into a second job.</span></h2>
+  <div class="hk-mal">
+    <div><b><span class="fr">Des dizaines de versions par carte</span><span class="en">Dozens of versions per card</span></b><p><span class="fr">Base, parallèles, numérotées, autos, gradées. Laquelle vaut quelque chose ? Laquelle va dormir dans une boîte ?</span><span class="en">Base, parallels, numbered, autos, graded. Which one is worth something? Which one ends up in a box?</span></p></div>
+    <div><b><span class="fr">La peur de payer trop cher</span><span class="en">The fear of overpaying</span></b><p><span class="fr">Une seule carte payée 100 $ de trop, c’est déjà presque un an de Pro. Et on ne le sait qu’en la revendant.</span><span class="en">Overpaying for just one card by $100 is already almost a year of Pro. And you only find out when you sell it.</span></p></div>
+    <div><b><span class="fr">Les soirées à chercher</span><span class="en">Evenings spent searching</span></b><p><span class="fr">Des onglets eBay, des groupes Facebook, des feuilles de calcul. Moins de temps avec tes cartes, plus de temps à fouiller.</span><span class="en">eBay tabs, Facebook groups, spreadsheets. Less time with your cards, more time digging.</span></p></div>
+  </div>
+</div></section>
+
+<section><div class="conteneur">
+  <p class="kicker holo-t"><span class="fr">La réponse</span><span class="en">The answer</span></p>
+  <h2><span class="fr">Une lettre que tout le monde comprend.</span><span class="en">A letter anyone understands.</span></h2>
+  <div class="hk-l">
+    <div class="hk-lt" aria-hidden="true"><b><span class="holo-t">A+</span></b><b><span class="holo-t">B+</span></b><b class="e">E</b></div>
+    <div><p><span class="fr"><b>A+ : très recherchée</b>, elle se revend et garde sa valeur. <b>E</b> : elle risque de dormir dans une boîte.</span><span class="en"><b>A+: highly sought</b>, it resells and holds its value. <b>E</b>: it may end up sleeping in a box.</span></p>
+      <p><span class="fr">Pas de courbes à lire, pas de comparables à fouiller. Pas besoin de suivre le hobby tous les jours : la lettre est la même partout dans l’app, sur chaque carte.</span><span class="en">No charts to read, no comps to dig through. No need to follow the hobby every day: the letter is the same everywhere in the app, on every card.</span></p></div>
+  </div>
+</div></section>
+
+<section><div class="conteneur">
+  <p class="kicker holo-t"><span class="fr">La preuve</span><span class="en">The proof</span></p>
+  <h2><span class="fr">On ne te demande pas de nous croire. On l’a mesuré.</span><span class="en">We don’t ask you to believe us. We measured it.</span></h2>
+  {{HK_VS}}
+  <div class="hk-chif">
+    <div><b class="holo-t">{{HK_X}}×</b><span><span class="fr">plus de reventes pour une carte A ou A+ que pour une E : la lettre dit vrai.</span><span class="en">more resales for an A or A+ card than an E: the letter tells the truth.</span></span></div>
+  </div>
+</div></section>
+
+<section><div class="conteneur">
+  <p class="kicker holo-t"><span class="fr">Fait pour le hockey</span><span class="en">Built for hockey</span></p>
   <h2><span class="fr">Ce qui se passe sur la glace se voit sur la carte.</span><span class="en">What happens on the ice shows on the card.</span></h2>
   <div class="hk-g">
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19H2"/></svg>
@@ -53,17 +105,31 @@
 </div></section>
 
 <section><div class="conteneur">
-  <p class="kicker holo-t"><span class="fr">Une lettre, pas un tableur</span><span class="en">A letter, not a spreadsheet</span></p>
-  <h2><span class="fr">Tu n’as pas besoin de suivre le hobby tous les jours.</span><span class="en">You don’t need to follow the hobby every day.</span></h2>
-  <div class="hk-l">
-    <div class="hk-lt" aria-hidden="true"><b><span class="holo-t">A+</span></b><b><span class="holo-t">B+</span></b><b class="e">E</b></div>
-    <div><p><span class="fr"><b>A+ : très recherchée</b>, elle se revend et garde sa valeur. <b>E</b> : elle risque de dormir dans une boîte.</span><span class="en"><b>A+: highly sought</b>, it resells and holds its value. <b>E</b>: it may end up sleeping in a box.</span></p>
-      <p><span class="fr">Pas de courbes à lire, pas de comparables à fouiller. La lettre est la même partout dans l’app, sur chaque carte.</span><span class="en">No charts to read, no comps to dig through. The letter is the same everywhere in the app, on every card.</span></p></div>
-  </div>
-  <div class="hk-pain">
-    <p><span class="fr">Tu reviens dans le hobby après 20 ans ? Des centaines de sorties, des dizaines de parallèles par carte, et la peur de payer trop cher.</span><span class="en">Coming back to the hobby after 20 years? Hundreds of releases, dozens of parallels per card, and the fear of overpaying.</span></p>
-    <p><span class="fr">Pointe ton téléphone sur une carte, ou cherche-la : la lettre te dit en une seconde si elle vaut la peine.</span><span class="en">Point your phone at a card, or search for it: the letter tells you in a second if it’s worth it.</span></p>
-  </div>
-  <div class="actions"><a class="btn holo" href="/connexion"><span class="fr">Essayer Pro gratuitement</span><span class="en">Try Pro for free</span></a><a class="btn" href="/slabiq#tests"><span class="fr">Voir nos tests</span><span class="en">See our tests</span></a></div>
-  <p class="intro" style="margin-top:26px"><span class="fr">Tu compares&nbsp;?</span><span class="en">Comparing?</span> <a href="/vs/card-ladder">SlabCoach vs Card Ladder</a> · <a href="/vs/market-movers">SlabCoach vs Market Movers</a></p>
+  <p class="kicker holo-t"><span class="fr">Tout ton hobby, une seule app</span><span class="en">Your whole hobby, one app</span></p>
+  <h2><span class="fr">Du magasin à ta collection.</span><span class="en">From the shop to your collection.</span></h2>
+  <ul class="hk-u">
+    <li><span class="q holo-t"><span class="fr">Au magasin</span><span class="en">In the shop</span></span><div><b><span class="fr">Une photo, une lettre</span><span class="en">One photo, one letter</span></b><span><span class="fr">Pointe ton téléphone sur une carte : SlabCoach la reconnaît et te donne sa lettre.</span><span class="en">Point your phone at a card: SlabCoach recognizes it and gives you its letter.</span></span></div></li>
+    <li><span class="q holo-t">eBay</span><div><b><span class="fr">Le Radar fouille pour toi</span><span class="en">The Radar digs for you</span></b><span><span class="fr">Chaque heure, les cartes B+ et mieux de tes joueurs et de tes équipes, en vente sur eBay.</span><span class="en">Every hour, B+ and better cards from your players and teams, for sale on eBay.</span></span></div></li>
+    <li><span class="q holo-t"><span class="fr">Les boîtes</span><span class="en">Boxes</span></span><div><b><span class="fr">Le meilleur prix, et si elle vaut la peine</span><span class="en">The best price, and whether it’s worth it</span></b><span><span class="fr">Le prix d’une boîte hobby dans des magasins canadiens, le meilleur d’abord, son stock, et si la boîte vaut plus ouverte ou scellée.</span><span class="en">A hobby box’s price across Canadian stores, best first, its stock, and whether the box is worth more opened or sealed.</span></span></div></li>
+    <li><span class="q holo-t">Breaks</span><div><b><span class="fr">Le juste prix d’une place</span><span class="en">The fair price of a spot</span></b><span><span class="fr">Les chances de tirer chaque joueur et chaque équipe, avant de payer ta place.</span><span class="en">The odds of pulling each player and team, before you pay for your spot.</span></span></div></li>
+    <li><span class="q holo-t"><span class="fr">Ta collection</span><span class="en">Your collection</span></span><div><b><span class="fr">Ton inventaire et ton vrai profit</span><span class="en">Your inventory and your real profit</span></b><span><span class="fr">Tes cartes, tes ventes eBay importées et ton profit réel, au même endroit.</span><span class="en">Your cards, your imported eBay sales and your real profit, in one place.</span></span></div></li>
+    <li><span class="q holo-t"><span class="fr">Vendre</span><span class="en">Selling</span></span><div><b><span class="fr">Le bon moment</span><span class="en">The right moment</span></b><span><span class="fr">L’app te dit quelles cartes mettre en vente maintenant, et lesquelles garder.</span><span class="en">The app tells you which cards to list now, and which to keep.</span></span></div></li>
+  </ul>
 </div></section>
+
+<section><div class="conteneur">
+  <p class="kicker holo-t"><span class="fr">Tu te demandes peut-être</span><span class="en">You might be wondering</span></p>
+  <div class="hk-faq">
+    <details><summary><span class="fr">Je ne suis pas un expert, c’est pour moi ?</span><span class="en">I’m not an expert, is it for me?</span></summary><p><span class="fr">C’est justement pour toi. Tu n’as pas à lire des courbes ni à comparer des ventes : une lettre te dit si la carte vaut la peine. Que tu commences, que tu reviennes au hobby après 20 ans ou que tu achètes chaque semaine.</span><span class="en">That’s exactly who it’s for. No charts to read, no sales to compare: one letter tells you if the card is worth it. Whether you’re starting out, coming back after 20 years or buying every week.</span></p></details>
+    <details><summary><span class="fr">Je collectionne seulement mon équipe.</span><span class="en">I only collect my team.</span></summary><p><span class="fr">Choisis-la dans Mon radar : tu ne vois que les cartes de ses joueurs, de la meilleure à B+. Le reste du marché ne te dérange plus.</span><span class="en">Pick it in My radar: you only see its players’ cards, best first, down to B+. The rest of the market stops getting in your way.</span></p></details>
+    <details><summary><span class="fr">Et si ça ne me plaît pas ?</span><span class="en">What if I don’t like it?</span></summary><p><span class="fr">Tu essaies le Pro 14 jours, sans carte de crédit. Ensuite, c’est 8,99 $ CA par mois, et tu annules quand tu veux. La version gratuite reste gratuite.</span><span class="en">You try Pro for 14 days, no credit card. After that, it’s $8.99 CAD a month, and you cancel anytime. The free version stays free.</span></p></details>
+    <details><summary><span class="fr">Et les autres sports ?</span><span class="en">What about other sports?</span></summary><p><span class="fr">Le hockey d’abord : c’est là que SlabCoach va le plus loin. Les autres sports arrivent.</span><span class="en">Hockey first: that’s where SlabCoach goes deepest. Other sports are coming.</span></p></details>
+  </div>
+  <p class="intro" style="margin-top:22px"><span class="fr">Tu compares&nbsp;?</span><span class="en">Comparing?</span> <a href="/vs/card-ladder">SlabCoach vs Card Ladder</a> · <a href="/vs/market-movers">SlabCoach vs Market Movers</a></p>
+</div></section>
+
+<div class="hk-fin"><div class="conteneur">
+  <p class="grand"><span class="fr">Ta prochaine bonne carte <span class="holo-t">t’attend.</span></span><span class="en">Your next great card <span class="holo-t">is waiting.</span></span></p>
+  <div class="actions"><a class="btn holo" href="/connexion"><span class="fr">Essayer Pro 14 jours, gratuitement</span><span class="en">Try Pro 14 days, free</span></a></div>
+  <p class="hk-rass"><span class="fr">Sans carte de crédit · annule quand tu veux</span><span class="en">No credit card · cancel anytime</span></p>
+</div></div>

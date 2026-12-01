@@ -298,7 +298,7 @@ app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024        # 5 nov 2026 : photos
 #        # 23 oct 2026 - 2 photos ; 3 nov 2026 : + rasantes et 8 gros plans des coins
 # pages qui restent publiques : break partage, retour et avis eBay, pages legales, icones
 _PUBLIQUES = ("/b/", "/api/b/", "/api/ebay_retour", "/ebay/suppression-compte", "/confidentialite", "/conditions",
-              "/support", "/securite", "/security", "/x/", "/tarifs", "/pricing", "/a-propos", "/about", "/hockey", "/vs/", "/preuve", "/proof", "/slabiq", "/langue", "/robots.txt", "/sitemap.xml", "/logo_sc_", "/site-3d.js", "/syne-800.woff2", "/manrope-", "/barlow-", "/connexion", "/icone", "/favicon", "/manifest.json", "/stripe/webhook", "/apple/notifications", "/sante", "/csp-rapport", "/.well-known/security.txt", "/security.txt")
+              "/support", "/securite", "/security", "/x/", "/tarifs", "/pricing", "/a-propos", "/about", "/hockey", "/vs/", "/preuve", "/proof", "/slabiq", "/langue", "/robots.txt", "/sitemap.xml", "/logo_sc_", "/site-3d.js", "/film/", "/syne-800.woff2", "/manrope-", "/barlow-", "/connexion", "/icone", "/favicon", "/manifest.json", "/stripe/webhook", "/apple/notifications", "/sante", "/csp-rapport", "/.well-known/security.txt", "/security.txt")
 
 
 import comptes  # noqa: E402
@@ -1132,6 +1132,28 @@ def _page_vitrine(page="accueil", contenu_force=None):
                         '<link rel="canonical" href="' + _b + ('?lang=fr' if l == "fr" else '') + '">'
                         '<link rel="alternate" hreflang="en" href="' + _b + '"><link rel="alternate" hreflang="fr" href="' + _b + '?lang=fr">'
                         '<link rel="alternate" hreflang="x-default" href="' + _b + '">', 1)
+    # 1er dec 2026 (page Hockey « vendeuse ») : ses chiffres viennent des tests publies (iq_publie, les memes arrondis que partout,
+    # jamais plus que la mesure) et son comparatif est celui de l'accueil (le bloc « seul ou avec SlabCoach », refait a chaque test)
+    if "{{HK_" in html:
+        try:
+            import iq_publie
+            R_ = iq_publie.lire()
+            v_, j_ = int(R_["ventes"]), int(R_["joueurs"])
+            rep = {"{{HK_VENTES_FR}}": f"{v_:,}".replace(",", "\u00a0"), "{{HK_VENTES_EN}}": f"{v_:,}", "{{HK_X}}": str(iq_publie.fois(R_)),
+                   "{{HK_K}}": iq_publie.ventes_k(R_), "{{HK_J_FR}}": f"{j_:,}".replace(",", "\u00a0"), "{{HK_J_EN}}": f"{j_:,}"}
+        except Exception:
+            rep = {}
+        try:
+            with open(os.path.join(DOSSIER_UI, "site_accueil.html"), encoding="utf-8") as f_:
+                acc_ = f_.read()
+            i_, j2_ = acc_.index("<!--vs-->"), acc_.index("<!--/vs-->")
+            rep["{{HK_VS}}"] = acc_[i_:j2_ + len("<!--/vs-->")]
+        except (OSError, ValueError):
+            rep["{{HK_VS}}"] = ""
+        for k_, v2_ in rep.items():
+            html = html.replace(k_, v2_)
+        if "{{HK_" in html:                  # un chiffre introuvable : la phrase qui le porte s'efface plutot que d'afficher une balise
+            html = _re.sub(r"\{\{HK_[A-Z_]+\}\}", "", html)
     if page == "accueil":
         import json as _js
         ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "SlabCoach", "url": "https://slabcoach.com/",
@@ -1982,7 +2004,7 @@ def statiques(nom):
     # 4 nov 2026 (vitesse) : les polices ne changent jamais (30 jours, immuables) ; images et logos : 1 jour (noms fixes,
     # une nouvelle version arrive le lendemain au pire) ; le reste (js, css, html) : revalide a chaque fois (ETag)
     ext = nom.rsplit(".", 1)[-1].lower() if "." in nom else ""
-    age = 30 * 86400 if ext in ("woff2", "woff", "ttf", "otf") else 86400 if ext in ("svg", "png", "jpg", "jpeg", "webp", "ico", "gif") else None
+    age = 30 * 86400 if ext in ("woff2", "woff", "ttf", "otf") else 86400 if ext in ("svg", "png", "jpg", "jpeg", "webp", "ico", "gif", "mp4") else None
     rep = send_from_directory(DOSSIER_UI, nom, max_age=age)
     if ext in ("woff2", "woff", "ttf", "otf"):
         rep.headers["Cache-Control"] = "public, max-age=%d, immutable" % (30 * 86400)
@@ -2008,7 +2030,7 @@ _RYTHME_LOURD_MAX = int(os.environ.get("LR_API_LOURD_PAR_MIN") or 40)
 _LOURDS = {"photo_identifier", "photos_trier", "paires_verifier", "lot_soumettre", "lot_relancer", "scan_decouper", "annonce_detail", "valeur_carte", "carte_gradations", "annonce_preparer", "carte_comps", "joueur_fiche", "comp_rapide", "mediane_3mois",
            "deals_pourquoi", "ebay_publier", "annonce_publier", "cartes_retirer", "serie_programmer", "ebay_prix_lot", "ebay_prix_lancer", "offres_envoyer",
            "carte_photos_studio", "carte_etat", "demande_envoyer", "code_appareil", "ebay_jeton_lier", "connexion_jeton_lier",
-           "sante_rafraichir", "alertes_verifier", "alarmes_verifier", "ebay_synchroniser", "importer_annonces_ebay", "importer_ventes_ebay", "radar_chercher", "deals_encans_rafraichir"}
+           "sante_rafraichir", "alertes_verifier", "alarmes_verifier", "ebay_synchroniser", "importer_annonces_ebay", "importer_ventes_ebay", "radar_chercher", "deals_encans_rafraichir", "verifier_prix"}
 # 12 nov 2026 (revue de securite) : des methodes publiques de l'Api servent au serveur lui-meme, jamais a l'ecran
 _INTERNES = {"chemin_db", "sport_de"}
 _RYTHME = {}

@@ -126,7 +126,8 @@ LIBELLES = {"yg": ("Young Guns", "Young Guns"), "yg_variante": ("Young Guns para
             "sp": ("SP / variation", "SP / variation"), "base": ("Base", "Base"), "yg_renewed": ("Young Guns Renewed", "Young Guns Renewed"),
             "yg_renewed_num": ("Young Guns Renewed numérotée", "Numbered Young Guns Renewed"),
             "insert_retro": ("Retro Young Guns d’un vétéran", "Veteran Retro Young Guns"), "numerotee": ("Numérotée", "Numbered"),
-            "fluorescence": ("Fluorescence", "Fluorescence"), "case_hit": ("Case hit", "Case hit")}
+            "fluorescence": ("Fluorescence", "Fluorescence"), "case_hit": ("Case hit", "Case hit"),
+            "clear_cut_base": ("Clear Cut de base", "Base Clear Cut")}
 
 
 def ventes(jours=365, chemin=None, max_n=150000):   # 18 nov 2026 : 150 000 (le blitz en a ajoute 117 000+)

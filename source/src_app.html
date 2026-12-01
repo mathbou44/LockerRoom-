@@ -1241,6 +1241,16 @@ button.jb-t, a.jb-t{cursor:pointer} .jb-t.l{grid-column:span 2}
 .vx-m{flex:0 0 108px; display:flex; flex-direction:column; gap:3px; scroll-snap-align:start; cursor:pointer}
 .vx-mi{aspect-ratio:3/4; border-radius:10px; overflow:hidden; background:#0E0E12; display:grid; place-items:center; position:relative} .vx-mi img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover} .vx-mi svg{width:40%}
 .vx-m b{font:700 19px/1.1 var(--f-cond)} .vx-m small{font-size:12px; color:var(--doux)}
+/* 1er dec 2026 : verifier le prix a partir d'un texte (Radar, Scanner) */
+.md-vp{display:flex; align-items:center; gap:10px; width:100%; margin:8px 0 2px; padding:12px 14px; border-radius:14px; border:1px solid var(--ligne); background:var(--carte2); color:var(--texte); font:inherit; font-size:15px; text-align:left; cursor:pointer}
+.md-vp svg, .cam-txt svg{flex:none; width:20px; height:20px; fill:none; stroke:var(--acc); stroke-width:2; stroke-linecap:round} .md-vp span, .cam-txt span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .md-vp i, .cam-txt i{font-style:normal; color:var(--doux)}
+.md-vp[hidden]{display:none}
+.cam-txt{display:flex; align-items:center; gap:10px; width:100%; margin-top:14px; padding:14px 16px; border-radius:16px; border:1px solid var(--ligne); background:var(--carte); color:var(--texte2); font:inherit; font-size:15px; text-align:left; cursor:pointer}
+.cam-txt b{color:var(--texte)} .cam-txt span{white-space:normal; line-height:1.3}
+.vx-txt{display:flex; flex-direction:column; gap:10px} .vx-txt b{font:700 24px/1.1 var(--f-cond); text-transform:uppercase} .vx-txt small{font-size:15px; color:var(--texte2); line-height:1.35}
+.vx-aide{font-size:14.5px; color:var(--texte2); line-height:1.35}
+.vx-celle{margin-top:4px; padding:7px 6px; border-radius:10px; border:1px solid var(--acc); background:transparent; color:var(--acc); font:700 13px/1 var(--f-cond); letter-spacing:.04em; text-transform:uppercase; cursor:pointer}
+.vx-rec{align-self:center}
 .vx-h{display:flex; flex-direction:column; gap:6px} .vx-hr{display:flex; justify-content:space-between; align-items:baseline; padding:10px 12px; border-radius:12px; background:var(--carte2); font-size:14px} .vx-hr b{font:700 19px var(--f-cond)}
 /* 11 nov 2026 : la tuile du Radar en slab (comme la collection) ; le score a la place de la note */
 .sr-w{display:flex; flex-direction:column; gap:6px; min-width:0}
@@ -10515,7 +10525,10 @@ const ICO_BIBLIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 function choixCamera(){
   V().innerHTML = `<section class="ecran vendre assist choix-cam"><div class="titre">${tt('Ta carte', 'Your card')}</div>
     <div class="cam-2"><button class="cam-t" id="cam-comp"><span class="cam-ic">${ICO_VENDUS}</span><b>${tt('Comp rapide', 'Quick comp')}</b><span>${tt('Scanne la carte : ses ventes et sa médiane', 'Scan the card: its sales and median')}</span></button>
-      <button class="cam-t" id="cam-inv"><span class="cam-ic">${ICONES.plus}</span><b>${tt('Inventaire · Collection', 'Inventory · Collection')}</b><span>${tt('Ajouter la carte chez toi', 'Add the card to your cards')}</span></button></div></section>`;
+      <button class="cam-t" id="cam-inv"><span class="cam-ic">${ICONES.plus}</span><b>${tt('Inventaire · Collection', 'Inventory · Collection')}</b><span>${tt('Ajouter la carte chez toi', 'Add the card to your cards')}</span></button></div>
+    <button class="cam-txt" id="cam-txt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span><b>${tt('Pas la carte devant toi ?', 'Card not in front of you?')}</b> ${tt('Écris-la et vois la même en vente', 'Type it and see the same one for sale')}</span><i>›</i></button></section>`;
+  // 1er dec 2026 (Mathieu : une carte vue sur Facebook Marketplace) : ecrire la carte au lieu de la photographier
+  $('#cam-txt').onclick = () => { vibrer(); feuilleTexteVerifier(); };
   // 27 nov, 22 h 11 (Mathieu : « pour les comps ce n'est pas une photo mais un scan devant et derriere ; lightning fast ») : le scanner en direct
   $('#cam-comp').onclick = () => { vibrer(); ouvrirScanner({but: 'comp'}); };
   $('#cam-inv').onclick = () => { vibrer(); V2.choix = true; etapePhoto(0); };
@@ -24022,7 +24035,7 @@ async function pourquoiScore(x){
   const BQ = (sp && sp.bareme) || null;
   const SORTE_MOT = {yg10: tt('Young Guns gradée 10', 'Graded 10 Young Guns'), yg_variante: tt('variante Young Guns', 'Young Guns variant'), yg: 'Young Guns',
     cup_rpa: 'The Cup RPA', premier_rpa: 'Premier RPA', fw_auto: 'Future Watch Auto', case_hit: 'Case hit', ice_premieres: 'Ice Premieres',
-    opc_plat_auto: 'OPC Platinum Auto', bd_gems: 'Black Diamond Auto', insert_a: tt('insert recherché', 'sought insert'), fluorescence: 'Fluorescence',
+    opc_plat_auto: 'OPC Platinum Auto', bd_gems: 'Black Diamond Auto', insert_a: tt('insert recherché', 'sought insert'), clear_cut_base: tt('Clear Cut de base', 'base Clear Cut'), fluorescence: 'Fluorescence',
     auto: 'Auto', patch: 'Patch', dazzlers: 'Dazzlers', insert_retro: tt('insert rétro', 'retro insert'), yg_renewed: 'Young Guns Renewed', numerotee: tt('numérotée', 'numbered'),
     base: tt('carte de base', 'base card'), lot_checklist: tt('lot ou checklist', 'lot or checklist')};
   if (BQ) {
@@ -24216,6 +24229,7 @@ async function vueMesDeals(z, frais){
   // À l'ordi, rien ne change (le titre, les onglets et la recherche tiennent déjà sur une rangée).
   z.innerHTML = `<div class="md${String(S.mdQ || '').trim() ? ' rech' : ''}">
     <div class="tiq-rech md-rech"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="md-q" type="search" autocomplete="off" value="${esc(S.mdQ || '')}" placeholder="${esc(tt('Chercher un joueur, un set…', 'Search a player, a set…'))}" aria-label="${esc(tt('Chercher dans le Radar', 'Search the Radar'))}"><button class="md-rech-x" id="md-q-x" type="button" aria-label="${esc(tt('Fermer la recherche', 'Close search'))}">${ICONES.x || '×'}</button></div>
+    <button class="md-vp" id="md-vp" type="button" ${(S.mdQ || '').trim().length >= 3 ? '' : 'hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${tt('Vérifier le prix de', 'Check the price of')} <b id="md-vp-t">« ${esc((S.mdQ || '').trim())} »</b> ${tt('sur eBay', 'on eBay')}</span><i>›</i></button>
     <div class="md-barre">
       ${pilRadarVue('md-cfg', '', r.profil_vide)}
       ${nb_ ? `<button class="md-dd" id="md-f"><small>${tt('Voir', 'Show')}</small><b id="md-f-t"></b><i>▾</i></button>
@@ -24239,8 +24253,14 @@ async function vueMesDeals(z, frais){
     if (mdz) mdz._rech = ouvrir;                // la nouvelle WOW (« Voir ses cartes ») ouvre aussi le champ, sans clavier
     if (mdz && lp && rc && br && mdz.classList.contains('rech')) { mdz.classList.remove('rech'); const h = lp.offsetParent ? br.offsetHeight : 0; mdz.classList.add('rech'); if (h) rc.style.height = h + 'px'; }
     if (lp) lp.onclick = () => { vibrer(); ouvrir(true, true); };
-    if (qx) qx.onclick = () => { vibrer(); const q = $('#md-q'); if (q && (q.value || S.mdQ)) { q.value = ''; S.mdQ = ''; S.mdMax = 40; peindre(); } ouvrir(false); }; }
-  const mq = $('#md-q', z); if (mq) { let tq; mq.oninput = () => { clearTimeout(tq); tq = setTimeout(() => { S.mdQ = mq.value; S.mdMax = 40; peindre(); }, 160); }; }
+    if (qx) qx.onclick = () => { vibrer(); const q = $('#md-q'); if (q && (q.value || S.mdQ)) { q.value = ''; S.mdQ = ''; S.mdMax = 40; peindre(); } const vb = $('#md-vp', z); if (vb) vb.hidden = true; ouvrir(false); }; }
+  const mq = $('#md-q', z); if (mq) { let tq;
+    // 1er dec 2026 (Mathieu : une carte vue sur Marketplace, pas sur eBay : « il rentre le nom du joueur, la carte, fait Enter, et
+    // voit les annonces de la meme carte ») : la recherche du Radar filtre le Radar ET offre de verifier le prix du texte sur eBay
+    const vp = () => { const b = $('#md-vp', z), q = mq.value.trim(); if (!b) return; b.hidden = q.length < 3; const t = $('#md-vp-t', b); if (t) t.textContent = '« ' + q + ' »'; };
+    mq.oninput = () => { vp(); clearTimeout(tq); tq = setTimeout(() => { S.mdQ = mq.value; S.mdMax = 40; peindre(); }, 160); };
+    mq.onkeydown = (e) => { if (e.key === 'Enter' && mq.value.trim().length >= 3) { e.preventDefault(); mq.blur(); verifierTexte(mq.value); } };
+    const b = $('#md-vp', z); if (b) b.onclick = () => { vibrer(); verifierTexte(mq.value); }; }
   rangerRecherche();
   const reQ = () => configurerRadar({apres: (ok) => { if (ok && z.isConnected) vueMesDeals(z); }, voir: nb_ ? () => ouvrirVoir() : null});
   $('#md-cfg').onclick = () => { vibrer(); reQ(); };
@@ -24281,6 +24301,15 @@ async function remplirComparer(z){
 }
 // 11 nov 2026 (Mathieu : « plus attrayant visuellement et simple ; trop de petite ecriture ») : la carte et sa mise en haut,
 // UN gros bouton vers les ventes eBay, deux chiffres (en vente / encans), puis les annonces en vignettes (photo + prix)
+// 1er dec 2026 : verifier le prix a partir d'un TEXTE (une carte vue ailleurs qu'eBay : Marketplace, un show, un ami)
+function verifierTexte(q){ q = String(q || '').trim().slice(0, 200); if (q.length < 3) { toast(tt('Écris le joueur et la carte', 'Type the player and the card')); return; } feuilleVerifier('', q, 0, false); }
+function feuilleTexteVerifier(q0){
+  ouvrirFeuille(`<div class="vx"><div class="vx-txt"><b>${tt('Écris la carte', 'Type the card')}</b><small>${tt('Joueur, année, set, parallèle : on te montre la même carte en vente sur eBay.', 'Player, year, set, parallel: we show you the same card for sale on eBay.')}</small>
+    <input class="champ" id="vx-q" type="search" autocomplete="off" enterkeyhint="search" value="${esc(q0 || '')}" placeholder="${esc(tt('ex. 2015-16 Young Guns McDavid', 'e.g. 2015-16 Young Guns McDavid'))}">
+    <button class="btn gros" id="vx-go">${tt('Vérifier le prix', 'Check the price')}</button></div></div>`);
+  const i = $('#vx-q'); setTimeout(() => i && i.focus(), 250);
+  const go = () => verifierTexte(i.value); $('#vx-go').onclick = go; i.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+}
 async function feuilleVerifier(id, titre, prix, encan){
   const x0 = (S.mdTous && S.mdTous.get(String(id))) || {};
   ouvrirFeuille(`<div class="vx">
@@ -24289,15 +24318,18 @@ async function feuilleVerifier(id, titre, prix, encan){
     <div id="vp-z">${barreProg(Date.now(), 4, tt('La même carte sur eBay…', 'The same card on eBay…'))}</div></div>`);
   const r = await API.verifier_prix(id, titre).catch(e => ({ok:false, erreur:e.message})); const z = $('#vp-z'); if (!z) return;
   if (!r.ok) { z.innerHTML = `<div class="vide">${esc(r.erreur || 'Erreur')}</div>`; return; }
-  const V = r.en_vente || [], E = r.encans || [], M = r.mien || [];
+  const V = r.en_vente || [], E = r.encans || [], M = r.mien || [], texte = !id;
   const mini = (x, src) => `<div class="vx-m" ${attrsAnnonce({...x, url: lienAchat(x.url, src)})}><span class="vx-mi">${x.photo ? `<img src="${esc(photoNet(x.photo))}" alt="" loading="lazy" data-oe="rm">` : SVG_CARTE}</span>
-    <b>${argentCourt(x.total)}</b><small>${x.encan ? finDans(x.fin) + ' · ' + (x.mises || 0) + ' ' + tt('mise', 'bid') + ((x.mises || 0) > 1 ? 's' : '') : tt('Achat immédiat', 'Buy It Now')}</small></div>`;
+    <b>${argentCourt(x.total)}</b><small>${x.encan ? finDans(x.fin) + ' · ' + (x.mises || 0) + ' ' + tt('mise', 'bid') + ((x.mises || 0) > 1 ? 's' : '') : tt('Achat immédiat', 'Buy It Now')}</small>${texte ? `<button class="vx-celle" data-verif="${esc(x.item_id || '')}" data-verif-t="${esc(x.titre || '')}" data-verif-p="${esc(x.total || 0)}" data-verif-e="${x.encan ? 1 : ''}">${tt('C’est celle-là', 'That’s the one')}</button>` : ''}</div>`;
   const bas = V.length ? Math.min(...V.map(v => v.total || 1e9)) : null, haut = E.length ? Math.max(...E.map(v => v.total || 0)) : null;
   z.innerHTML = `<a class="btn gros vx-ebay" href="${esc(lienAchat(r.lien_vendues, 'vendues'))}" target="_blank" rel="noopener">${tt('Voir les ventes sur eBay', 'See sold prices on eBay')} ${EXT}</a>
     <div class="vx-2"><div class="vx-k ${V.length ? '' : 'gris'}"><span>${tt('En vente', 'For sale')}</span><b>${V.length}</b><small>${bas ? tt('dès ', 'from ') + argentCourt(bas) : tt('aucune', 'none')}</small></div>
       <div class="vx-k ${E.length ? '' : 'gris'}"><span>${tt('Encans', 'Auctions')}</span><b>${E.length}</b><small>${haut ? tt('jusqu’à ', 'up to ') + argentCourt(haut) : tt('aucun', 'none')}</small></div></div>
-    ${V.length || E.length ? `<div class="vx-car">${[...V.map(x => mini(x, 'verifier')), ...E.map(x => mini(x, 'verifier_encan'))].join('')}</div>` : ''}
-    ${M.length ? `<div class="vx-h">${M.slice(0, 3).map(k => `<div class="vx-hr"><span>${k.prix_vendu ? tt('Tu l’as vendue', 'You sold it') : tt('Tu l’as payée', 'You paid')}</span><b>${argentCourt(k.prix_vendu || k.cout || 0)}</b></div>`).join('')}</div>` : ''}`;
+    ${texte && (V.length || E.length) ? `<div class="vx-aide">${tt('Trouve la tienne et touche « C’est celle-là » : on vérifie cette carte-là.', 'Find yours and tap “That’s the one”: we check that exact card.')}</div>` : ''}
+    ${V.length || E.length ? `<div class="vx-car">${[...V.map(x => mini(x, 'verifier')), ...E.map(x => mini(x, 'verifier_encan'))].join('')}</div>` : texte ? `<div class="vide">${tt('Aucune annonce de cette carte en ce moment. Essaie moins de mots, ou regarde les ventes terminées.', 'No listing of this card right now. Try fewer words, or look at the sold listings.')}<br><button class="btn ghost petit" id="vx-rec">${tt('Changer la recherche', 'Edit the search')}</button></div>` : ''}
+    ${M.length ? `<div class="vx-h">${M.slice(0, 3).map(k => `<div class="vx-hr"><span>${k.prix_vendu ? tt('Tu l’as vendue', 'You sold it') : tt('Tu l’as payée', 'You paid')}</span><b>${argentCourt(k.prix_vendu || k.cout || 0)}</b></div>`).join('')}</div>` : ''}
+    ${texte && (V.length || E.length) ? `<button class="btn ghost petit vx-rec" id="vx-rec">${tt('Changer la recherche', 'Edit the search')}</button>` : ''}`;
+  const rc = $('#vx-rec', z); if (rc) rc.onclick = () => { vibrer(); feuilleTexteVerifier(titre); };
 }
 // 10 nov 2026 (Mathieu : « pourquoi il monte ») : le contexte du joueur, en faits (stats, buzz, legende) ; jamais un prix
 // 11 nov 2026 (Mathieu : « a toutes les semaines, le modele reapprend ») : la memoire du marche (chaque jour) et les
