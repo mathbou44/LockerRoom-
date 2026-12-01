@@ -162,6 +162,12 @@ def conseil(p, phase="saison", etat=None):
     return "or", "suivre"
 
 
+def equipe_de(nom):
+    """1er dec 2026 (Mathieu : « Mon radar » ne montre que ses joueurs et ses equipes) : l'equipe LNH d'un joueur (« EDM »), quelle
+    que soit la phase (le classement garde la liste des joueurs de chaque club) ; None si inconnu."""
+    return (_lire().get("joueurs") or {}).get(norm(nom)) or None
+
+
 def pour_joueur(nom):
     """La pastille d'un joueur de la LNH : {eq, p (0-100), effet (%), ton, conseil} ; None hors saison ou joueur inconnu."""
     d = _lire()

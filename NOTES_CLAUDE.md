@@ -2194,3 +2194,21 @@ Test : tests/test_audit_28nov.py.
   À l'ordi, « En résumé » laisse une colonne de 32 % à droite pour le slab (avant, les tuiles le cachaient).
 - Tableau « Gratuit ou Pro : tout est là » : rangées serrées (8 px), la précision sur la même ligne à l'ordi, 900 px de large au
   plus, les valeurs sur une ligne.
+
+## p172 — 1er déc 2026 · « Doublon ? » au lieu de « Dans l'inventaire ? » sur une carte déjà dans l'inventaire
+- Mathieu (capture, onglet Inventory, Luca Cagnoni) : « pourquoi elle me demande si la carte est dans l'inventaire quand je suis
+  dans l'onglet inventaire ? ». C'était la copie ajoutée toute seule depuis l'achat eBay, qui ressemble à une AUTRE carte de son
+  inventaire (même joueur, titre proche). La pastille dit maintenant « Doublon ? · touche pour vérifier » ; la fenêtre montre
+  l'autre carte, « C'est la même : garder une seule » (la copie s'efface, l'achat est relié à l'autre) ou « Non, ce sont 2 cartes ».
+  Une carte achetée PAS encore dans l'inventaire garde « Dans l'inventaire ? ».
+
+## p172 (suite) — 1er déc 2026 · Radar : « SlabCoach | Mon radar » dans la même pilule
+- Mathieu : « il choisit ses joueurs dans My Radar, mais My Radar lui montre un paquet d'autres affaires : il va se dire que son
+  filtre ne marche pas ». La grosse pilule « Mon radar » devient deux onglets, même hauteur, même place (Pro, Platine, Admin,
+  Gratuit) : « SlabCoach » (le radar d'avant, les meilleures cartes pour tous) et « Mon radar » (SEULEMENT ses joueurs et ses
+  équipes, B+ et mieux, la meilleure note d'abord). La roue à droite : ses réglages (comme avant). Choix gardé sur l'appareil
+  (`lr_rv`) ; 1re fois : « Mon radar » s'il a déjà des choix.
+- Une équipe choisie (« Oilers ») : les cartes de ses joueurs actuels (series.equipe_de : les alignements de la LNH, posés sur
+  chaque annonce comme `eq` dans _pastilles_radar) ou le nom du club dans le titre (sauf Stars, Wild, Kings, Jets, Blues,
+  Lightning, Devils : trop de faux, « Rising Stars »…).
+- Vide : « Aucune carte B+… » + « Changer mes choix » / « Voir le radar SlabCoach ». Le nombre de l'accueil reste celui du radar SlabCoach.

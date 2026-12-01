@@ -14,7 +14,9 @@ assert rangee.index("#deals/watch") < rangee.index('id="d-iqp"') and "${w ? '' :
 assert "const dip = $('#d-iqp'); if (dip) dip.onclick = () => { vibrer(); expliquerSlabIQ(); };" in s
 # 2. la barre : Mon radar, puis la loupe et la fleche de tri (la meme feuille que « Trier » a l'ordi)
 b0 = vue.index('<div class="md-barre">'); barre = vue[b0:vue.index("</div>`", b0) if "</div>`" in vue[b0:b0 + 3000] else b0 + 3000]
-assert barre.index('id="md-cfg"') < barre.index('id="md-loupe"') < barre.index('id="md-t2"'), "Mon radar, loupe, tri : dans cet ordre"
+# 1er dec 2026 : la pilule « SlabCoach | Mon radar » (pilRadarVue) porte la roue des reglages (#md-cfg)
+assert barre.index("pilRadarVue('md-cfg'") < barre.index('id="md-loupe"') < barre.index('id="md-t2"'), "Mon radar, loupe, tri : dans cet ordre"
+assert '<button type="button" class="md-g-eng" id="${idEng}"' in s and "${pilRadarVue('dr-fil'" in s
 assert "const mt2 = $('#md-t2', z); if (mt2) mt2.onclick = trier;" in vue and "const mt = $('#md-t', z); if (mt) mt.onclick = trier;" in vue
 # 3. la recherche : fermee au cell (avant la barre, qu'elle remplace), ouverte par la loupe, refermee et videe par son x
 assert vue.index('class="tiq-rech md-rech"') < b0 and 'id="md-q-x"' in vue[:b0]

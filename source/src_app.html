@@ -7707,6 +7707,22 @@ html body .ecran .entete .titre:not(.moyen), html body .ecran .entete .titre.d-t
     background:rgba(11,11,14,.72); -webkit-backdrop-filter:blur(24px) saturate(1.5); backdrop-filter:blur(24px) saturate(1.5);
     border-bottom:1px solid rgba(255,255,255,.07); pointer-events:none}
 }
+/* 1er dec 2026 : « SlabCoach | Mon radar » dans la meme pilule, la meme hauteur ; la roue a droite (ses reglages) */
+html body .md-barre .md-glow.rv{display:flex; align-items:center; gap:6px; cursor:default; text-align:center}
+html body .md-glow.rv .rv-seg{flex:1; min-width:0; display:flex; align-items:stretch; gap:4px; align-self:stretch; padding:4px 0}
+html body .md-glow.rv .rv-seg button{flex:1 1 0; min-width:0; display:grid; place-items:center; padding:0 6px; border:0; border-radius:14px; background:transparent; color:var(--doux); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background .2s}
+html body .md-glow.rv .rv-seg button.on{background:rgba(255,255,255,.07)}
+html body .md-barre .md-glow.rv .rv-seg span{font:800 17px/1 var(--f-cond) !important; letter-spacing:.07em !important; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+html body .md-glow.rv .rv-seg button:not(.on) span{background:none; -webkit-text-fill-color:currentColor; color:var(--doux); animation:none}
+html body .md-glow.rv .rv-seg button:not(.on):hover span{color:var(--texte)}
+html body .md-glow.rv .rv-seg button:focus-visible{outline:2px solid var(--h2,#B9BEFF); outline-offset:-2px}
+html body .md-barre .md-glow.rv > .md-g-eng{flex:none; margin-left:0; border:0; padding:0; color:inherit; cursor:pointer; position:relative}
+html body .md-barre .md-glow.rv > .md-g-eng:focus-visible{outline:2px solid var(--h2,#B9BEFF)}
+@media (max-width:480px){ html body .md-barre .md-glow.rv .rv-seg span{font-size:15px !important; letter-spacing:.04em !important} html body .md-glow.rv .rv-seg button{padding:0 3px; border-radius:12px} }
+@media (min-width:1100px){ html:not(.tel-large) body .md-barre .md-glow.rv .rv-seg span{font-size:24px !important; letter-spacing:.09em !important} }
+@media (min-width:1100px) and (min-height:640px){ html:not(.tel-large) body .tete-fixe .md-barre .md-glow.rv{min-width:290px; flex:none}
+  html:not(.tel-large) body .tete-fixe .md-barre .md-glow.rv .rv-seg span{font-size:15px !important; letter-spacing:.07em !important} html:not(.tel-large) body .tete-fixe .md-glow.rv .rv-seg button{padding:0 10px} }
+.rv-vide{text-align:center} .rv-vide-b{display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:14px}
 </style>
 <script>
 
@@ -15236,6 +15252,52 @@ function filtrerDealsQ(q, deja){
     + boutonFanatics(S.dealsQ, 'grid-column:1/-1');
   const n = $('#dq-n'); if (n) n.textContent = L.length ? String(L.length) : '0';
 }
+// 1er dec 2026 (Mathieu : « il choisit ses joueurs dans My Radar, mais My Radar lui montre un paquet d'autres affaires : il va se
+// dire que son filtre ne marche pas ») : deux onglets dans la meme pilule, meme hauteur : « SlabCoach » (les meilleures cartes, pour
+// tous, comme avant) et « Mon radar » (SEULEMENT ses joueurs et ses equipes, de la meilleure note a B+). La roue : ses reglages.
+const EQ_ABR = {Canadiens: 'MTL', 'Maple Leafs': 'TOR', Bruins: 'BOS', Rangers: 'NYR', Oilers: 'EDM', Penguins: 'PIT', Blackhawks: 'CHI', 'Red Wings': 'DET',
+  Flyers: 'PHI', Canucks: 'VAN', Flames: 'CGY', Senators: 'OTT', Jets: 'WPG', Avalanche: 'COL', Lightning: 'TBL', 'Golden Knights': 'VGK', Capitals: 'WSH',
+  Islanders: 'NYI', Devils: 'NJD', Sabres: 'BUF', Hurricanes: 'CAR', Stars: 'DAL', Wild: 'MIN', Blues: 'STL', Kings: 'LAK', Ducks: 'ANA', Sharks: 'SJS',
+  Kraken: 'SEA', Predators: 'NSH', 'Blue Jackets': 'CBJ', Panthers: 'FLA', Mammoth: 'UTA'};
+const EQ_MOT_AMBIGU = new Set(['Stars', 'Wild', 'Kings', 'Jets', 'Blues', 'Lightning', 'Devils']);   // « Rising Stars », « Wild Card »… : par l'equipe du joueur seulement
+const RV_MIN = 73;                                                    // B+
+function radarVue(pf){
+  if (S.rv == null) { let v = null; try { v = localStorage.getItem('lr_rv'); } catch (e) {}
+    S.rv = v || (pf && (pf.favoris || []).length ? 'moi' : 'sc'); }
+  return S.rv === 'moi' ? 'moi' : 'sc';
+}
+function choixRadar(pf){
+  const eqs = new Set(), jou = [], mots = [], fav = (pf && pf.favoris) || [];
+  for (const f of fav) { const k = Object.keys(EQ_ABR).find(t => normQ(t) === normQ(f));
+    if (k) { eqs.add(EQ_ABR[k]); if (!EQ_MOT_AMBIGU.has(k)) mots.push(normQ(k)); } else if (normQ(f)) jou.push(normQ(f)); }
+  return {eqs, jou, mots, n: fav.length};
+}
+function dansMonRadar(x, C){
+  const j = normQ(x.joueur_n || x.joueur || ''), t = ' ' + normQ(x.titre || '').replace(/[^a-z0-9 ]+/g, ' ') + ' ';
+  if (C.jou.some(f => j === f || t.includes(' ' + f + ' '))) return true;
+  if (x.eq && C.eqs.has(x.eq)) return true;
+  return C.mots.some(m => t.includes(' ' + m + ' '));
+}
+function pilRadarVue(idEng, pastille, neuf){
+  const v = radarVue(S.dealsProfil);
+  const o = (k, l) => `<button type="button" role="tab" data-rv="${k}" class="${v === k ? 'on' : ''}" aria-selected="${v === k}"><span>${l}</span></button>`;
+  return `<div class="rq-glow md-glow rv${neuf ? ' neuf' : ''}"><div class="rv-seg" role="tablist">${o('sc', 'SlabCoach')}${o('moi', tt('Mon radar', 'My radar'))}</div>
+    <button type="button" class="md-g-eng" id="${idEng}" aria-label="${esc(tt('Régler mon radar', 'Set up my radar'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.reglages}</svg>${pastille || ''}</button></div>`;
+}
+function brancherRadarVue(z, apres){
+  $$('[data-rv]', z).forEach(b => b.onclick = () => { const k = b.dataset.rv; if (k === radarVue()) return; vibrer(); S.rv = k;
+    try { localStorage.setItem('lr_rv', k); } catch (e) {}
+    $$('[data-rv]', z).forEach(c => { c.classList.toggle('on', c.dataset.rv === k); c.setAttribute('aria-selected', c.dataset.rv === k); });
+    apres(); });
+}
+function videMonRadar(C, idEng){
+  return `<div class="vide rv-vide" style="grid-column:1/-1">${C.n ? tt('Aucune carte B+ et plus de tes joueurs et de tes équipes en ce moment. Le chasseur regarde eBay chaque heure.', 'No B+ or better card from your players and teams right now. The hunter checks eBay every hour.')
+    : tt('Choisis tes joueurs et tes équipes : ici, tu ne verras que leurs cartes, de la meilleure à B+.', 'Pick your players and teams: here you’ll only see their cards, best first, down to B+.')}
+    <div class="rv-vide-b"><button class="btn" data-rv-cfg="${idEng}">${C.n ? tt('Changer mes choix', 'Change my picks') : tt('Choisir mes joueurs', 'Pick my players')}</button><button class="lien-doux" data-rv-sc>${tt('Voir le radar SlabCoach', 'See the SlabCoach radar')}</button></div></div>`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-rv-cfg], [data-rv-sc]'); if (!b) return;
+  e.preventDefault(); if (b.dataset.rvCfg) { const g = document.getElementById(b.dataset.rvCfg); if (g) g.click(); return; }
+  const t = document.querySelector('[data-rv="sc"]'); if (t) t.click(); });
 function rondsDeals(F, sp){
   const r = (id, svg, lib, n) => `<button class="d-rond" id="${id}"><span class="ap-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>${n ? `<em>${n}</em>` : ''}</span><small>${lib}</small></button>`;
   const un = F.sports.length === 1 ? F.sports[0] : '';
@@ -15254,7 +15316,7 @@ function rondsDeals(F, sp){
   // le Platine les outils en plus), la loupe (le champ prend la place de la rangee, son × la referme) et le tri
   const nTot = nf + (F.tri && F.tri !== 'rabais' ? 1 : 0) + (F.type ? 1 : 0);
   const ic = (id, svg, lib) => `<button class="md-ic" id="${id}" aria-label="${esc(lib)}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`;
-  return `<div class="d-barre dm${q ? ' rech' : ''}"><div class="md-barre dm-barre"><button class="rq-glow md-glow" id="dr-fil"><div class="md-g-t"><span>${tt('Mon radar', 'My radar')}</span></div><i class="md-g-eng" aria-label="${esc(tt('Régler mon radar', 'Set up my radar'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.reglages}</svg>${nTot ? `<em class="dm-n">${nTot}</em>` : ''}</i></button>
+  return `<div class="d-barre dm${q ? ' rech' : ''}"><div class="md-barre dm-barre">${pilRadarVue('dr-fil', nTot ? `<em class="dm-n">${nTot}</em>` : '')}
     ${ic('dr-loupe', IC_D.loupe, tt('Chercher dans le Radar', 'Search the Radar'))}${sp.length > 1 ? ic('dr-sp', icSport(un), spL) : ''}${ic('dr-tri', IC_D.tri, tt('Trier', 'Sort'))}</div>
     <div class="dq-bar" id="dq-bar"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_D.loupe}</svg><input id="dq-in" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(q)}" placeholder="${esc(tt('Joueur, set, vendeur…', 'Player, set, seller…'))}"><span class="dq-n" id="dq-n"></span><button class="dq-x" id="dq-x" aria-label="${esc(tt('Fermer la recherche', 'Close search'))}">×</button></div></div>`;
 }
@@ -15346,6 +15408,11 @@ async function chargerDeals(frais){
     d.n = nAff;                                  // (d est deja une copie) : « N cachees » = le total moins ce qu'on voit
     nbDealsGarde(nAff); radarListe([...(d.deals || []), ...SU].map(x => x.item_id)); }
   if (F.type === 'encan' || F.tri === 'fin') SU = [...SU].sort((a, b) => String(a.fin).localeCompare(String(b.fin)));
+  // 1er dec 2026 : l'onglet « Mon radar » : seulement ses joueurs et ses equipes, B+ et mieux, la meilleure note d'abord (le tri
+  // choisi s'applique ensuite) ; le nombre de l'accueil reste celui du radar SlabCoach
+  const RV = radarVue(S.dealsProfil), CR = choixRadar(S.dealsProfil);
+  if (RV === 'moi') { const T = [...(d.deals || []), ...SU].filter(x => x.score != null && x.score >= RV_MIN && dansMonRadar(x, CR)).sort((a, b) => (b.score || 0) - (a.score || 0));
+    d = Object.assign({}, d, {deals: T}); SU = []; }
   S.dealsParId = Object.fromEntries([...(d.deals || []), ...P, ...SU].map(x => [String(x.item_id), x]));
   S.agParId = d.a_grader || {}; S.agTypeParId = d.a_grader_type || {};   // 27 nov : le fait du type d'une carte pas mesuree                      // 27 nov 2026 : les pastilles « À grader » (admin), à côté des annonces
   const L = d.deals || [], gain = L.filter(x => !x.encan).reduce((t, x) => t + Math.max(0, x.gain || 0), 0), encans = L.filter(x => x.encan).length;
@@ -15364,7 +15431,7 @@ async function chargerDeals(frais){
       // pres du bas (jusqu'a 400 tuiles avec photos, c'etait beaucoup pour le telephone)
       // 31 oct 2026 (Mathieu : « en plus gros profit, des gros profits dans le bas ») : la section « Recrues de l'année »
       // seulement pour le tri par defaut ; en profit, prix ou fin, un seul classement, tout melange
-      const defaut = (F.tri || 'rabais') === 'rabais' && !(F.sortes || []).length;
+      const defaut = (F.tri || 'rabais') === 'rabais' && (!(F.sortes || []).length || RV === 'moi');
       let m;
       if (!defaut) {
         // les encans des gros vendeurs et les autres deals dans UN seul classement (avant : les encans a la fin)
@@ -15385,7 +15452,7 @@ async function chargerDeals(frais){
       S.dealsReste = m.slice(PAS_DEALS);
       return m.slice(0, PAS_DEALS).join('');
     })()}</div><div id="d-plus" class="d-plus" aria-hidden="true"></div>`
-      : `<div class="vide">${P.length ? tt('Pas de deal à 30 % de profit net en ce moment : voici les meilleurs prix à surveiller.', 'No deal with 30% net profit right now: here are the best prices to watch.') : tt('Aucun deal pour ces filtres pour l’instant. Le chasseur regarde eBay chaque heure.', 'No deal for these filters right now. The hunter checks eBay every hour.')}</div>`}
+      : RV === 'moi' ? videMonRadar(CR, 'dr-fil') : `<div class="vide">${P.length ? tt('Pas de deal à 30 % de profit net en ce moment : voici les meilleurs prix à surveiller.', 'No deal with 30% net profit right now: here are the best prices to watch.') : tt('Aucun deal pour ces filtres pour l’instant. Le chasseur regarde eBay chaque heure.', 'No deal for these filters right now. The hunter checks eBay every hour.')}</div>`}
     ${d.secours ? `<div class="sous" style="margin-top:8px">${tt('Dernière liste vérifiée', 'Last checked list')} · ${new Date(d.secours_le).toLocaleTimeString(LOC(), {hour:'2-digit', minute:'2-digit'})} · ${tt('le chasseur prépare la nouvelle', 'the hunter is preparing the new one')}</div>` : ''}
     ${P.length ? `<div class="bloc-t" style="margin:22px 0 6px">${tt('À surveiller', 'To watch')} <span class="sous">${tt('15 à 30 % sous la valeur : pas encore un deal, mais un bon prix', '15–30% under value: not a deal yet, but a good price')}</span></div>
       <div class="grille-c">${P.map(tuileDeal).join('')}</div>` : ''}`;
@@ -15395,6 +15462,7 @@ async function chargerDeals(frais){
   // barre etait retiree : le nouveau bouton restait sans clic. On range D'ABORD (une seule barre), on branche ensuite.
   rangerRecherche();
   brancherRondsDeals(F, sp);
+  brancherRadarVue(document, () => chargerDeals());
   suiteDeals();
   const da = $('#d-aide'); if (da) da.onclick = feuilleAideDeals;
   const dxi = $('#d-x-iq'); if (dxi) dxi.onclick = () => { vibrer(); expliquerSlabIQ(); };
@@ -19043,7 +19111,10 @@ const PAST_ACH = () => ({blesse: [tt('Mauvaise nouvelle', 'Bad news'), 'rouge'],
 // de chaque carte achetee, toujours dit ; « Sur eBay ? » = une carte de ton inventaire semble etre la meme (un tap : relier)
 function etatEbayAch(x){
   const [t, c] = x.ebay_etat === 'sur_ebay' ? [tt('Sur eBay ? · touche pour relier', 'On eBay? · tap to link'), 'eb-oui']
-    : x.ebay_etat === 'inventaire' ? [tt('Dans l’inventaire ? · touche pour relier', 'In inventory? · tap to link'), 'eb-inv']
+    // 1er dec 2026 (Mathieu : « pourquoi elle me demande si la carte est dans l'inventaire quand je suis dans l'onglet inventaire ? ») :
+    // une carte DEJA dans l'inventaire (ajoutee toute seule depuis l'achat eBay) qui ressemble a une AUTRE de tes cartes : un doublon ?
+    : x.ebay_etat === 'inventaire' ? (x.carte_id ? [tt('Doublon ? · touche pour vérifier', 'Duplicate? · tap to check'), 'eb-inv']
+      : [tt('Dans l’inventaire ? · touche pour relier', 'In inventory? · tap to link'), 'eb-inv'])
     : x.a_ajouter ? [tt('Pas sur eBay · pas dans l’inventaire', 'Not on eBay · not in inventory'), 'eb-non']
     : ['', ''];                                  // 27 nov : « Pas encore sur eBay » sur chaque carte de l'onglet Inventory n'apprenait rien
   return t ? `<span class="ach-new ${c}">${t}</span>` : '';
@@ -19138,9 +19209,9 @@ function feuilleAchetee(x){
       <h3>${esc(x.joueur || titreCourt(x.titre))}</h3>
       <div class="achx-t">${esc(x.titre)}</div>
       <div class="achx-k"><span><small>${tt('Payé', 'Paid')}</small><b>${argent(x.cout, 2)}</b></span><span><small>${tt('Achetée le', 'Bought')}</small><b>${esc(dateCourte(x.achete_le) || '—')}</b></span>${x.jours != null ? `<span><small>${tt('Depuis', 'Held')}</small><b>${x.jours} ${tt('j', 'd')}</b></span>` : ''}</div>
-      ${pe ? `<div class="ach-pe"><b>${pe.sur_ebay ? tt('Déjà sur eBay ?', 'Already on eBay?') : tt('Déjà dans ton inventaire ?', 'Already in your inventory?')}</b>
-        <span>${esc(pe.titre)}</span><button class="btn" id="fach-lie">${tt('C’est la même : relier', 'Same card: link them')}</button></div>` : ''}
-      ${x.carte_id ? `<button class="btn gros achx-aj secondaire" id="fach-ouv">${tt('Non : ouvrir la carte', 'No: open the card')}</button>` : `<button class="btn gros achx-aj ${pe ? 'secondaire' : ''}" id="fach-aj">${tt('Ajouter à l’inventaire', 'Add to inventory')}</button>`}
+      ${pe ? `<div class="ach-pe"><b>${pe.sur_ebay ? tt('Déjà sur eBay ?', 'Already on eBay?') : x.carte_id ? tt('Doublon ? Tu as déjà cette carte :', 'Duplicate? You already have this card:') : tt('Déjà dans ton inventaire ?', 'Already in your inventory?')}</b>
+        <span>${esc(pe.titre)}</span><button class="btn" id="fach-lie">${x.carte_id && !pe.sur_ebay ? tt('C’est la même : garder une seule', 'Same card: keep just one') : tt('C’est la même : relier', 'Same card: link them')}</button></div>` : ''}
+      ${x.carte_id ? `<button class="btn gros achx-aj secondaire" id="fach-ouv">${x.carte_id && pe && !pe.sur_ebay ? tt('Non, ce sont 2 cartes : ouvrir celle-ci', 'No, 2 different cards: open this one') : tt('Non : ouvrir la carte', 'No: open the card')}</button>` : `<button class="btn gros achx-aj ${pe ? 'secondaire' : ''}" id="fach-aj">${tt('Ajouter à l’inventaire', 'Add to inventory')}</button>`}
       <div class="achx-3" ${x.carte_id ? 'hidden' : ''}>
         <button class="achx-b" id="fach-gr"><b>${tt('En gradation', 'Grading')}</b><small>PSA, BGS…</small></button>
         <button class="achx-b" id="fach-vd"><b>${tt('Vendue', 'Sold')}</b><small>${tt('ailleurs', 'elsewhere')}</small></button>
@@ -23993,6 +24064,9 @@ async function vueMesDeals(z, frais){
         if (Array.isArray(RQ)) for (const x of RQ) { const id = String(x.item_id); if (!tous.has(id) && !tous.has(x.item_id)) tous.set(id, {...x, _g: new Set()}); }
         S.mdAttente = RQ === 'en';
         const mots = q.split(/\s+/); l = [...tous.values()].filter(x => (!S.mdF || x._g.has(S.mdF) || x.recherche) && !(sans0 && x.encan && +x.mises === 0 && x.mises != null) && !x.contredit).filter(x => { const t = sa((x.joueur_n || '') + ' ' + (x.joueur || '') + ' ' + (x.titre || '')); return mots.every(m => t.includes(m)); }); } }
+    // 1er dec 2026 : l'onglet « Mon radar » : seulement ses joueurs et ses equipes, B+ et mieux
+    const RV = radarVue(S.dealsProfil || r.profil), CR = choixRadar(S.dealsProfil && (S.dealsProfil.favoris || []).length ? S.dealsProfil : (r.profil || S.dealsProfil));
+    if (RV === 'moi') l = l.filter(x => x.score != null && x.score >= RV_MIN && dansMonRadar(x, CR));
     const fin_ = (x) => x.encan && x.fin ? Date.parse(x.fin) : 9e15;
     l.sort(S.mdTri === 'ecart' ? (a, b) => ((a.admin_vendu || {}).ecart_pct ?? 999) - ((b.admin_vendu || {}).ecart_pct ?? 999) : S.mdTri === 'fin' ? (a, b) => fin_(a) - fin_(b) : S.mdTri === 'prix' ? (a, b) => (a.total || 0) - (b.total || 0)
       : S.mdTri === 'prix_d' ? (a, b) => (b.total || 0) - (a.total || 0) : (a, b) => ((b.score || 0) + (b.pour_moi_pts || 0)) - ((a.score || 0) + (a.pour_moi_pts || 0)) || fin_(a) - fin_(b));
@@ -24008,7 +24082,7 @@ async function vueMesDeals(z, frais){
       l = l.map((x, i) => [x, i]).sort((a, b) => gL(a[0]) - gL(b[0]) || pr(a[0]) - pr(b[0]) || rang.get(a[0].item_id) - rang.get(b[0].item_id) || a[1] - b[1]).map(a => a[0]); }
     const max = S.mdMax || 40;
     $('#md-fil', z).innerHTML = l.length ? `<div class="grille-slab md-grille">${l.slice(0, max).map(x => tuileRadar(x)).join('')}</div>${l.length > max ? `<button class="btn ghost" id="md-plus">${tt('Voir plus', 'See more')} · ${l.length - max}</button>` : ''}`
-      : S.mdAttente ? '' : `<div class="vide">${tt('Rien ici pour l’instant.', 'Nothing here yet.')}</div>`;
+      : S.mdAttente ? '' : RV === 'moi' ? videMonRadar(CR, 'md-cfg') : `<div class="vide">${tt('Rien ici pour l’instant.', 'Nothing here yet.')}</div>`;
     if (S.mdAttente) $('#md-fil', z).insertAdjacentHTML('beforeend', `<div class="rech-ebay"><span class="roue"></span>${tt('Recherche sur eBay…', 'Searching eBay…')}</div>`);
     if (String(S.mdQ || '').trim().length >= 3) $('#md-fil', z).insertAdjacentHTML('beforeend', boutonFanatics(S.mdQ, 'margin-top:14px'));
     const mp = $('#md-plus', z); if (mp) mp.onclick = () => { S.mdMax = max + 40; peindre(); };
@@ -24024,7 +24098,7 @@ async function vueMesDeals(z, frais){
   z.innerHTML = `<div class="md${String(S.mdQ || '').trim() ? ' rech' : ''}">
     <div class="tiq-rech md-rech"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="md-q" type="search" autocomplete="off" value="${esc(S.mdQ || '')}" placeholder="${esc(tt('Chercher un joueur, un set…', 'Search a player, a set…'))}" aria-label="${esc(tt('Chercher dans le Radar', 'Search the Radar'))}"><button class="md-rech-x" id="md-q-x" type="button" aria-label="${esc(tt('Fermer la recherche', 'Close search'))}">${ICONES.x || '×'}</button></div>
     <div class="md-barre">
-      <button class="rq-glow md-glow ${r.profil_vide ? 'neuf' : ''}" id="md-cfg"><div class="md-g-t"><span>${tt('Mon radar', 'My radar')}</span></div><i class="md-g-eng" aria-label="${esc(tt('Régler mon radar', 'Set up my radar'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.reglages}</svg></i></button>
+      ${pilRadarVue('md-cfg', '', r.profil_vide)}
       ${nb_ ? `<button class="md-dd" id="md-f"><small>${tt('Voir', 'Show')}</small><b id="md-f-t"></b><i>▾</i></button>
       <button class="md-dd" id="md-t"><small>${tt('Trier', 'Sort')}</small><b id="md-t-t"></b><i>▾</i></button>` : ''}
       <button class="md-ic" id="md-loupe" aria-label="${esc(tt('Chercher dans le Radar', 'Search the Radar'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
@@ -24035,7 +24109,8 @@ async function vueMesDeals(z, frais){
     ${rien && r.partiel ? `<div class="sous md-dec" style="text-align:center">${r.erreur_txt ? esc(r.erreur_txt) : r.erreur_code === 'lent' ? tt('eBay est lent en ce moment : réessaie dans une minute.', 'eBay is slow right now: try again in a minute.') : tt('eBay ne répond pas en ce moment : réessaie dans une minute.', 'eBay isn’t answering right now: try again in a minute.')}</div>
       ${(r.erreurs_detail || []).length ? `<details class="sous md-dec"><summary>Admin</summary>${r.erreurs_detail.map(esc).join('<br>')}</details>` : ''}` : ''}
     <div id="md-fil"></div></div>`;
-  if (nb_) peindre();
+  if (nb_ || radarVue(S.dealsProfil || r.profil) === 'moi') peindre();
+  brancherRadarVue(z, () => { S.mdMax = 40; peindre(); });
   wowRadar(z);
   // la loupe : un toucher l'élargit en champ (à la place de la barre, même hauteur) ; le × vide la recherche et la referme
   { const mdz = $('.md', z), lp = $('#md-loupe', z), qx = $('#md-q-x', z), rc = $('.md-rech', z), br = $('.md-barre', z);

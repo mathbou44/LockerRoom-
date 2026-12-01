@@ -8242,6 +8242,11 @@ class Api:
                 # 21 nov 2026 (Mathieu : « mettre le % des series de l'equipe dans le slab comme dans admin et Platine ») :
                 # la chance de series vient du classement public de la LNH : pour tous. L'effet a la revente (« +x % »),
                 # lui, est tire de nos ventes : admin et Platine seulement (licence eBay), comme avant.
+                # 1er dec 2026 : l'equipe du joueur (« Mon radar » : les cartes de ses equipes, meme sans le nom du club au titre)
+                if j and hockey and not x.get("eq"):
+                    eq_ = series.equipe_de(j)
+                    if eq_:
+                        x["eq"] = eq_
                 se = series.pour_joueur(j) if (j and hockey) else None
                 if se and not ser:
                     se = {k: v for k, v in se.items() if k != "effet"}
