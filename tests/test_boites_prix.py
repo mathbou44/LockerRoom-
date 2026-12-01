@@ -1,7 +1,7 @@
 """1er dec 2026 (Mathieu : « offrir tout ce que [le concurrent] offre, en mieux » ; « Pro ») : le prix des boites hobby de
 hockey dans les magasins canadiens (Shopify, /search/suggest.json). Le bon produit (saison, set le plus precis, une BOITE
 hobby), une offre par magasin, les prix aberrants ecartes, le meilleur en stock d'abord ; Pro seulement."""
-import os, sys, tempfile, json
+import os, sys, tempfile, json, time
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ICI)
 os.environ["LOCKERROOM_DONNEES"] = tempfile.mkdtemp()
@@ -74,6 +74,21 @@ bp._ecrire(d)
 t = bp.tendance("2025-26-ud-series-1")
 assert t and t["depuis"] == "2026-10-20" and t["pct"] == -10.0 and len(t["points"]) == 3, t
 assert bp.pour("2025-26-ud-series-1")["tendance"]["pct"] == -10.0
+# une nouvelle version de la recherche (ou d'autres magasins) relance une passe tout de suite, meme avant 12 h
+import threading as _th
+lances = []
+_vrai = _th.Thread
+class _T:
+    def __init__(self, target=None, **k): lances.append(target)
+    def start(self): pass
+bp.threading.Thread = _T
+d = bp.lire(); d["version"] = bp.VERSION; d["magasins"] = [m["id"] for m in bp.MAGASINS]; d["le"] = time.time(); bp._ecrire(d)
+assert bp.rafraichir_si_besoin() is False and not lances, "a jour : rien"
+d["version"] = 1; bp._ecrire(d)
+assert bp.rafraichir_si_besoin() is True and lances, "ancienne version : une passe tout de suite"
+d["version"] = bp.VERSION; d["magasins"] = ["a"]; bp._ecrire(d)
+assert bp.rafraichir_si_besoin() is True, "autre liste de magasins : une passe"
+bp.threading.Thread = _vrai
 # 3. Pro seulement
 import lockerroom, forfaits
 api = lockerroom.Api.__new__(lockerroom.Api)

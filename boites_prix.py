@@ -26,6 +26,9 @@ import urllib.request
 import reseau
 
 FRAICHEUR_S = 12 * 3600
+# 1er dec 2026 (Mathieu, 12 h 48 : « encore juste 2 magasins ? ») : la passe de 12 h 12 avait l'ANCIENNE recherche et 8 magasins ; la
+# suivante n'arrivait qu'aux 12 h. Une nouvelle version de la recherche ou de la liste des magasins relance une passe tout de suite.
+VERSION = 2
 PAUSE_S = 0.6
 UA = "SlabCoach/1.0 (+https://slabcoach.com) prix des boites"
 
@@ -224,7 +227,8 @@ def rafraichir(catalogue=None, magasins=None, pause=PAUSE_S):
             h = [x for x in (hist.get(pid) or []) if x.get("j") != jour]
             h.append({"j": jour, "min": round(min(dispo or [o["prix"] for o in l]), 2), "med": round(statistics.median(o["prix"] for o in l), 2), "n": len(l)})
             hist[pid] = h[-400:]
-        _ecrire({"le": time.time(), "produits": out, "magasins": [m["id"] for m in (magasins or MAGASINS)], "historique": hist})
+        _ecrire({"le": time.time(), "produits": out, "magasins": [m["id"] for m in (magasins or MAGASINS)], "historique": hist,
+                 "version": VERSION})
         return out
     finally:
         _ETAT["en_cours"] = False
@@ -251,7 +255,10 @@ def _nettoyer(l):
 
 def rafraichir_si_besoin():
     d = lire()
-    if d.get("produits") is not None and time.time() - d.get("le", 0) < FRAICHEUR_S:
+    a_jour = d.get("version") == VERSION and sorted(d.get("magasins") or []) == sorted(m["id"] for m in MAGASINS)
+    if d.get("produits") is not None and a_jour and time.time() - d.get("le", 0) < FRAICHEUR_S:
+        return False
+    if _ETAT["en_cours"]:
         return False
     threading.Thread(target=rafraichir, daemon=True, name="boites-prix").start()
     return True

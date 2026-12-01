@@ -2289,3 +2289,6 @@ Test : tests/test_audit_28nov.py.
   meilleur prix une ligne de texte dessous ; un seul espacement de 10 px.
 - « La tuile devrait s'appeler Breaks & Sealed : le monde ne sait pas qu'il peut voir le prix des boîtes » : tuile et titre
   « Breaks & scellés » / « Breaks & sealed », sous-titre « Prix des boîtes et juste prix d'une place ».
+- 12 h 48 (Mathieu : « encore juste 2 magasins ? ») : la passe de 12 h 12 avait l'ancienne recherche et 8 magasins, et la suivante
+  n'arrivait qu'aux 12 h. boites_prix.VERSION (2) : une nouvelle version de la recherche ou une autre liste de magasins relance une
+  passe tout de suite (la boucle du serveur, ~3 min après le démarrage puis chaque heure). À monter à chaque changement de recherche.
