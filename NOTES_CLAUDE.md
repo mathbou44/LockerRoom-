@@ -2379,3 +2379,21 @@ Test : tests/test_audit_28nov.py.
   dans la fenetre d'une annonce (Pro et publique, source/src_app.html x2), la tuile Prix montrait `total` (prix + port) puis « + port ».
   Maintenant : Math.max(0, total - port) pour les prix fixes aussi (avant : seulement les encans). « Tu paies » ne change pas
   (total x taxe). Construit (construire_cloud) = identique, node --check JSOK.
+- p188 aussi : codemagic.yaml donne a chaque build auto la version 1.0.<build> (Apple refuse de resoumettre 1.0.0, approuvee le
+  1er dec) ; release_notes.json a la racine = le texte « Quoi de neuf » exige par Apple pour une mise a jour (fr-CA, fr-FR, en-US, en-CA).
+
+## p189 (2 dec 2026) — audit avant les posts de lancement
+- Banc d'essai : /home/claude/audit_dec2 (= origin/main du 2 dec 08 h 23 + corrections), serveur MULTI local 8432, compte /demo.
+  Robot 22 ecrans x iPhone / iPhone SE / ordi x FR / EN ; explorateur 2 niveaux (Accueil, Radar, Vendre, Inventaire, Breaks,
+  Profil, SlabIQ, Tendances, Bilan) ; parcours d'un nouveau compte ; reseau lent (chaque /api/ retarde de 1,5 s).
+- Corrige :
+  - Reseau lent + changement d'ecran : « Cannot set properties of null (innerHTML) » dans le Comptoir (rendreVenteInterne) et
+    les Breaks (rendreListeBreaks, rendreCalc) : on ne dessine plus si l'ecran n'est plus la.
+  - Accueil : tuile « Breaks & scelles » coupee sur iPhone SE (« Breaks & … ») et sous-titre coupe sur iPhone -> « Breaks »,
+    « Boites et places au bon prix » / « Box & spot prices ».
+  - Anglais : tout le bloc « Mon forfait » du Profil (web) restait en francais (« 0 photo sur 25 ce mois », Passer a Pro,
+    Annule en tout temps, Gerer mon abonnement...) ; le message 429 du serveur (« Trop de demandes ») ; « Annonces actives » ;
+    le nom par defaut d'un break aleatoire (FR : « Equipes au hasard ») ; les noms flous du Pro dans SlabIQ.
+- Vu et correct : aucune erreur JS ni requete en echec sur les 22 ecrans (hors 429 voulus quand le robot va trop vite) ;
+  les signalements « deborde » restants sont des textes coupes avec points de suspension ou caches (verifie sur captures).
+- Suite complete sur audit_dec2 : 338 tests OK, 0 echec.

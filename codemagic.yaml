@@ -64,7 +64,10 @@ workflows:
           NOUVEAU=$((DERNIER + 1))
           [ "${BUILD_NUMBER:-0}" -gt "$NOUVEAU" ] 2>/dev/null && NOUVEAU=$BUILD_NUMBER
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NOUVEAU;/g" App.xcodeproj/project.pbxproj
-          echo "Build $NOUVEAU"
+          # 2 dec 2026 : la 1.0.0 est approuvee ; Apple refuse une 2e soumission du meme numero de version. Chaque build
+          # automatique devient donc 1.0.<build> (1.0.18, 1.0.19...), toujours plus haut que la version publiee.
+          sed -i '' "s/MARKETING_VERSION = [0-9.]*;/MARKETING_VERSION = 1.0.$NOUVEAU;/g" App.xcodeproj/project.pbxproj
+          echo "Build $NOUVEAU, version 1.0.$NOUVEAU"
       - name: Compiler l'app (.ipa)
         script: |
           cd mobile/ios/App

@@ -7895,7 +7895,9 @@ async function appelServeur0(nom, corps, essai2){
     await new Promise(x => setTimeout(x, 2500)); return appelServeur0(nom, corps, true);
   }
   if (r.status === 401) { allerA('/connexion'); throw new Error(tt('Connexion requise', 'Sign-in required')); }
-  if (!r.ok) { const e = await r.json().catch(() => ({erreur:r.statusText})); throw Object.assign(new Error(e.erreur || 'Erreur serveur'), {reseau: [502, 503, 504].includes(r.status)}); }
+  // 2 dec 2026 (audit) : le 429 du serveur est en francais : on le dit dans la langue de l'app
+  if (r.status === 429) throw Object.assign(new Error(tt('Trop de demandes d’un coup : attends une minute', 'Too many requests at once: wait a minute')), {reseau: false});
+  if (!r.ok) { const e = await r.json().catch(() => ({erreur:r.statusText})); throw Object.assign(new Error(e.erreur || tt('Erreur serveur', 'Server error')), {reseau: [502, 503, 504].includes(r.status)}); }
   return r.json();
 }
 // 3 nov 2026 (Mathieu : « quand on ferme l'app et qu'on la rouvre, c'est tres, tres long d'avoir les deals, l'inventaire ») :
@@ -16409,7 +16411,7 @@ async function vueTendancesIQ(arg){
   // chaque ligne des joueurs en hausse / en baisse. La liste « Les joueurs les plus recherches » n'a plus sa puce au cell.
   const noteM = (x) => { const l = x && (x.lettre || (x.indice != null ? lettre(x.indice) : '')); return `<span class="tiq-nj"${l ? ` aria-label="${esc(tt('Note SlabIQ du joueur', 'Player’s SlabIQ grade'))} ${esc(l)}"` : ''}>${l ? esc(l) : ''}</span>`; };
   const ligneV = (x, rg) => { const m = x.marche || {}, v = m.vs_mediane_pct || 0;
-    return `<button class="tiq-m tiq-ver" data-pro-lock="tendances" aria-label="${esc(tt('Réservé au Pro', 'Pro only'))}"><i class="tiq-rg">${rg}</i><span class="tiq-mn"><b class="tiq-flou" aria-hidden="true">${'Joueur de hockey'.slice(0, 9 + (rg * 3) % 8)}</b><small><span class="tiq-cad">${icN('cadenas')}</span>${tt('Réservé au Pro', 'Pro only')}</small></span>${courbeM(m.courbe, v > 0)}<span class="tiq-pc ${v > 0 ? 'acheter' : 'vendre'}">${sg(v)}</span>${noteM(null)}</button>`; };
+    return `<button class="tiq-m tiq-ver" data-pro-lock="tendances" aria-label="${esc(tt('Réservé au Pro', 'Pro only'))}"><i class="tiq-rg">${rg}</i><span class="tiq-mn"><b class="tiq-flou" aria-hidden="true">${tt('Joueur de hockey', 'Hockey player name').slice(0, 9 + (rg * 3) % 8)}</b><small><span class="tiq-cad">${icN('cadenas')}</span>${tt('Réservé au Pro', 'Pro only')}</small></span>${courbeM(m.courbe, v > 0)}<span class="tiq-pc ${v > 0 ? 'acheter' : 'vendre'}">${sg(v)}</span>${noteM(null)}</button>`; };
   const ligneM = (x, k, at, rg) => { if (x.verrou) return ligneV(x, rg);
     const m = x.marche || {}, som = k === 'acheter' && m.sous_sommet_pct != null && m.vs_mediane_pct > -10;
     return `<button class="tiq-m" ${at || 'data-jpop'}="${esc(x.nom)}">${FAIT(k) && rg ? `<i class="tiq-rg">${rg}</i>` : ''}<span class="tiq-mn"><b>${esc(x.nom)}</b><small>${m.taux && k !== 'bas' && k !== 'haut' ? barres(m.taux, k) : ''}${HAUT(k) && enMain(x.nom) ? `<em class="tiq-ai">${tt('Tu en as', 'You own')} ${enMain(x.nom)}</em>` : ''}${sousM(x, k)}</small></span>${courbeM(m.courbe, (som ? m.sous_sommet_pct : m.vs_mediane_pct) > 0)}<span class="tiq-pc ${(som ? m.sous_sommet_pct : m.vs_mediane_pct) > 0 ? 'acheter' : 'vendre'}">${sg(som ? m.sous_sommet_pct : m.vs_mediane_pct)}</span>${FAIT(k) ? noteM(x) : ''}</button>`; };
@@ -16618,7 +16620,7 @@ async function vueTendancesIQ(arg){
         // 0,0 % [-3,3 ; +2,4]. Pas un signal : plus d'etiquette « Double hausse » en vert, seulement une note neutre dans la fenetre.
         const nomsDe = (k) => new Set((r.cats[k] || []).map(y => String(y.nom || '').toLowerCase()).filter(Boolean)), nH = nomsDe('haut'), nB = nomsDe('bas');
         const dbl = (x) => { const j = String(x.joueur || '').toLowerCase(), k = tdSens(x); return !j ? '' : k === 'h' && nH.has(j) ? 'h' : k === 'b' && nB.has(j) ? 'b' : ''; };
-        const ligneS = (x, rg) => x.verrou ? `<button class="tiq-m tiq-ver" data-pro-lock="tendances" aria-label="${esc(tt('Réservé au Pro', 'Pro only'))}"><i class="tiq-rg">${rg}</i><span class="tiq-mn"><b class="tiq-flou" aria-hidden="true">${'Joueur de hockey'.slice(0, 9 + (rg * 3) % 8)}</b><small><span class="tiq-cad">${icN('cadenas')}</span>${tt('Réservé au Pro', 'Pro only')}</small></span>${sparkTD(x)}${pcTD(x)}</button>`
+        const ligneS = (x, rg) => x.verrou ? `<button class="tiq-m tiq-ver" data-pro-lock="tendances" aria-label="${esc(tt('Réservé au Pro', 'Pro only'))}"><i class="tiq-rg">${rg}</i><span class="tiq-mn"><b class="tiq-flou" aria-hidden="true">${tt('Joueur de hockey', 'Hockey player name').slice(0, 9 + (rg * 3) % 8)}</b><small><span class="tiq-cad">${icN('cadenas')}</span>${tt('Réservé au Pro', 'Pro only')}</small></span>${sparkTD(x)}${pcTD(x)}</button>`
           : (tdNoter(x), x.double = dbl(x), `<button class="tiq-m" data-sorte="${esc(x.cle)}">${rg ? `<i class="tiq-rg">${rg}</i>` : ''}<span class="tiq-mn"><b>${esc(x.joueur || x.nom)}</b><small>${x.joueur ? esc(x.nom + (x.saison ? ' ' + x.saison : '')) + ' · ' + nb(x.n) + ' ' + tt('ventes', 'sales') : nb(x.n) + ' ' + tt('ventes', 'sales') + ' · ' + nb(x.n_cartes) + ' ' + tt('cartes', 'cards')}</small></span>${sparkTD(x)}${pcTD(x)}</button>`);
         const panS = (k, titre, L, phrase, vide) => `<div class="tiq-g tiq-pan ${k}"><div class="am-t tiq-gt">${titre}<em class="tiq-pn">${L.length}</em></div><p class="tiq-ps">${phrase}</p>
           <div class="tiq-lm">${L.length ? L.map((x, i) => ligneS(x, k === 'toutes' ? 0 : i + 1)).join('') : `<div class="sous tiq-vide">${vide}</div>`}</div>
@@ -17186,7 +17188,7 @@ function tuilesAccueil(d, a, h, gestes, admin){
     tuileFT('ft-tend', 'pouls', tt('Tendances', 'Trends'), '', tt('Les joueurs qui montent', 'Players on the rise'), '#iq', 'k-tend', '<span class="ft-gz"></span>'),
     // 20 nov 2026 : Breaks sort de la barre du cell : sa tuile est toujours la (comme l'onglet l'etait), pas seulement pour un breaker
     // 1er dec 2026 (Mathieu : « la tuile devrait s'appeler Breaks & Sealed : le monde ne sait pas qu'il peut voir le prix des boites ») :
-    tuileFT('ft-breaks', 'breaks', tt('Breaks & scellés', 'Breaks & sealed'), brk || '', brk ? tt(`${brk} en cours`, `${brk} in progress`) : tt('Prix des boîtes et juste prix d’une place', 'Box prices and the fair price of a spot'), brk ? '#breaks/liste' : '#analyse', 'k-breaks'),
+    tuileFT('ft-breaks', 'breaks', 'Breaks', brk || '', brk ? tt(`${brk} en cours`, `${brk} in progress`) : tt('Boîtes et places au bon prix', 'Box & spot prices'), brk ? '#breaks/liste' : '#analyse', 'k-breaks'),
     // 20 nov 2026 (rapport ergonomie, Mathieu : « go fait tout ») : moins de tuiles. Vendre = la camera du centre de la barre ;
     // Admin = la tuile Admin du Profil ; Nouveautes = une ligne du Profil ; « A faire » seulement quand il reste quelque chose
     rien ? '' : tuileFT('ft-faire', 'faire', tt('À faire', 'To do'), gestes.length, ach ? tt('Pour bien partir', 'To get started') : tt('Le plus payant d’abord', 'Most profitable first'), '#', 'k-faire'),
@@ -18066,6 +18068,7 @@ async function vueBreaks(arg){
 
 async function rendreListeBreaks(){
   const l = await API.breaks_liste().catch(() => []);
+  if (!$('#b-corps')) return;  // 2 dec 2026 (audit, reseau lent) : on a quitte les Breaks pendant le chargement
   $('#b-corps').innerHTML = l.length ? `<div class="bloc"><div class="liste">${l.map(rangeeBreak).join('')}</div></div>`
     : `<div class="vide">Aucun break<button class="pilule" id="b-vide-calc">Calculer un break</button><button class="pilule" id="b-vide-al">Break aléatoire</button></div>`;
   const a = $('#b-vide-calc'); if (a) { a.onclick = () => { location.hash = '#breaks/calc'; }; $('#b-vide-al').onclick = feuilleBreakAleatoire; }
@@ -18166,6 +18169,7 @@ function tuileProduit(p){
 async function rendreCalc(){
   const c = S.calc, r = S.reglages;
   let cat; try { cat = await catalogueListe(); } catch (e) { cat = {produits:[], valeurs:{}}; }
+  if (!$('#b-corps')) return;  // 2 dec 2026 (audit, reseau lent) : on a quitte les Breaks pendant le chargement
   const maison = (S.produits || []).filter(p => p.nb_cartes);
   const choisi = c.produit_id && (c.catalogue ? cat.produits.find(p => p.id === c.produit_id) : maison.find(p => p.id === c.produit_id));
   if (!choisi) {
@@ -18248,7 +18252,7 @@ function feuilleBreakAleatoire(){
   ouvrirFeuille(`<h3>Break aléatoire</h3>
     <div class="pastilles">${tag('Prix unique', 'acc')}${tag('Équipes tirées au hasard')}${tag('Tirage vérifiable', 'vert')}</div>
     <div class="grille-champs">
-      <label class="large">Nom<input class="champ" id="a-nom" value="Random teams · ${esc(new Date().toLocaleDateString(LOC(), {day:'numeric', month:'short'}))}"></label>
+      <label class="large">Nom<input class="champ" id="a-nom" value="${esc(tt('Équipes au hasard', 'Random teams'))} · ${esc(new Date().toLocaleDateString(LOC(), {day:'numeric', month:'short'}))}"></label>
       <label class="large">Produit<select class="champ" id="a-prod"><option value="">—</option>${(S.produits || []).map(p => `<option value="${p.id}">${esc(p.nom)}</option>`).join('')}</select></label>
       ${champ('a-nb', 'Places', (SPORTS[sportPrincipal()] || SPORTS.hockey)[2], 'number')}${champ('a-prix', 'Prix / place $ CA', '', 'number')}
       ${champ('a-boites', 'Boîtes', 1, 'number')}${champ('a-cout', 'Coût total $ CA', '', 'number')}
@@ -21982,7 +21986,7 @@ async function feuilleImportEbay(){
       : `<a class="btn ghost petit" href="#reglages">Connecter mon compte eBay (automatique)</a>`}
     <div class="section">Ou avec les rapports CSV</div>
     <div class="etapes">${tag('Seller Hub')}›${tag('Rapports')}›${tag('Téléchargements')}</div>
-    <div class="bloc"><b>Annonces actives</b><div class="etapes">${tag('All active listings', 'acc')}${tag('CSV')}</div>
+    <div class="bloc"><b>${tt('Annonces actives', 'Active listings')}</b><div class="etapes">${tag(tt('Toutes les annonces actives', 'All active listings'), 'acc')}${tag('CSV')}</div>
       <label class="btn ghost petit fichier">Choisir le fichier<input type="file" id="m-ann" accept=".csv,text/csv"></label><div class="pastilles" id="m-ann-r"></div></div>
     <div class="bloc"><b>Commandes / ventes</b><div class="etapes">${tag('Orders', 'acc')}${tag('CSV')}${tag('Jamais compté 2 fois', 'vert')}</div>
       <label class="btn ghost petit fichier">Choisir le fichier<input type="file" id="m-ven" accept=".csv,text/csv"></label><div class="pastilles" id="m-ven-r"></div></div>`);
@@ -22046,6 +22050,8 @@ function rendreVente(){
   try { rendreVenteInterne(); } finally { enRenduVente = false; }
 }
 function rendreVenteInterne(){
+  // 2 dec 2026 (audit, reseau lent) : on a quitte le Comptoir avant la fin du chargement : plus de #m-corps, rien a dessiner
+  if (!$('#m-corps')) return;
   const r = S.reglages, p = S.panier;
   S.vente = S.vente || {taxes:true, paiement:'Comptant', client:null, credit:0};
   const v = S.vente, client = (S.clients || []).find(c => c.id === v.client);
@@ -25897,17 +25903,19 @@ async function rendreForfait(retourPaiement){
   // 28 nov 2026 (audit complet) : un Pro OFFERT (f.offert) voyait « Pro : photos illimitées… Annule en tout temps » et l'offre de
   // passer au Pro, comme un compte gratuit ; il est Pro (comme dans l'app iPhone, plus haut)
   const pro = f.forfait === 'pro' || !!f.offert;
-  const prix = f.prix ? `${f.prix.montant.toLocaleString(LOC(), {minimumFractionDigits:2, maximumFractionDigits:2})} $ ${f.prix.devise === 'CAD' ? '' : f.prix.devise + ' '}/ ${f.prix.intervalle === 'year' ? 'an' : 'mois'}` : '';
+  // 2 dec 2026 (audit) : tout le bloc « Mon forfait » restait en francais en anglais (« 0 photo sur 25 ce mois »)
+  const prix = f.prix ? `${f.prix.montant.toLocaleString(LOC(), {minimumFractionDigits:2, maximumFractionDigits:2})} $ ${f.prix.devise === 'CAD' ? '' : f.prix.devise + ' '}/ ${f.prix.intervalle === 'year' ? tt('an', 'year') : tt('mois', 'month')}` : '';
   const fin = f.fin ? new Date(f.fin * 1000).toLocaleDateString(LOC(), {day:'numeric', month:'long'}) : '';
-  const photos = f.photos_limite != null ? `${f.photos_mois || 0} photo${(f.photos_mois || 0) > 1 ? 's' : ''} sur ${f.photos_limite} ce mois` : 'Photos illimitées';
-  z.innerHTML = `<div class="r-titre" style="display:flex;justify-content:space-between;align-items:center">Mon forfait
+  const nph = f.photos_mois || 0;
+  const photos = f.photos_limite != null ? tt(`${nph} photo${nph > 1 ? 's' : ''} sur ${f.photos_limite} ce mois`, `${nph} photo${nph === 1 ? '' : 's'} of ${f.photos_limite} this month`) : tt('Photos illimitées', 'Unlimited photos');
+  z.innerHTML = `<div class="r-titre" style="display:flex;justify-content:space-between;align-items:center">${tt('Mon forfait', 'My plan')}
       ${htmlBadge()}</div>
     ${!pro && f.essai ? `<div class="r-note"><span class="capsule or">${tt('Essai Pro', 'Pro trial')}</span> ${tt(`tout le Pro encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}, sans carte`, `all of Pro for ${f.jours_restants} more day${f.jours_restants > 1 ? 's' : ''}, no card`)}</div>` : ''}
-    ${f.mode_paiement === 'test' ? '<div class="r-note"><span class="capsule or">Mode test</span> aucun vrai paiement : carte 4242 4242 4242 4242</div>' : ''}
-    ${pro ? `<div class="r-note">${esc(photos)}${fin ? (f.annule ? ' · se termine le ' + fin : ' · renouvelé le ' + fin) : ''}${f.statut === 'past_due' ? ' · paiement refusé : mets ta carte à jour' : ''}</div>
-      ${f.client ? '<button class="btn ghost petit" id="g-gerer">Gérer mon abonnement</button>' : ''}`
-    : `<div class="r-note">${esc(photos)}. Pro : ${f.photos_pro || 300} photos par mois${prix ? ', ' + prix : ''}. Annule en tout temps.</div>
-      ${f.paiements ? `<button class="btn" id="g-pro">Passer à Pro${prix ? ' · ' + prix : ''}</button>` : '<div class="r-note">Le forfait Pro arrive bientôt.</div>'}`}`;
+    ${f.mode_paiement === 'test' ? `<div class="r-note"><span class="capsule or">${tt('Mode test', 'Test mode')}</span> ${tt('aucun vrai paiement : carte', 'no real payment: card')} 4242 4242 4242 4242</div>` : ''}
+    ${pro ? `<div class="r-note">${esc(photos)}${fin ? (f.annule ? tt(' · se termine le ', ' · ends ') + fin : tt(' · renouvelé le ', ' · renews ') + fin) : ''}${f.statut === 'past_due' ? tt(' · paiement refusé : mets ta carte à jour', ' · payment declined: update your card') : ''}</div>
+      ${f.client ? `<button class="btn ghost petit" id="g-gerer">${tt('Gérer mon abonnement', 'Manage my subscription')}</button>` : ''}`
+    : `<div class="r-note">${esc(photos)}. ${tt(`Pro : ${f.photos_pro || 300} photos par mois`, `Pro: ${f.photos_pro || 300} photos a month`)}${prix ? ', ' + prix : ''}. ${tt('Annule en tout temps.', 'Cancel anytime.')}</div>
+      ${f.paiements ? `<button class="btn" id="g-pro">${tt('Passer à Pro', 'Go Pro')}${prix ? ' · ' + prix : ''}</button>` : `<div class="r-note">${tt('Le forfait Pro arrive bientôt.', 'The Pro plan is coming soon.')}</div>`}`}`;
   const ouvrir = async (appel, b) => {
     b.disabled = true; const fen = window.open('', '_blank');
     const r = await essai(appel());
