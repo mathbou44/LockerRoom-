@@ -12,6 +12,24 @@ workflows:
     name: SlabCoach iOS - App Store
     max_build_duration: 60
     instance_type: mac_mini_m2
+    # 1er dec 2026 (Mathieu : « a chaque mise a jour dans GitHub, ca update sur l'App Store ») :
+    # un push sur main qui change la coquille iPhone (dossier mobile/ ou ce fichier) lance le build tout seul.
+    # Le reste du code (site, serveur) n'a PAS besoin de build : l'app charge www.slabcoach.com (server.url),
+    # donc Render le met a jour dans l'app des le deploiement.
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'mobile/**'
+          - 'codemagic.yaml'
+        excludes:
+          - '**/*.md'
     integrations:
       app_store_connect: SlabCoach ASC
     environment:
@@ -58,3 +76,6 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+        # 1er dec 2026 : soumis a Apple tout seul, publie des que c'est approuve.
+        submit_to_app_store: true
+        release_type: AFTER_APPROVAL

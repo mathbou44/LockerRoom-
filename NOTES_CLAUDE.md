@@ -2353,3 +2353,13 @@ Test : tests/test_audit_28nov.py.
   l'IA deforme les petites lignes. Nouvelle reference (asset Canva MAHchc3Cy3U) : 4 mots gros seulement (SLABCOACH, JOHN DOE,
   A+, SLABIQ), etiquette2.html dans pubs/reels. Film de l'accueil refait (VAHchewMT2M) -> ui/film/hero_fr|en.mp4. Le Radar et
   le Grading gardent l'ancienne etiquette (a refaire de la meme facon s'il le veut).
+
+## p186 (1er dec 2026) — build iPhone automatique a chaque push qui touche l'app
+- Mathieu : « a chaque fois qu'on fait une mise a jour dans GitHub, ca update sur l'App Store ».
+- Rappel : l'app iPhone est une coquille Capacitor qui charge www.slabcoach.com (server.url). Tout ce qui est site/serveur
+  arrive dans l'app des que Render deploie, SANS build ni revue d'Apple.
+- codemagic.yaml : `triggering` (push sur main, cancel_previous_builds) + `when.changeset` (mobile/** et codemagic.yaml,
+  sauf *.md) : un push qui change la coquille lance le build tout seul. Publication : TestFlight + `submit_to_app_store: true`,
+  `release_type: AFTER_APPROVAL` (publie des qu'Apple approuve).
+- Ce push-ci change codemagic.yaml : il lance le 1er build auto, qui embarque aussi @capacitor/app-launcher (en attente).
+- A verifier par Mathieu dans Codemagic : l'app est reliee au depot avec un webhook (App settings > Webhooks).
