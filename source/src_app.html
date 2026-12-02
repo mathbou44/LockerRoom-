@@ -958,7 +958,7 @@ html[lang=en] .w-ligne::after{content:'Remove'}
 .mi-t{cursor:default} .mi-t .w-ph{width:44px; height:60px} .mi-s{display:flex; flex-wrap:wrap; gap:4px 10px; font-size:12.5px; color:var(--doux); margin-top:4px} .mi-s b{color:var(--texte)}
 .mi-case{display:flex; flex-direction:column; align-items:center; gap:2px; flex:none} .mi-case input{width:78px; height:40px; border-radius:12px; border:1px solid var(--ligne); background:var(--fond); color:var(--texte); text-align:center; font:700 18px/1 var(--f-cond); padding:0 4px}
 .mi-case input::placeholder{color:var(--pale); opacity:.55; font-weight:600} .mi-case input:focus{outline:none; border-color:var(--acc)} .mi-case small{font-size:10.5px; color:var(--pale)}
-.mi-t.mi-bas .mi-case input{border-color:var(--rouge)} .mi-t.mi-off{opacity:.6}
+.mi-t.mi-bas .mi-case input{border-color:var(--rouge)} .mi-t.mi-bas .mi-case small{color:var(--rouge); font-weight:700} .mi-t.mi-off{opacity:.6}
 .mi-carte{display:flex; gap:12px; align-items:center; margin-bottom:12px} .mi-carte img{width:52px; height:70px; object-fit:cover; border-radius:6px; flex:none}
 .mi-carte > div{display:flex; flex-direction:column; gap:3px; min-width:0} .mi-carte b{font-size:15px} .mi-carte small{font-size:12.5px; color:var(--doux)}
 .mi-info{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; color:var(--doux); margin-bottom:12px} .mi-info b{color:var(--texte)}
@@ -13094,8 +13094,15 @@ async function feuilleMiser(id, lot){
       <div class="sous" style="text-align:center;margin-top:10px">${W_.some(x => x.mise_max != null && !x.mise_perso) ? tt('En pâle : ta mise max conseillée. Laisse-la, ou écris ton montant.', 'In grey: your suggested max bid. Keep it, or type your own.') : tt('Écris ton montant pour chaque encan. En pâle : le minimum d’eBay.', 'Type your amount for each auction. In grey: the eBay minimum.')}</div>`);
     const val = (x) => x._m != null && x._m !== '' ? +x._m : x.mise_max != null ? Math.floor(x.mise_max) : 0;
     const prets = () => W_.filter(x => val(x) > 0 && !(x.mise_min != null && val(x) < x.mise_min));
-    const maj = () => { const n = prets().length, b = $('#ml-go'); b.textContent = tt(`Miser sur eBay (${n})`, `Bid on eBay (${n})`); b.disabled = !n;
-      $$('.mi-case input').forEach(i => { const x = W_[+i.dataset.k], v = val(x); i.closest('.mi-t').classList.toggle('mi-bas', v > 0 && x.mise_min != null && v < x.mise_min); }); };       // une case vide n'est pas « trop basse »
+    // 2 dec 2026 (Mathieu : « pourquoi je peux pas miser ?! » : 4 montants sous le minimum d'eBay, bouton a 0, seule une bordure
+    // rouge le disait) : sous la case trop basse, le minimum d'eBay en rouge ; le bouton dit quoi faire
+    const maj = () => { const n = prets().length, b = $('#ml-go');
+      const bas = W_.filter(x => { const v = val(x); return v > 0 && x.mise_min != null && v < x.mise_min; }).length;
+      b.textContent = !n && bas ? tt(`${bas} mise${bas > 1 ? 's' : ''} sous le minimum d’eBay`, `${bas} bid${bas > 1 ? 's' : ''} below the eBay minimum`) : tt(`Miser sur eBay (${n})`, `Bid on eBay (${n})`); b.disabled = !n;
+      $$('.mi-case input').forEach(i => { const x = W_[+i.dataset.k], v = val(x), tb = v > 0 && x.mise_min != null && v < x.mise_min;     // une case vide n'est pas « trop basse »
+        i.closest('.mi-t').classList.toggle('mi-bas', tb);
+        const sm = i.closest('.mi-case').querySelector('small');
+        sm.textContent = tb ? tt('min ', 'min ') + Math.ceil(x.mise_min) : (x.devise === 'USD' ? '$ US' : '$ CA'); }); };
     const garder = (i, x) => { clearTimeout(x._t); x._t = setTimeout(() => { x._t = null;
       const v = x._m, cad = v != null && v > 0 ? Math.round(v * (x.taux || 1) * 100) / 100 : null;
       API.watch_mise_max(x.item_id, cad, cad ? v : null, cad ? x.devise : null, true)

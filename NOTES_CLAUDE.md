@@ -2411,3 +2411,12 @@ Test : tests/test_audit_28nov.py.
   une seule fois (comptes.essai_rappel_le), entre 30 h et 6 h avant la fin, de 10 h a 20 h (Toronto), lien #pro -> fenetre Pro.
 - Bandeau de fin d'essai (3 derniers jours) : le bouton « Garder le Pro » aussi dans l'app iPhone quand l'achat integre est la.
 - Prix inchange. tests/test_rappel_essai.py.
+- p190 aussi (10 h) : la liste admin (ceo.py) : semis « lancement_2dec » (4 taches : Instagram posts de lancement + 15 min chaque
+  matin, pousser la version du 2 dec ce soir, App Store achat Pro / sous-titre / nom du vendeur, 2 decisions marketing) et
+  « clos_apple_2dec » (ap_accord, ap2_testflight, ap2_soumettre, g_stripe fermes avec leur raison). 26 ouvertes (18 a lui).
+  tests test_ceo_apple / test_ceo_menage ajustes (Apple publiee). Tache planifiee « Liste Instagram du matin (SlabCoach) »
+  (trig_01UBQ77ogDHJZ4ZKr8dhsCQT, 7 h 52 Toronto chaque jour) : 10 posts recents (IGPD2 HashtagSearchMedia recent_media ;
+  top_media ramene de vieux posts ; pas de nom de compte ni d'abonnes dans cette source) + commentaire pret ; Mathieu clique
+  lui-meme (Instagram interdit l'automatisation des likes, commentaires et abonnements : jamais).
+- p191 (2 dec 2026, 13 h 40) : « Miser en lot » : une case sous le minimum d'eBay affiche « min N » en rouge sous la case, et le bouton dit « N mises sous le minimum d'eBay » au lieu de « Miser sur eBay (0) » (Mathieu : « pourquoi je peux pas miser ?! », 4 montants sous la mise actuelle). tests/test_mise_lot_min.py.
+- p192 (2 dec 2026, 14 h 15 ; Mathieu : « pousse tout dans Apple ») : images App Store (7 FR, 7 EN, 1290 x 2796) dans mobile/appstore/fr|en, sous-titre « Ton coach de cartes de hockey » / « Your hockey card coach » (subtitle.txt) ; codemagic.yaml : etape « Fiche App Store » apres le numero de version : mobile/appstore/envoyer.sh 1.0.N (fastlane deliver, cle de l'integration Codemagic APP_STORE_CONNECT_*, seulement les langues deja chez Apple, overwrite_screenshots, jamais bloquant). Pas de nom de concurrent ni de prix tire d'eBay dans les images. NON verifie en vrai (1er build qui l'utilise) : lire le journal Codemagic « Fiche App Store ». tests/test_fiche_appstore.py.

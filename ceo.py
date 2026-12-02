@@ -375,6 +375,26 @@ CLOS["clos_apple_26nov"] = {
 }
 
 
+# 2 dec 2026, 10 h (Mathieu : « met a jour la page admin dans l'app ») : l'app est approuvee (1er dec) et publiee (2 dec) ;
+# Apple se ferme. Ce qui reste du lancement tient en 6 taches : la routine du matin sur Instagram (la liste est preparee par
+# Claude, les clics sont a lui : Instagram interdit l'automatisation des likes, commentaires et abonnements), le push de la
+# conversion de l'essai, l'achat Pro a tester dans l'app publiee, les posts de lancement, l'App Store, 2 decisions marketing.
+SEMIS["lancement_2dec"] = [
+    ("c2_matin", "Instagram : programmer les 3 posts de lancement, puis 15 minutes chaque matin", "Aujourd'hui : les 2 reels et le carrousel sont en brouillon dans Buffer ; programme-les, puis épingle-les sur le profil (si le triangle rouge reste sur la vidéo : enregistre le reel depuis slabcoach.com/film/lancement/ et rattache-le depuis tes photos). Ensuite, chaque matin vers 8 h, Claude prépare 10 posts et reels de hockey qui marchent ce jour-là, avec un commentaire utile prêt pour chacun : tu commentes, likes et suis toi-même depuis @slabcoach, et tu réponds à chaque commentaire reçu dans l'heure. Jamais d'application qui le fait à ta place : Instagram l'interdit et bloque les comptes (un compte neuf en premier).", 1, None, "https://publish.buffer.com", "2026-12-02"),
+    ("c2_pousser", "Pousser la version du 2 déc (essai → Pro), ce soir", "GitHub Desktop → Commit → Push, tard le soir (un push redémarre le serveur). Contient : l'offre Pro après le 1er scan, la phrase « Une mauvaise carte peut coûter une année complète de Pro », le rappel la veille de la fin de l'essai, le bouton « Garder le Pro » dans l'app iPhone, cette liste à jour. Rien à refaire chez Apple.", 1, None, None, "2026-12-02"),
+    ("c2_appstore", "App Store : tester l'achat Pro dans l'app publiée, puis sous-titre et nom", "1) Dans l'app publiée : Passer au Pro → S'abonner, puis Réglages de l'iPhone → ton nom → Abonnements → Annuler (jamais testé en vrai chez Apple). Vérifie aussi dans Codemagic que le build du 2 déc (9 h 25) est vert. 2) Sous-titre : Claude recommande « Ton coach de cartes de hockey » / « Your hockey card coach », à entrer dans App Store Connect → Informations sur l'app ; il part avec la prochaine version. 3) Ton nom reste affiché comme vendeur tant que le compte Apple est individuel : s'incorporer (SlabCoach inc.), obtenir un D-U-N-S au nom de la compagnie, puis demander à Apple de convertir le compte.", 1, None, "https://appstoreconnect.apple.com", "2026-12-03"),
+    ("c2_marketing", "Marketing : 2 décisions en attente", "1) Ajouter « On a testé », « Ta question » et « J'ai payé X $ » aux posts de la semaine ? 2) Les 3 pubs de 15 s (doc « Vendre comme les meilleurs ») : en attente de ton go de dépense. Messages de collaboration à 3 boutiques ou breakers : Claude les rédige quand tu veux.", 3, None, None, None),
+]
+SEMIS_PROJET["lancement_2dec"] = "lancement"
+CLOS["clos_apple_2dec"] = {
+    "ap_accord": "Fait : l'app a été approuvée le 1er déc. avec l'achat intégré (accord « Applications payantes » actif).",
+    "ap2_soumettre": "Fait : soumise le 30 nov, approuvée le 1er déc., publiée le 2 déc. (« Prête pour la distribution »).",
+    "ap2_testflight": "Fait : l'app est approuvée (1er déc.) ; le vrai test d'achat est dans « App Store : tester l'achat Pro dans l'app publiée ».",
+    "g_stripe": "Fait le 24 nov : identité vérifiée, vrai paiement, annulation et remboursement. Le forfait annuel s'affiche dans la fenêtre Pro (web) quand son prix est dans Render.",
+    "c2_pousser": "Fait par Mathieu le 2 déc. vers 10 h (essai → Pro en ligne) ; cette liste a suivi dans un 2e push.",
+}
+
+
 def taches(cfg=None):
     """Les taches, la plus importante d'abord (priorite, puis echeance, puis la plus vieille)."""
     cfg = cfg if cfg is not None else lire()

@@ -11,8 +11,10 @@ assert [L[i]["echeance"] for i in ("ap_accord", "ap_build", "ap_soumettre", "ap_
 assert all(L[i]["prio"] == 1 and L[i]["projet"] == "lancement" for i in ("ap_accord", "ap_build", "ap_soumettre", "ap_planb"))
 # 26 nov 2026, 19 h 11 (« refresh les donnees, je ne crois pas que tout est up to date ») : le build est lance (19 h 07), l'envoi
 # est redecoupe ; il reste l'accord, TestFlight, l'envoi et le Small Business Program (19 h 08 : « non, pas fait »)
-assert L["ap_accord"]["etat"] == "a_faire" and all(L[i]["etat"] == "fait" and L[i]["fait_le"] for i in ("ap_build", "ap_soumettre"))
-assert all(L[i]["etat"] == "a_faire" and L[i]["prio"] == 1 and L[i]["projet"] == "lancement" for i in ("ap2_testflight", "ap2_soumettre", "ap2_small"))
+assert all(L[i]["etat"] == "fait" and L[i]["fait_le"] for i in ("ap_build", "ap_soumettre"))
+assert all(L[i]["prio"] == 1 and L[i]["projet"] == "lancement" for i in ("ap2_testflight", "ap2_soumettre", "ap2_small"))
+# 2 dec 2026 : approuvee le 1er dec, publiee le 2 : TestFlight et l'envoi se ferment ; le Small Business Program reste
+assert L["ap2_small"]["etat"] == "a_faire" and all(L[i]["etat"] == "fait" for i in ("ap2_testflight", "ap2_soumettre"))
 assert "mardi" not in L["ap2_testflight"]["titre"] and "mercredi" not in L["ap2_soumettre"]["titre"] and "small-business-program" in L["ap2_small"]["lien"]      # le plan B est passe dans « petites decisions » (menage du 23 nov)
 # l'ancienne tache (due le 22) et la decision sur la simulation se ferment seules, avec la raison
 assert L["l1_apple"]["etat"] == "fait" and "Remplacée" in L["l1_apple"]["note"]
