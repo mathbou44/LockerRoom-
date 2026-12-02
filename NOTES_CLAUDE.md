@@ -2363,3 +2363,8 @@ Test : tests/test_audit_28nov.py.
   `release_type: AFTER_APPROVAL` (publie des qu'Apple approuve).
 - Ce push-ci change codemagic.yaml : il lance le 1er build auto, qui embarque aussi @capacitor/app-launcher (en attente).
 - A verifier par Mathieu dans Codemagic : l'app est reliee au depot avec un webhook (App settings > Webhooks).
+
+## p187 (1er dec 2026) — fichiers des 3 posts de lancement
+- ui/film/lancement/ : carrousel_1..5.jpg (1080x1350, test SlabIQ du 1er dec : 236 349 ventes, 87 % vs 13 %, 6x, 4x),
+  la_carte.mp4 (reel John Doe), radar.mp4 (film Radar h3max v2 : slabs tous differents avec des lettres differentes, la lumiere s arrete sur le A+ et la main le prend ; carton final).
+- Servis en public sous /film/lancement/ (pour que Buffer les prenne). Mathieu a dit OK au carrousel et a demande l'etiquette refaite.
