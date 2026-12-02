@@ -297,7 +297,7 @@ app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", S
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024        # 5 nov 2026 : photos HD natives (carte jusqu'a 7,5 Mo)
 #        # 23 oct 2026 - 2 photos ; 3 nov 2026 : + rasantes et 8 gros plans des coins
 # pages qui restent publiques : break partage, retour et avis eBay, pages legales, icones
-_PUBLIQUES = ("/b/", "/api/b/", "/api/ebay_retour", "/ebay/suppression-compte", "/confidentialite", "/conditions",
+_PUBLIQUES = ("/b/", "/api/b/", "/api/ebay_retour", "/ebay/suppression-compte", "/ebay/notifications/", "/confidentialite", "/conditions",
               "/support", "/securite", "/security", "/x/", "/tarifs", "/pricing", "/a-propos", "/about", "/hockey", "/vs/", "/preuve", "/proof", "/slabiq", "/langue", "/robots.txt", "/sitemap.xml", "/logo_sc_", "/site-3d.js", "/film/", "/syne-800.woff2", "/manrope-", "/barlow-", "/connexion", "/icone", "/favicon", "/manifest.json", "/stripe/webhook", "/apple/notifications", "/sante", "/csp-rapport", "/.well-known/security.txt", "/security.txt")
 
 
@@ -322,7 +322,7 @@ def _ouvrir_session(cid, garder_ok=False):
 
 # 3 nov 2026 (revue de securite) : les formulaires POST de connexion n'acceptent que notre propre site (pas de « login CSRF »
 # depuis un autre site) ; les retours des fournisseurs (Apple poste depuis son site) et les avis signes sont exemptes.
-_POST_EXEMPTES = ("/auth/apple/retour", "/auth/google/retour", "/stripe/webhook", "/apple/notifications", "/ebay/suppression-compte", "/api/", "/csp-rapport", "/langue")
+_POST_EXEMPTES = ("/auth/apple/retour", "/auth/google/retour", "/stripe/webhook", "/apple/notifications", "/ebay/suppression-compte", "/ebay/notifications/", "/api/", "/csp-rapport", "/langue")
 
 
 def _meme_site():
@@ -1786,6 +1786,40 @@ def stripe_webhook():
     return jsonify({"recu": msg}), code
 
 
+# 2 dec 2026 (Mathieu : « oui go » sur les API eBay utiles) : les alertes d'encans d'eBay (OutBid, ItemWon) arrivent ici, a
+# une adresse qui porte une cle secrete (ebay_compte.cle_notifications) ; le destinataire eBay -> son compte -> notification
+# iPhone. Toujours 200 (eBay reessaie sinon) ; un avis en double (eBay renvoie parfois) n'envoie qu'une notification.
+_ADRESSE_ALERTES = "https://www.slabcoach.com"      # l'adresse de l'app iPhone (mobile/lr_url.txt) : pas de redirection d'un POST
+_ALERTES_VUES = []
+
+
+@app.route("/ebay/notifications/<cle>", methods=["POST"])
+def ebay_notifications(cle):
+    import hmac as _h
+    import ebay_compte
+    attendu = ebay_compte.cle_notifications()
+    if not attendu or not _h.compare_digest(str(cle), attendu):
+        abort(404)
+    n = ebay_compte.lire_notification(request.get_data(cache=False)[:200000])
+    if not n or not n.get("destinataire"):
+        return ("", 200)
+    marque = (n["evenement"], n.get("destinataire"), n.get("item_id"), n.get("prix"))
+    if marque in _ALERTES_VUES:
+        return ("", 200)
+    _ALERTES_VUES.append(marque)
+    del _ALERTES_VUES[:-500]
+    qui = str(n["destinataire"]).lower()
+    for cid in (comptes.lister() if comptes.MULTI else []):
+        if str((comptes.info(cid) or {}).get("username") or "").lower() == qui:
+            try:
+                with comptes.utiliser(cid):
+                    api.ebay_alerte_recue(n)
+            except Exception as e:
+                print("Alerte d'encan eBay : " + str(e)[:200], flush=True)
+            break
+    return ("", 200)
+
+
 @app.route("/ebay/suppression-compte", methods=["GET", "POST"])
 def ebay_suppression_compte():
     """21 oct 2026 - avis obligatoire d'eBay (Marketplace Account Deletion)."""
@@ -2478,6 +2512,13 @@ def _ebay_auto():
                     if st.get("connecte"):
                         r = api.ebay_synchroniser(30)
                         print("Synchro eBay :", cid or "", {k: r.get(k) for k in ("ok", "annonces", "ventes", "erreur")}, flush=True)
+                        if _c.MULTI and HEBERGE:         # 2 dec 2026 : les alertes d'encans d'eBay (depasse, gagne), aux 30 jours
+                            try:
+                                ra = api.ebay_alertes_abonner(_ADRESSE_ALERTES)
+                                if ra.get("abonne"):
+                                    print("Alertes d'encans eBay : abonne", cid, flush=True)
+                            except Exception as e:
+                                print("Alertes d'encans eBay : " + str(e)[:200], flush=True)
                     try:                         # 9 nov 2026 : le % des frais eBay suit les frais reels de ses ventes
                         rf = api.frais_calibrer()
                         if rf.get("change"):

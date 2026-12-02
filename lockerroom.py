@@ -8236,6 +8236,11 @@ class Api:
                 _TRAFIC_PAUSE["jusqu"] = time.time() + 3600
             print(f"[synchro] vues des annonces : {e}", flush=True)
         v = self._maj_ventes(ventes)
+        try:                                     # 2 dec 2026 - « Livraison que tu as payee » : les etiquettes achetees sur eBay
+            if ebay_compte.statut().get("finances"):
+                v["etiquettes"] = self._maj_etiquettes(ebay_compte.etiquettes_envoi(min(int(jours or 90), 90)), tout_c)
+        except Exception as e:
+            print(f"[synchro] etiquettes d'envoi : {e}", flush=True)
         try:
             v["annulees"] = self._defaire_ventes(annulees)
         except Exception as e:
@@ -8266,6 +8271,84 @@ class Api:
             self.reglages_sauver({"histo_complet_le": _maintenant()})
         ebay_compte.noter_synchro(bilan)
         return {"ok": True, **bilan}
+
+    def _maj_etiquettes(self, etiquettes, lignes_commandes):
+        """2 dec 2026 (Mathieu : « oui go » ; il voulait que l'app connaisse seule ce que l'envoi lui a coute) : le cout de
+        chaque etiquette d'envoi achetee sur eBay va dans « Livraison que tu as payee » de la carte vendue de cette commande
+        (partage egal si la commande a plusieurs cartes), puis le profit est refait. Comme l'envoi automatique (24 nov) : seulement
+        une case VIDE (un montant tape a la main, meme 0, reste) ; le vrai cout remplace aussi le montant fixe de l'envoi
+        automatique (meme montant, vente sous le seuil). Ventes eBay hors consignation. Retourne le nombre de cartes mises a jour."""
+        pa = self.reglages_lire().get("port_auto") or {}
+        try:
+            seuil, fixe = float(pa.get("seuil") or 0), float(pa.get("montant") or 0)
+        except (TypeError, ValueError, AttributeError):
+            seuil, fixe = 0, 0
+        par_cmd = {}
+        for v in lignes_commandes or []:
+            m = re.match(r"api:([^:]+):", str(v.get("transaction_id") or ""))
+            if m and v.get("item_number"):
+                par_cmd.setdefault(m.group(1), []).append(str(v["item_number"]))
+        total = {}
+        for e in etiquettes or []:
+            total[e["commande"]] = round(total.get(e["commande"], 0) + float(e["montant"] or 0), 2)    # achat - remboursement
+        faits = 0
+        with _verrou:
+            c = self._db()
+            try:
+                for cmd, montant in total.items():
+                    items = par_cmd.get(cmd)
+                    if not items or montant <= 0:
+                        continue
+                    part = round(montant / len(items), 2)
+                    for it in items:
+                        for (cid,) in c.execute("SELECT id FROM cartes WHERE item_number=? AND statut='Vendue' AND COALESCE(canal,'eBay')='eBay' "
+                                                "AND consignataire_id IS NULL AND (port_paye IS NULL OR (? > 0 AND ABS(port_paye - ?) < 0.005 "
+                                                "AND COALESCE(prix_vendu,0) < ?))", (it, fixe, fixe, seuil)).fetchall():
+                            c.execute("UPDATE cartes SET port_paye=? WHERE id=?", (part, cid))
+                            self._profit_juste(c, cid)
+                            faits += 1
+                c.commit()
+            finally:
+                c.close()
+        return faits
+
+    def ebay_alertes_abonner(self, base_publique, maint=None):
+        """2 dec 2026 : abonne le compte eBay aux alertes d'encans (depasse, gagne) ; refait aux 30 jours (eBay peut les oublier)."""
+        if not ebay_compte.statut().get("connecte"):
+            return {"ok": True, "abonne": False, "raison": "eBay pas connecte"}
+        cid = comptes.courant()
+        if not cid:
+            return {"ok": True, "abonne": False, "raison": "pas de compte"}
+        t = maint or time.time()
+        if t - float(comptes.info(cid).get("alertes_ebay_t") or 0) < 30 * 86400:
+            return {"ok": True, "abonne": False, "raison": "deja"}
+        try:
+            ok = ebay_compte.abonner_notifications(base_publique)
+        except Exception:
+            comptes.maj(cid, alertes_ebay_t=t - 29 * 86400)         # un refus d'eBay : on reessaie demain, pas chaque heure
+            raise
+        if ok:
+            comptes.maj(cid, alertes_ebay_t=t)
+        return {"ok": True, "abonne": bool(ok)}
+
+    def ebay_alerte_recue(self, n):
+        """Un avis d'encan d'eBay, deja lu (ebay_compte.lire_notification), pour le compte courant -> notification iPhone."""
+        en = (self.reglages_lire().get("langue") or "fr") == "en"
+        titre_c = re.sub(r"\s+", " ", str(n.get("titre") or ""))[:60]
+        prix = ""
+        if n.get("prix") is not None:
+            p = n["prix"]
+            dv = "" if (n.get("devise") or "CAD") == "CAD" else " " + str(n.get("devise"))
+            prix = (f"${p:,.2f}{dv}" if en else f"{p:,.2f}".replace(",", " ").replace(".", ",") + " $" + dv)
+        if n["evenement"] == "OutBid":
+            t = "You've been outbid" if en else "Tu t'es fait dépasser"
+            x = (f"{titre_c} is now at {prix}. Bid again?" if en else f"{titre_c} : la mise est rendue à {prix}. Tu remises ?") if prix \
+                else (f"{titre_c}: bid again?" if en else f"{titre_c} : tu remises ?")
+        else:
+            t = "Auction won" if en else "Encan gagné"
+            x = (f"{titre_c} for {prix}. Pay for it on eBay." if en else f"{titre_c} pour {prix}. Paie-la sur eBay.") if prix \
+                else (f"{titre_c}: pay for it on eBay." if en else f"{titre_c} : paie-la sur eBay.")
+        return {"ok": True, "appareils": self._push(t, x, {"lien": "#deals"})}
 
     def guide_donnees(self):
         """25 oct 2026 - pour le guide du hobby : les joueurs les plus recherches (indice de demande SlabCoach)

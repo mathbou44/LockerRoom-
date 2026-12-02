@@ -117,6 +117,9 @@ SCOPE_ECRITURE = "https://api.ebay.com/oauth/api_scope/sell.inventory"      # me
 SCOPE_ANALYTICS = "https://api.ebay.com/oauth/api_scope/sell.analytics.readonly"
 SCOPE_MARKETING = "https://api.ebay.com/oauth/api_scope/sell.marketing"  # promouvoir une annonce (% choisi par le vendeur)
 SCOPE_MISES = "https://api.ebay.com/oauth/api_scope/buy.offer.auction"      # miser (API Offer : sandbox, ou production approuvee)
+# 2 dec 2026 (Mathieu : « oui go ») : l'API Finances (lecture) : le cout des etiquettes d'envoi achetees sur eBay, pour que « Livraison
+# que tu as payee » se remplisse seule. Scope standard des jeux de cles (pas en diffusion limitee) ; LR_SCOPE_FINANCES=0 le coupe.
+SCOPE_FINANCES = "https://api.ebay.com/oauth/api_scope/sell.finances"
 
 
 def scopes_demandes():
@@ -126,6 +129,8 @@ def scopes_demandes():
     out = list(SCOPES) + [SCOPE_ECRITURE, SCOPE_MARKETING]       # 24 oct 2026 - promotion des annonces (Promoted Listings)
     if os.environ.get("LR_SCOPE_ANALYTICS", "1") != "0":         # 31 oct 2026 : les vues des annonces (0 = coupe)
         out.append(SCOPE_ANALYTICS)
+    if os.environ.get("LR_SCOPE_FINANCES", "1") != "0":          # 2 dec 2026 : les etiquettes d'envoi (0 = coupe)
+        out.append(SCOPE_FINANCES)
     import ebay_moderne                                           # 27 oct 2026 : politiques d'affaires (mode inventaire)
     out += [s for s in ebay_moderne.scopes_en_plus() if s not in out]
     # 21 oct 2026 - buy.offer.auction est en « Limited Release » : un scope que le jeu de cles
@@ -224,6 +229,7 @@ def statut():
             "env": environnement(), "site": url("site"),
             "ecriture": connecte and SCOPE_ECRITURE in (j.get("scopes") or []),
             "mises": connecte and SCOPE_MISES in (j.get("scopes") or []),
+            "finances": connecte and SCOPE_FINANCES in (j.get("scopes") or []),
             "multi": comptes.MULTI, "cles_serveur": bool(_cles_serveur())}
 
 
@@ -1014,3 +1020,117 @@ def articles_lot(item_ids, fond=True):
         if iid:
             out[iid] = _lire_article(it, iid)
     return out
+
+
+# -- 2 dec 2026 (Mathieu : « oui go » sur les API eBay utiles) ----------------------------------------------------------------
+# 1. API Finances : les etiquettes d'envoi achetees sur eBay (transactionType SHIPPING_LABEL), reliees a la commande. Limites
+#    d'eBay : des etiquettes achetees en lot arrivent en UNE transaction sans commande (ignorees ici) ; payees par PayPal : absentes.
+def lire_etiquettes(payload):
+    out = []
+    for t in (payload or {}).get("transactions") or []:
+        if t.get("transactionType") != "SHIPPING_LABEL" or not t.get("orderId"):
+            continue
+        m = t.get("amount") or {}
+        try:
+            v = abs(float(m.get("value")))
+        except (TypeError, ValueError):
+            continue
+        taux = _taux_vers_cad(m.get("currency") or "CAD")
+        if taux is None or v <= 0:
+            continue
+        signe = -1 if str(t.get("bookingEntry") or "DEBIT").upper() == "CREDIT" else 1     # un remboursement d'etiquette
+        out.append({"transaction_id": str(t.get("transactionId") or ""), "commande": str(t["orderId"]),
+                    "montant": round(signe * v * taux, 2), "date": str(t.get("transactionDate") or "")[:10]})
+    return out
+
+
+def etiquettes_envoi(jours=90):
+    """Les etiquettes d'envoi des `jours` derniers jours (au plus 2 000), en $ CA. Exige le scope sell.finances (reconnexion)."""
+    import ebay_moderne
+    from datetime import timedelta, timezone
+    fin = datetime.now(timezone.utc)
+    debut = fin - timedelta(days=max(1, min(int(jours or 90), 1825)))
+    f = lambda d: d.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    filtre = urllib.parse.quote(f"transactionType:{{SHIPPING_LABEL}}", safe="") + "&filter=" + urllib.parse.quote(f"transactionDate:[{f(debut)}..{f(fin)}]", safe="")
+    out, off = [], 0
+    while off < 2000:
+        _, _, p = ebay_moderne.rest("GET", f"/sell/finances/v1/transaction?filter={filtre}&limit=200&offset={off}",
+                                    base=_env()["apiz"], marche="EBAY_CA")
+        out += lire_etiquettes(p)
+        off += 200
+        if off >= int(p.get("total") or 0):
+            break
+    return out
+
+
+# 2. Alertes d'encans (Trading, Platform Notifications) : « tu t'es fait depasser » (OutBid) et « encan gagne » (ItemWon),
+#    envoyees par eBay a NOTRE adresse, puis en notification sur l'iPhone. L'adresse porte une cle secrete tiree du Cert ID
+#    (eBay ne signe ces avis qu'avec le Dev ID, que le serveur n'a pas) : personne d'autre ne peut y poster.
+EVENEMENTS_ALERTE = ("OutBid", "ItemWon")
+
+
+def cle_notifications():
+    import hashlib
+    import hmac
+    c = _cles_serveur() or _lire(chemin_cles())
+    if not c.get("cert_id"):
+        return None
+    return hmac.new(str(c["cert_id"]).encode(), b"slabcoach-notifications-ebay", hashlib.sha256).hexdigest()[:32]
+
+
+def corps_abonnement(adresse):
+    from xml.sax.saxutils import escape
+    ev = "".join(f"<NotificationEnable><EventType>{e}</EventType><EventEnable>Enable</EventEnable></NotificationEnable>"
+                 for e in EVENEMENTS_ALERTE)
+    return ('<?xml version="1.0" encoding="utf-8"?>'
+            '<SetNotificationPreferencesRequest xmlns="urn:ebay:apis:eBLBaseComponents">'
+            f"<ApplicationDeliveryPreferences><ApplicationURL>{escape(adresse)}</ApplicationURL>"
+            "<ApplicationEnable>Enable</ApplicationEnable><DeviceType>Platform</DeviceType></ApplicationDeliveryPreferences>"
+            f"<UserDeliveryPreferenceArray>{ev}</UserDeliveryPreferenceArray></SetNotificationPreferencesRequest>")
+
+
+def abonner_notifications(base_publique):
+    """Abonne le compte eBay connecte aux alertes d'encans ; True si eBay a accepte."""
+    import xml.etree.ElementTree as ET
+    cle = cle_notifications()
+    if not cle:
+        return False
+    adresse = base_publique.rstrip("/") + "/ebay/notifications/" + cle
+    req = urllib.request.Request(url("trading"), data=corps_abonnement(adresse).encode(), method="POST", headers={
+        "X-EBAY-API-SITEID": SITE_ID, "X-EBAY-API-COMPATIBILITY-LEVEL": NIVEAU, "X-EBAY-API-CALL-NAME": "SetNotificationPreferences",
+        "X-EBAY-API-IAF-TOKEN": jeton(), "Content-Type": "text/xml"})
+    appels_ebay.compter("trading")
+    with reseau.ouvrir(req, timeout=30) as r:
+        racine = ET.fromstring(r.read())
+    ack = racine.find("e:Ack", _NS)
+    if ack is None or ack.text not in ("Success", "Warning"):
+        err = racine.find(".//e:LongMessage", _NS)
+        raise RuntimeError("eBay a refuse l'abonnement aux alertes : " + (err.text if err is not None else "?"))
+    return True
+
+
+def lire_notification(brut):
+    """Un avis SOAP d'eBay -> {evenement, destinataire, item_id, titre, prix, devise} (ou None)."""
+    import xml.etree.ElementTree as ET
+    try:
+        racine = ET.fromstring(brut)
+    except ET.ParseError:
+        return None
+    def premier(nom):
+        for el in racine.iter():
+            if el.tag.split("}")[-1] == nom and (el.text or "").strip():
+                return el.text.strip()
+        return None
+    prix, devise = None, None
+    for el in racine.iter():
+        if el.tag.split("}")[-1] == "CurrentPrice":
+            try:
+                prix, devise = float(el.text), el.get("currencyID")
+            except (TypeError, ValueError):
+                pass
+            break
+    ev = premier("NotificationEventName")
+    if ev not in EVENEMENTS_ALERTE:
+        return None
+    return {"evenement": ev, "destinataire": premier("RecipientUserID"), "item_id": premier("ItemID"), "titre": premier("Title") or "",
+            "prix": prix, "devise": devise}

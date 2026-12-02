@@ -2420,3 +2420,19 @@ Test : tests/test_audit_28nov.py.
   lui-meme (Instagram interdit l'automatisation des likes, commentaires et abonnements : jamais).
 - p191 (2 dec 2026, 13 h 40) : « Miser en lot » : une case sous le minimum d'eBay affiche « min N » en rouge sous la case, et le bouton dit « N mises sous le minimum d'eBay » au lieu de « Miser sur eBay (0) » (Mathieu : « pourquoi je peux pas miser ?! », 4 montants sous la mise actuelle). tests/test_mise_lot_min.py.
 - p192 (2 dec 2026, 14 h 15 ; Mathieu : « pousse tout dans Apple ») : images App Store (7 FR, 7 EN, 1290 x 2796) dans mobile/appstore/fr|en, sous-titre « Ton coach de cartes de hockey » / « Your hockey card coach » (subtitle.txt) ; codemagic.yaml : etape « Fiche App Store » apres le numero de version : mobile/appstore/envoyer.sh 1.0.N (fastlane deliver, cle de l'integration Codemagic APP_STORE_CONNECT_*, seulement les langues deja chez Apple, overwrite_screenshots, jamais bloquant). Pas de nom de concurrent ni de prix tire d'eBay dans les images. NON verifie en vrai (1er build qui l'utilise) : lire le journal Codemagic « Fiche App Store ». tests/test_fiche_appstore.py.
+- p193 (2 dec 2026, 14 h 45 ; Mathieu : « regarde toutes les cles API eBay » puis « oui go ») :
+  1. API Finances (lecture) : scope sell.finances ajoute (ebay_compte.SCOPE_FINANCES, LR_SCOPE_FINANCES=0 le coupe, statut()["finances"]).
+     etiquettes_envoi(jours) lit les transactions SHIPPING_LABEL (apiz, 90 jours, $ CA, remboursement = credit). Dans ebay_synchroniser,
+     Api._maj_etiquettes : le cout de l'etiquette va dans port_paye des cartes de la commande (orderId via "api:ORDER:LIGNE", partage
+     egal), seulement case VIDE ou le montant fixe de l'envoi auto (24 nov) ; un montant tape (meme 0) reste ; hors consignation ;
+     profit refait (_profit_juste). Limites eBay : etiquettes achetees en lot (sans commande) et payees par PayPal : absentes.
+     Il faut RECONNECTER eBay une fois (nouveau scope) ; avant, rien ne se passe (pas d'erreur).
+  2. Alertes d'encans (Trading SetNotificationPreferences : OutBid, ItemWon) : abonnement chaque 30 jours par compte depuis la boucle
+     horaire (server._ebay_auto, MULTI et heberge ; comptes.alertes_ebay_t ; refus -> reessai le lendemain). Adresse
+     https://www.slabcoach.com/ebay/notifications/<cle> (cle = HMAC du Cert ID, 32 car. ; pas de Dev ID au serveur pour verifier la
+     signature d'eBay). Route publique, POST exempte, 404 si mauvaise cle, toujours 200 sinon, doublons ignores (500 derniers).
+     RecipientUserID -> compte par username (casse ignoree) -> Api.ebay_alerte_recue -> notification FR/EN (« Tu t'es fait depasser »
+     / « Encan gagne »), lien #deals. tests/test_ebay_finances_alertes.py. Suite : 0 echec (test_radar_un_calcul : minutage sous
+     charge, passe seul).
+  3. Marketplace Insights + Buy Offer (miser en production) : diffusion limitee chez eBay ; brouillon de demande donne a Mathieu
+     dans le chat, rien d'envoye.
