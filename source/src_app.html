@@ -14451,7 +14451,7 @@ async function ouvrirAnnonce(base){
     // mettre dans l'ecran sans defiler ; enlever le superflu ; l'acheteur doit savoir combien elle est, combien elle se
     // vend et combien il doit la payer ») : une seule page qui tient dans l'ecran : la photo, le titre, 3 chiffres, les
     // ventes reelles en bande qu'on glisse, eBay
-    const encan = !!(a.encan || (base.fin && !a.prix_fixe)), port = a.port_cad || 0;
+    const encan = !!(a.encan || (base.fin && !a.prix_fixe)), port = a.port_cad || 0;  // 2 dec 2026 (Mathieu : « 45 $ + 8 $, pas 53 + 8, le port est dedans 2x ») : total = prix + port ; la tuile Prix montre le prix seul
     const sm = d.suggere || null, maxT = sm && sm.achat_max ? sm.achat_max : null;
     // 2 nov 2026 (Mathieu : « pourquoi le max bid change ? » : 66 $ sur la tuile, 53 $ dans la fiche) : une carte deja dans
     // les deals ou la watchlist garde SES chiffres (la valeur et la mise max de la tuile) ; sinon la meme regle partout
@@ -14507,7 +14507,7 @@ async function ouvrirAnnonce(base){
           ${a.fin && encan ? `<span class="fa-fin">${icH()}${esc(finDans(a.fin))}</span>` : ''}
           ${photos.length > 1 ? `<div class="fen-vigs fa-vigs">${photos.slice(0, 4).map((p, i) => `<button class="${i ? '' : 'on'}" data-ph="${esc(p)}" style="background-image:${cssUrl(p)}" aria-label="photo ${i + 1}"></button>`).join('')}</div>` : ''}</div>
         <div class="fb-col">
-          <div class="fb-t"><span class="fb-k">${encan ? tt('Mise actuelle', 'Current bid') : tt('Prix', 'Price')}</span><b>${total ? argent(encan ? Math.max(0, total - port) : total, 0) : '—'}</b>${encan ? `<em>${a.mises != null ? a.mises + ' ' + tt('mise' + (a.mises > 1 ? 's' : ''), 'bid' + (a.mises > 1 ? 's' : '')) : ''}${a.mises != null && port ? ' · ' : ''}${port ? '+ ' + argent(port, 0) + ' ' + tt('port', 'ship') : ''}</em>` : a.ramassage ? `<em>${tt('ramassage', 'pickup')}</em>` : ''}</div>
+          <div class="fb-t"><span class="fb-k">${encan ? tt('Mise actuelle', 'Current bid') : tt('Prix', 'Price')}</span><b>${total ? argent(Math.max(0, total - port), 0) : '—'}</b>${encan ? `<em>${a.mises != null ? a.mises + ' ' + tt('mise' + (a.mises > 1 ? 's' : ''), 'bid' + (a.mises > 1 ? 's' : '')) : ''}${a.mises != null && port ? ' · ' : ''}${port ? '+ ' + argent(port, 0) + ' ' + tt('port', 'ship') : ''}</em>` : a.ramassage ? `<em>${tt('ramassage', 'pickup')}</em>` : ''}</div>
           <div class="fb-t fb-pay"><span class="fb-k">${encan ? tt('Mise max', 'Max bid') : tt('Paie max', 'Pay max')}</span><b>${maxA != null && !tropPetite ? argent(maxA, 0) : '—'}</b></div>
           <div class="fb-t fb-g"><span class="fb-k">${tt('Profit', 'Profit')}</span>${gainAff != null ? `<b class="${gainAff > 0 ? 'pos' : 'neg'}">${gainAff > 0 ? '+' : '−'}${argent(Math.abs(gainAff), 0)}</b>` : d.chargement || d.ventes_attente ? `<b><span class="roue"></span></b>` : `<b>—</b>`}</div></div></div>
       <div class="fb-nom">${nomJ ? `<b>${esc(nomJ)}</b>` : ''}<span>${esc(a.titre || base.titre || '')}</span></div>
@@ -14630,7 +14630,7 @@ async function ouvrirAnnonce(base){
           ${photos.length > 1 ? `<div class="fen-vigs fa-vigs">${photos.slice(0, 4).map((p, i) => `<button class="${i ? '' : 'on'}" data-ph="${esc(p)}" style="background-image:${cssUrl(p)}" aria-label="photo ${i + 1}"></button>`).join('')}</div>` : ''}</div>
         <div class="fb-col">
           <button class="fb-t fb-iq ${sc != null ? couleurScore(sc) : ''}" data-slabiq><span class="fb-k">SlabIQ <i class="iq-i" aria-hidden="true">?</i></span><b>${!sp ? '<span class="roue"></span>' : sc != null ? lettre(sc) : '—'}</b>${libSc ? `<em>${esc(libSc)}</em>` : ''}</button>
-          <div class="fb-t"><span class="fb-k">${encan ? tt('Mise actuelle', 'Current bid') : tt('Prix', 'Price')}</span><b>${total ? argent(encan ? Math.max(0, total - port) : total, 0) : '—'}</b>${encan && a.mises != null ? `<em>${a.mises} ${tt('mise' + (a.mises > 1 ? 's' : ''), 'bid' + (a.mises > 1 ? 's' : ''))}${port ? ' · + ' + argent(port, 0) + ' ' + tt('port', 'ship') : ''}</em>` : port ? `<em>+ ${argent(port, 0)} ${tt('port', 'ship')}</em>` : ''}</div>
+          <div class="fb-t"><span class="fb-k">${encan ? tt('Mise actuelle', 'Current bid') : tt('Prix', 'Price')}</span><b>${total ? argent(Math.max(0, total - port), 0) : '—'}</b>${encan && a.mises != null ? `<em>${a.mises} ${tt('mise' + (a.mises > 1 ? 's' : ''), 'bid' + (a.mises > 1 ? 's' : ''))}${port ? ' · + ' + argent(port, 0) + ' ' + tt('port', 'ship') : ''}</em>` : port ? `<em>+ ${argent(port, 0)} ${tt('port', 'ship')}</em>` : ''}</div>
           <div class="fb-t fb-pay"><span class="fb-k">${tt('Tu paies', 'You pay')}</span><b>${reel ? argent(reel, 0) : '—'}</b></div></div></div>
       <div class="fb-nom">${nomJ ? `<b>${esc(nomJ)}</b>` : ''}<span>${esc(ligneC)}</span></div>
       ${pils.length ? `<div class="pastilles fa-pils2">${pils.slice(0, 2).join('')}</div>` : ''}

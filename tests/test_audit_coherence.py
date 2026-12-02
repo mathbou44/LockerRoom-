@@ -81,16 +81,19 @@ assert len(B["lignes"]) == 5 and all(l["pro"]["reussi"] > l["hasard"]["reussi"] 
 assert abs(B["lignes"][-1]["pro"]["reussi"] - T["pro"]["reussi"]) < 1e-9 and B["lignes"][-1]["ventes"] == T["ventes"]
 for nom in ("site_accueil.html", "site_slabiq.html", "site_tarifs.html", "site_apropos.html"):
     h = re.sub(r"<(script|style)\b[\s\S]*?</\1>", " ", open(os.path.join(RACINE, "ui", nom), encoding="utf-8").read())
-    for m in re.finditer(r"(\d{3})[\s  ,](\d{3})\s*(?:ventes|sales)", h):     # « 213 174 ventes » : un chiffre du test, pas un autre
-        n = int(m.group(1) + m.group(2))
-        assert n in (T["ventes"], T["ventes_total"]), (nom, n)
+    for m in re.finditer(r"(près de |nearly )?(\d{3})[\s  ,](\d{3})\s*(?:ventes|sales)", h):     # « 213 174 ventes » : un chiffre du test, pas un autre
+        n = int(m.group(2) + m.group(3))
+        # 2 dec 2026 : « pres de 237 000 » = le millier superieur du nombre teste, jamais plus
+        ok = (T["ventes"], T["ventes_total"]) + ((-(-T["ventes"] // 1000) * 1000, -(-T["ventes_total"] // 1000) * 1000) if m.group(1) else ())
+        assert n in ok, (nom, n)
     for m in re.finditer(r"(\d{2})[,.](\d)\s?%", h):                                    # un pourcentage : un resultat mesure, pas un autre
         v = float(m.group(1) + "." + m.group(2))
         assert any(abs(v - x * 100) < 0.051 for x in MESURES), (nom, v)
 # 4 d. la phrase sous le titre de l'accueil (24 nov 2026, choisie par Mathieu) : le nombre de ventes TESTEES, celui du test, dans
 # les deux langues, avec le lien vers la preuve ; l'outil du site le remet a jour apres chaque test
 acc = open(os.path.join(RACINE, "ui", "site_accueil.html"), encoding="utf-8").read()
-nfr, nen = f"{T['ventes']:,}".replace(",", " "), f"{T['ventes']:,}"
+_arr = -(-int(T['ventes']) // 1000) * 1000  # 2 dec 2026 : l'accueil dit « pres de » + le millier superieur
+nfr, nen = "près de " + f"{_arr:,}".replace(",", " "), "nearly " + f"{_arr:,}"
 # 29 nov 2026 (Mathieu : « trop de petit texte, CTA pas assez evident ») : la phrase reste juste sous le titre, le nombre teste
 # passe sous le gros bouton, toujours avec son lien vers la preuve (et toujours remis a jour par outils/site_iq.py)
 assert '<p class="hero-sous"><span class="fr">Ne mise plus à l’aveugle : SlabIQ note chaque carte de A+ à E.</span><span class="en">Never bid blind again: SlabIQ grades every card from A+ to E.</span></p>' in acc
@@ -99,7 +102,7 @@ assert f'SlabIQ tested <a href="/slabiq#tests">{nen} hockey sales</a>' in acc
 assert acc.index("</h1>") < acc.index('class="hero-sous"') < acc.index('class="actions hero-cta"') < acc.index('class="hero-preuve"')
 assert 'id="tests"' in open(os.path.join(RACINE, "ui", "site_slabiq.html"), encoding="utf-8").read()
 outil = open(os.path.join(RACINE, "outils", "site_iq.py"), encoding="utf-8").read()
-assert "ventes de hockey</a>)', lambda m: m.group(1) + fr(R[\"ventes\"]) + m.group(2))" in outil and "hockey sales</a>)', lambda m: m.group(1) + en(R[\"ventes\"]) + m.group(2))" in outil
+assert 'fr(arrondi_haut(R["ventes"]))' in outil and 'en(arrondi_haut(R["ventes"]))' in outil
 assert ".punch{" in open(os.path.join(RACINE, "ui", "site_base.html"), encoding="utf-8").read()
 # 5. le site : liens, ancres, francais et anglais par paires, gabarits, rien d'interdit
 r = subprocess.run([sys.executable, os.path.join(RACINE, "outils", "audit_site.py"), "--test"], capture_output=True, text=True, timeout=120)

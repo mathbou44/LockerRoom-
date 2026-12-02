@@ -21,6 +21,11 @@ sys.path.insert(0, os.path.dirname(UI))
 import iq_publie                               # noqa: E402  20 nov 2026 : les memes arrondis que l'app
 
 
+def arrondi_haut(n):
+    """236 349 -> 237 000 (millier superieur, pour « pres de ») ; 236 000 reste 236 000."""
+    return -(-int(n) // 1000) * 1000
+
+
 def fr(n):
     return f"{n:,}".replace(",", " ")
 
@@ -210,8 +215,10 @@ def ecrire(R, defi):
     # 20 nov 2026 (Mathieu : « vendeur d'un coup sec ») : le chiffre du defi, le plus parlant : une carte du Radar Pro contre une au hasard
     # 20 nov 2026 (Mathieu : « valide l'info, partout ») : la FAQ disait « 5 fois » (une A seule, ancienne mesure) : la meme mesure
     # 24 nov 2026 : la phrase sous le titre (« Ne mise plus a l'aveugle. ») dit le nombre de ventes testees : il suit le test
-    s = sub1(s, r'(<a href="/slabiq#tests">)[0-9][0-9 \u202f\u00a0]*( ventes de hockey</a>)', lambda m: m.group(1) + fr(R["ventes"]) + m.group(2))
-    s = sub1(s, r'(<a href="/slabiq#tests">)[0-9][0-9,]*( hockey sales</a>)', lambda m: m.group(1) + en(R["ventes"]) + m.group(2))
+    # 2 dec 2026 (Mathieu : « on va retester souvent, ce chiffre va grossir ») : l'accueil arrondit au millier SUPERIEUR avec
+    # « pres de » (236 349 -> « pres de 237 000 ») ; la page SlabIQ garde le nombre exact
+    s = sub1(s, r'(<a href="/slabiq#tests">)(?:près de )?[0-9][0-9 \u202f\u00a0]*( ventes de hockey</a>)', lambda m: m.group(1) + "près de " + fr(arrondi_haut(R["ventes"])) + m.group(2))
+    s = sub1(s, r'(<a href="/slabiq#tests">)(?:nearly )?[0-9][0-9,]*( hockey sales</a>)', lambda m: m.group(1) + "nearly " + en(arrondi_haut(R["ventes"])) + m.group(2))
     s = sub1(s, r'une carte A ou A\+ se revend [0-9]+ fois plus souvent qu’une E', f'une carte A ou A+ se revend {x_ae} fois plus souvent qu’une E')
     s = sub1(s, r'an A or A\+ card resells [0-9]+ times more often than an E', f'an A or A+ card resells {x_ae} times more often than an E')
     # 22 nov 2026 (rapport du tour complet : l'accueil disait 70 % / 8 % (le defi), la page SlabIQ 71 % / 11 % (le Radar Pro),

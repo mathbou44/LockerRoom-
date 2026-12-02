@@ -2368,3 +2368,14 @@ Test : tests/test_audit_28nov.py.
 - ui/film/lancement/ : carrousel_1..5.jpg (1080x1350, test SlabIQ du 1er dec : 236 349 ventes, 87 % vs 13 %, 6x, 4x),
   la_carte.mp4 (reel John Doe), radar.mp4 (film Radar h3max v2 : slabs tous differents avec des lettres differentes, la lumiere s arrete sur le A+ et la main le prend ; carton final).
 - Servis en public sous /film/lancement/ (pour que Buffer les prenne). Mathieu a dit OK au carrousel et a demande l'etiquette refaite.
+- 2 dec 2026 : la_carte2.mp4 = reel « La carte » corrige (le petit texte « 14 jours offerts » ne chevauche plus le bouton : f3 a U*13.5 sous le CTA dans pubs/reels/montage.html ; « Apprise sur pres de 700 000 ventes reelles » : ventes_total = 691 901 dans slabiq_tests.json du 1er dec). Les brouillons Buffer pointent vers la_carte2.mp4.
+
+## p188 (2 dec 2026) — accueil : « pres de 237 000 ventes de hockey »
+- Mathieu : « on va retester souvent, ce chiffre va grossir » : la phrase sous le gros bouton de l'accueil dit « pres de » + le
+  millier SUPERIEUR du nombre teste (236 349 -> « pres de 237 000 », EN « nearly 237,000 »). outils/site_iq.py : arrondi_haut() ;
+  la page /slabiq garde le nombre exact. tests/test_audit_coherence.py accepte ce millier seulement apres « pres de / nearly ».
+- Verifie : test_audit_coherence (978 verifications, 0 ecart), test_site_a_jour OK.
+- p188 aussi (2 dec 2026, Mathieu, sa propre carte Oettinger Artifacts Emerald /65 : « 45 $ + 8 $ de shipping, pas 53 + 8, c'est dedans 2x ») :
+  dans la fenetre d'une annonce (Pro et publique, source/src_app.html x2), la tuile Prix montrait `total` (prix + port) puis « + port ».
+  Maintenant : Math.max(0, total - port) pour les prix fixes aussi (avant : seulement les encans). « Tu paies » ne change pas
+  (total x taxe). Construit (construire_cloud) = identique, node --check JSOK.
