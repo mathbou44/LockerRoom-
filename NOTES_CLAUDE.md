@@ -2344,3 +2344,12 @@ Test : tests/test_audit_28nov.py.
     (data-verif = l'annonce : re-verifie cette carte precise), « Voir les ventes sur eBay », « Changer la recherche ».
   * Licence eBay : annonces telles quelles + lien vers les ventes terminees, jamais de mediane ni de prix suggere.
   * `verifier_prix` est maintenant dans `_LOURDS` (plafond des gestes couteux). Test : tests/test_verifier_texte.py.
+- p184 (1er dec, 15 h 59, Mathieu : « Jake Oettinger Artifacts /65 » tape a la main -> 0 et 0, « marche pas fort ») : un texte
+  tape est rarement aussi precis qu'un titre. `verifier_prix` sans item_id rend aussi `proches` : les annonces de la meme
+  recherche eBay (cache) qui contiennent le nom du joueur, hors la meme exacte (16 max, telles qu'eBay les rend, frais reels).
+  La feuille montre « Pas la meme exacte. Annonces proches : touche la tienne » avec le titre sous chaque prix ; les cases
+  0 / 0 sont cachees quand rien d'exact. Si eBay plante sur les deux recherches : « eBay ne repond pas ».
+- p185 (1er dec, 16 h 35, Mathieu : « sur le slab c'est ecrit n'importe quoi, ca fait AI ; mettre un nom genre John Doe ») :
+  l'IA deforme les petites lignes. Nouvelle reference (asset Canva MAHchc3Cy3U) : 4 mots gros seulement (SLABCOACH, JOHN DOE,
+  A+, SLABIQ), etiquette2.html dans pubs/reels. Film de l'accueil refait (VAHchewMT2M) -> ui/film/hero_fr|en.mp4. Le Radar et
+  le Grading gardent l'ancienne etiquette (a refaire de la meme facon s'il le veut).

@@ -9989,6 +9989,28 @@ class Api:
         except (RuntimeError, OSError) as e:
             out["erreur_encans"] = str(e)[:160]
         out["encans"] = enc[:12]
+        # 1er dec 2026 (Mathieu, « Jake Oettinger Artifacts /65 » tape a la main : 0 et 0, « marche pas fort ») : un TEXTE tape
+        # est rarement aussi precis qu'un titre ; en plus de la meme carte, les annonces PROCHES du meme joueur (autres
+        # paralleles, autres annees), telles qu'eBay les rend, pour qu'il dise « c'est celle-la ». Toujours aucun prix calcule.
+        if not item_id:
+            try:
+                vus = {str(x.get("item_id")) for x in (out.get("en_vente") or []) + enc}
+                jt = [w for w in str(c.get("joueur") or "").split() if len(w) > 1] or [w for w in (c.get("mots") or [])[:1]]
+                res = ebay_compte.rechercher(q, categorie=CATEGORIE_CARTES, limite=100, fond=False) or []
+                proches = []
+                for x in res:
+                    iid, tl = str(x.get("item_id") or ""), str(x.get("titre") or "").lower()
+                    tot = round((x.get("prix_cad") or 0) + (x.get("port_cad") or 0), 2)
+                    if not iid or iid in vus or not tot or not all(w in tl for w in jt):
+                        continue
+                    vus.add(iid)
+                    proches.append(self._frais_reels({"item_id": iid, "titre": x.get("titre"), "total": tot, "photo": x.get("photo"), "url": x.get("url"),
+                                                      "lieu": x.get("lieu")}, pays))
+                    if len(proches) >= 16:
+                        break
+                out["proches"] = proches
+            except (RuntimeError, OSError) as e:
+                out["erreur_proches"] = str(e)[:160]
         dom = "www.ebay.com" if pays == "US" else "www.ebay.ca"
         out["lien_vendues"] = f"https://{dom}/sch/i.html?" + urllib.parse.urlencode(
             {"_nkw": self._requete_vendues(titre, c, q), "_sacat": CATEGORIE_CARTES, "LH_Sold": "1", "LH_Complete": "1", "_sop": "13"})

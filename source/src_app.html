@@ -1249,6 +1249,9 @@ button.jb-t, a.jb-t{cursor:pointer} .jb-t.l{grid-column:span 2}
 .cam-txt b{color:var(--texte)} .cam-txt span{white-space:normal; line-height:1.3}
 .vx-txt{display:flex; flex-direction:column; gap:10px} .vx-txt b{font:700 24px/1.1 var(--f-cond); text-transform:uppercase} .vx-txt small{font-size:15px; color:var(--texte2); line-height:1.35}
 .vx-aide{font-size:14.5px; color:var(--texte2); line-height:1.35}
+.vx-mt{font-size:12px; line-height:1.25; color:var(--texte2); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden} .vx-m{flex-basis:124px}
+.vx-2[hidden]{display:none}
+.vx-sec{font:700 13px/1.3 var(--f-cond); letter-spacing:.1em; text-transform:uppercase; color:var(--doux)}
 .vx-celle{margin-top:4px; padding:7px 6px; border-radius:10px; border:1px solid var(--acc); background:transparent; color:var(--acc); font:700 13px/1 var(--f-cond); letter-spacing:.04em; text-transform:uppercase; cursor:pointer}
 .vx-rec{align-self:center}
 .vx-h{display:flex; flex-direction:column; gap:6px} .vx-hr{display:flex; justify-content:space-between; align-items:baseline; padding:10px 12px; border-radius:12px; background:var(--carte2); font-size:14px} .vx-hr b{font:700 19px var(--f-cond)}
@@ -24318,17 +24321,20 @@ async function feuilleVerifier(id, titre, prix, encan){
     <div id="vp-z">${barreProg(Date.now(), 4, tt('La même carte sur eBay…', 'The same card on eBay…'))}</div></div>`);
   const r = await API.verifier_prix(id, titre).catch(e => ({ok:false, erreur:e.message})); const z = $('#vp-z'); if (!z) return;
   if (!r.ok) { z.innerHTML = `<div class="vide">${esc(r.erreur || 'Erreur')}</div>`; return; }
-  const V = r.en_vente || [], E = r.encans || [], M = r.mien || [], texte = !id;
+  const V = r.en_vente || [], E = r.encans || [], M = r.mien || [], P = r.proches || [], texte = !id;
   const mini = (x, src) => `<div class="vx-m" ${attrsAnnonce({...x, url: lienAchat(x.url, src)})}><span class="vx-mi">${x.photo ? `<img src="${esc(photoNet(x.photo))}" alt="" loading="lazy" data-oe="rm">` : SVG_CARTE}</span>
-    <b>${argentCourt(x.total)}</b><small>${x.encan ? finDans(x.fin) + ' · ' + (x.mises || 0) + ' ' + tt('mise', 'bid') + ((x.mises || 0) > 1 ? 's' : '') : tt('Achat immédiat', 'Buy It Now')}</small>${texte ? `<button class="vx-celle" data-verif="${esc(x.item_id || '')}" data-verif-t="${esc(x.titre || '')}" data-verif-p="${esc(x.total || 0)}" data-verif-e="${x.encan ? 1 : ''}">${tt('C’est celle-là', 'That’s the one')}</button>` : ''}</div>`;
+    <b>${argentCourt(x.total)}</b><small>${x.encan ? finDans(x.fin) + ' · ' + (x.mises || 0) + ' ' + tt('mise', 'bid') + ((x.mises || 0) > 1 ? 's' : '') : tt('Achat immédiat', 'Buy It Now')}</small>${texte ? `<span class="vx-mt">${esc(x.titre || '')}</span><button class="vx-celle" data-verif="${esc(x.item_id || '')}" data-verif-t="${esc(x.titre || '')}" data-verif-p="${esc(x.total || 0)}" data-verif-e="${x.encan ? 1 : ''}">${tt('C’est celle-là', 'That’s the one')}</button>` : ''}</div>`;
   const bas = V.length ? Math.min(...V.map(v => v.total || 1e9)) : null, haut = E.length ? Math.max(...E.map(v => v.total || 0)) : null;
   z.innerHTML = `<a class="btn gros vx-ebay" href="${esc(lienAchat(r.lien_vendues, 'vendues'))}" target="_blank" rel="noopener">${tt('Voir les ventes sur eBay', 'See sold prices on eBay')} ${EXT}</a>
-    <div class="vx-2"><div class="vx-k ${V.length ? '' : 'gris'}"><span>${tt('En vente', 'For sale')}</span><b>${V.length}</b><small>${bas ? tt('dès ', 'from ') + argentCourt(bas) : tt('aucune', 'none')}</small></div>
+    <div class="vx-2" ${texte && !V.length && !E.length ? 'hidden' : ''}><div class="vx-k ${V.length ? '' : 'gris'}"><span>${tt('En vente', 'For sale')}</span><b>${V.length}</b><small>${bas ? tt('dès ', 'from ') + argentCourt(bas) : tt('aucune', 'none')}</small></div>
       <div class="vx-k ${E.length ? '' : 'gris'}"><span>${tt('Encans', 'Auctions')}</span><b>${E.length}</b><small>${haut ? tt('jusqu’à ', 'up to ') + argentCourt(haut) : tt('aucun', 'none')}</small></div></div>
     ${texte && (V.length || E.length) ? `<div class="vx-aide">${tt('Trouve la tienne et touche « C’est celle-là » : on vérifie cette carte-là.', 'Find yours and tap “That’s the one”: we check that exact card.')}</div>` : ''}
-    ${V.length || E.length ? `<div class="vx-car">${[...V.map(x => mini(x, 'verifier')), ...E.map(x => mini(x, 'verifier_encan'))].join('')}</div>` : texte ? `<div class="vide">${tt('Aucune annonce de cette carte en ce moment. Essaie moins de mots, ou regarde les ventes terminées.', 'No listing of this card right now. Try fewer words, or look at the sold listings.')}<br><button class="btn ghost petit" id="vx-rec">${tt('Changer la recherche', 'Edit the search')}</button></div>` : ''}
+    ${V.length || E.length ? `<div class="vx-car">${[...V.map(x => mini(x, 'verifier')), ...E.map(x => mini(x, 'verifier_encan'))].join('')}</div>` : ''}
+    ${texte && P.length ? `<div class="vx-sec">${V.length || E.length ? tt('Annonces proches', 'Close listings') : tt('Pas la même exacte. Annonces proches : touche la tienne', 'Not the exact one. Close listings: tap yours')}</div>
+      <div class="vx-car">${P.map(x => mini(x, 'verifier_proche')).join('')}</div>` : ''}
+    ${texte && !V.length && !E.length && !P.length ? `<div class="vide">${r.erreur_vente && r.erreur_proches ? tt('eBay ne répond pas en ce moment. Réessaie dans une minute.', 'eBay isn’t answering right now. Try again in a minute.') : tt('Aucune annonce de ce joueur avec ces mots. Essaie moins de mots (le joueur et le set), ou regarde les ventes terminées.', 'No listing of this player with these words. Try fewer words (player and set), or look at the sold listings.')}<br><button class="btn ghost petit" id="vx-rec">${tt('Changer la recherche', 'Edit the search')}</button></div>` : ''}
     ${M.length ? `<div class="vx-h">${M.slice(0, 3).map(k => `<div class="vx-hr"><span>${k.prix_vendu ? tt('Tu l’as vendue', 'You sold it') : tt('Tu l’as payée', 'You paid')}</span><b>${argentCourt(k.prix_vendu || k.cout || 0)}</b></div>`).join('')}</div>` : ''}
-    ${texte && (V.length || E.length) ? `<button class="btn ghost petit vx-rec" id="vx-rec">${tt('Changer la recherche', 'Edit the search')}</button>` : ''}`;
+    ${texte && (V.length || E.length || P.length) ? `<button class="btn ghost petit vx-rec" id="vx-rec">${tt('Changer la recherche', 'Edit the search')}</button>` : ''}`;
   const rc = $('#vx-rec', z); if (rc) rc.onclick = () => { vibrer(); feuilleTexteVerifier(titre); };
 }
 // 10 nov 2026 (Mathieu : « pourquoi il monte ») : le contexte du joueur, en faits (stats, buzz, legende) ; jamais un prix
