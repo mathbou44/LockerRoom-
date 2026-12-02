@@ -989,6 +989,41 @@ class Api:
             pass
         return {"ok": True}
 
+    def essai_rappel(self, maint=None, heure=None):
+        """2 dec 2026 (Mathieu : « go » sur « Vendre comme les meilleurs ») : la veille de la fin de l'essai Pro, UNE
+        notification sur ses iPhone (17 % des abonnes passent au payant parce que l'essai se termine, Adapty 2026). Une seule
+        fois par compte, entre 30 h et 6 h avant la fin, le jour seulement (10 h a 20 h, heure de Toronto). Honnete : ce qu'il
+        garde, et que rien ne se facture tout seul."""
+        import comptes
+        import forfaits
+        cid = comptes.courant()
+        if not cid:
+            return {"ok": True, "envoyee": False, "raison": "local"}
+        e = forfaits.etat(cid)
+        if not e.get("essai") or not e.get("essai_fin"):
+            return {"ok": True, "envoyee": False, "raison": "pas en essai"}
+        info = comptes.info(cid) or {}
+        if info.get("essai_rappel_le"):
+            return {"ok": True, "envoyee": False, "raison": "deja envoye"}
+        reste_h = (datetime.fromisoformat(e["essai_fin"]) - (maint or datetime.now())).total_seconds() / 3600
+        if not 6 <= reste_h <= 30:
+            return {"ok": True, "envoyee": False, "raison": "pas la veille"}
+        if heure is None:
+            try:
+                from zoneinfo import ZoneInfo
+                heure = datetime.now(ZoneInfo("America/Toronto")).hour
+            except Exception:
+                heure = (datetime.utcnow() - timedelta(hours=5)).hour
+        if not 10 <= heure < 20:
+            return {"ok": True, "envoyee": False, "raison": "nuit"}
+        en = (self.reglages_lire().get("langue") or "fr") == "en"
+        titre = "Your Pro trial ends tomorrow" if en else "Ton essai Pro finit demain"
+        texte = ("Your inventory stays yours. Keep the full Radar and unlimited listings with Pro." if en else
+                 "Ton inventaire reste à toi. Garde le Radar complet et les annonces illimitées avec le Pro.")
+        n = self._push(titre, texte, {"lien": "#pro"})
+        comptes.maj(cid, essai_rappel_le=_maintenant())     # une seule fois, meme sans iPhone relie (pas de relance chaque heure)
+        return {"ok": True, "envoyee": n > 0, "appareils": n}
+
     def push_essai(self):
         """24 nov 2026 (Mathieu : « toujours pas recu de notifications ») : une notification d'essai sur les iPhone de CE compte,
         et, si elle ne part pas, POURQUOI : le serveur n'est pas branche a Apple, aucun iPhone n'a accepte, ou Apple refuse.

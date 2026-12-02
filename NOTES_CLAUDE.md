@@ -2397,3 +2397,17 @@ Test : tests/test_audit_28nov.py.
 - Vu et correct : aucune erreur JS ni requete en echec sur les 22 ecrans (hors 429 voulus quand le robot va trop vite) ;
   les signalements « deborde » restants sont des textes coupes avec points de suspension ou caches (verifie sur captures).
 - Suite complete sur audit_dec2 : 338 tests OK, 0 echec.
+
+## p190 (2 dec 2026) — faire passer l'essai au Pro (« fait les tous go »)
+- Source : doc « SlabCoach — Vendre comme les meilleurs » (analyse YouTube Supermetrics de Sabri Suby, Hormozi, Brunson + Adapty /
+  RevenueCat 2026). L'essai est un « reverse trial » de 14 jours SANS carte (forfaits.py) : les idees sont adaptees a ca.
+- Fenetre Pro (iPhone et web) : proAccroche() sous le titre, pas pour un abonne : « Une mauvaise carte peut couter une annee complete
+  de Pro. » ; pendant l'essai : « Essai sans carte de credit : rien ne se facture a la fin. » ; iPhone : « · annule en tout temps »
+  sur la ligne du prix Apple.
+- Apres le 1er scan reussi (vers #valeur) : proApresScan() ouvre la fenetre Pro (motif scan1 : « Ce que tu viens de voir fait
+  partie du Pro. ») UNE fois par appareil (lr_pro_scan1), 6 s apres, jamais par-dessus une autre fenetre ; pendant l'essai sur
+  iPhone, demande aussi la permission des notifications (pour le rappel).
+- Rappel la veille : Api.essai_rappel() appele chaque heure pour chaque compte (server._ebay_auto, MULTI) : une notification,
+  une seule fois (comptes.essai_rappel_le), entre 30 h et 6 h avant la fin, de 10 h a 20 h (Toronto), lien #pro -> fenetre Pro.
+- Bandeau de fin d'essai (3 derniers jours) : le bouton « Garder le Pro » aussi dans l'app iPhone quand l'achat integre est la.
+- Prix inchange. tests/test_rappel_essai.py.

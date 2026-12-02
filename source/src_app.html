@@ -2525,6 +2525,7 @@ body.theme-equipe{background-image:radial-gradient(1200px 420px at 50% -120px, c
 #barre-mode .badge-f{height:34px; min-width:34px; font-size:14px; padding:0 9px; justify-content:center; letter-spacing:0}
 .btn-or{background:linear-gradient(110deg,#F1D58E,#D9B866); color:#2A1F05}
 .pro-tete{display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center}
+.pro-acc{text-align:center; font-size:13.5px; line-height:1.28; color:var(--pro-or); margin:-2px 0 4px; text-wrap:balance} .pro-acc b{color:var(--texte, #fff); font-weight:600} .pro-acc small{display:block; color:var(--doux); font-size:12px; margin-top:2px}
 .avantages{display:flex; flex-direction:column; gap:10px; margin:8px 0}
 .av{display:flex; gap:12px; align-items:flex-start} .av b{display:block; font-size:16px} .av span:not(.coche){font-size:14px; color:var(--doux)}
 .av .coche{width:26px; height:26px; border-radius:13px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-weight:800; background:var(--or-fonce); color:var(--or)}
@@ -8190,7 +8191,8 @@ if (NATIF) {
   const P = PLUG().PushNotifications;
   if (P) {
     P.addListener('registration', (t) => { API.push_enregistrer(t.value, 'ios').catch(() => {}); });
-    P.addListener('pushNotificationActionPerformed', (n) => { const l = ((n.notification || {}).data || {}).lien; if (l) location.hash = l; });
+    P.addListener('pushNotificationActionPerformed', (n) => { const l = ((n.notification || {}).data || {}).lien;
+      if (l === '#pro') { location.hash = '#accueil'; setTimeout(() => feuillePro(), 800); } else if (l) location.hash = l; });   // 2 dec 2026 : rappel d'essai
     P.checkPermissions().then(p => { if (p.receive === 'granted') P.register(); }).catch(() => {});
   }
 }
@@ -12283,6 +12285,15 @@ async function envoyerTransactionApple(t){
 if (NATIF && NP()) {                                      // renouvellement ou achat qui finit plus tard (« Demander à acheter »)
   try { NP().addListener('transactionUpdated', (t) => { envoyerTransactionApple(t).catch(() => {}); }); } catch (e) {}
 }
+// 2 dec 2026 (Mathieu : « go » sur « Vendre comme les meilleurs ») : le prix compare a la douleur, pas aux autres apps
+// (Hormozi), et le risque retire au client : pendant l'essai (sans carte), rien ne se facture tout seul a la fin
+function proAccroche(f, raison){
+  if (!f || f.payant || f.offert) return '';
+  const m = raison === 'scan1' ? (f.essai ? tt('Ce que tu viens de voir fait partie du Pro.', 'What you just saw is part of Pro.')
+    : tt('Garde l’analyse complète de chaque carte avec le Pro.', 'Keep the full analysis of every card with Pro.')) : '';
+  const l2 = f.essai ? tt('Essai sans carte de crédit : rien ne se facture à la fin.', 'Trial without a credit card: nothing is charged at the end.') : '';
+  return `<div class="pro-acc">${m ? `<b>${esc(m)}</b> ` : ''}${tt('Une mauvaise carte peut coûter une année complète de Pro.', 'One bad card can cost a full year of Pro.')}${l2 ? `<small>${l2}</small>` : ''}</div>`;
+}
 async function feuilleProIOS(f, raison){
   const lim = proCorpsHtml();
   const tete = (h) => `<div class="pro-tete"><span class="badge-f pro grand">✦ PRO</span><h3>${h}</h3></div>`;
@@ -12297,16 +12308,16 @@ async function feuilleProIOS(f, raison){
   }
   if (!NP()) {                                            // ancienne version de l'app (avant l'achat integre)
     ouvrirFeuille(tete(f.essai ? tt(`Essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Forfait Pro', 'Pro plan'))
-      + `${lim}<div class="sous" style="text-align:center">${tt('Mets l’app à jour dans l’App Store pour prendre le Pro.', 'Update the app in the App Store to get Pro.')}</div><button class="btn ghost" data-act="fermer">OK</button>`);
+      + `${proAccroche(f, raison)}${lim}<div class="sous" style="text-align:center">${tt('Mets l’app à jour dans l’App Store pour prendre le Pro.', 'Update the app in the App Store to get Pro.')}</div><button class="btn ghost" data-act="fermer">OK</button>`);
     return;
   }
   ouvrirFeuille(tete(f.essai ? tt(`Ton essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Your Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Passe au Pro', 'Go Pro'))
-    + `${lim}<div id="fp-apple">${roue}</div>`);
+    + `${proAccroche(f, raison)}${lim}<div id="fp-apple">${roue}</div>`);
   let prod = null;
   try { const r = await NP().getProducts({productIdentifiers:[info.produit], productType:'subs'}); prod = (r.products || [])[0] || null; } catch (e) {}
   const z = $('#fp-apple'); if (!z) return;
   if (!prod) { z.innerHTML = `<div class="sous" style="text-align:center">${tt('L’App Store ne répond pas : réessaie dans un instant.', 'The App Store is not answering: try again in a moment.')}</div><button class="btn ghost" id="fp-restaurer">${tt('Restaurer mes achats', 'Restore purchases')}</button>`; }
-  else z.innerHTML = `<div class="abo-apple"><b>${esc(prod.title || 'SlabCoach Pro')}</b> · ${tt('abonnement de 1 mois', '1-month subscription')} · <b>${esc(prod.priceString)}</b> ${tt('par mois', 'per month')}</div>
+  else z.innerHTML = `<div class="abo-apple"><b>${esc(prod.title || 'SlabCoach Pro')}</b> · ${tt('abonnement de 1 mois', '1-month subscription')} · <b>${esc(prod.priceString)}</b> ${tt('par mois', 'per month')} · ${tt('annule en tout temps', 'cancel anytime')}</div>
     <button class="btn btn-or" id="fp-acheter">${tt('S’abonner', 'Subscribe')} · ${esc(prod.priceString)} / ${tt('mois', 'month')}</button>
     <button class="btn ghost" id="fp-restaurer">${tt('Restaurer mes achats', 'Restore purchases')}</button>
     <div class="sous petit-legal">${tt('Le paiement est facturé à ton identifiant Apple à la confirmation de l’achat. L’abonnement se renouvelle automatiquement chaque mois au même prix, sauf s’il est annulé au moins 24 h avant la fin de la période. Gère-le ou annule-le dans les Réglages de l’iPhone › ton nom › Abonnements.', 'Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically each month at the same price unless cancelled at least 24 hours before the end of the period. Manage or cancel it in iPhone Settings › your name › Subscriptions.')}
@@ -12353,7 +12364,7 @@ async function feuillePro(raison){
   ouvrirFeuille(`<div class="pro-tete"><span class="badge-f pro grand">✦ PRO</span>
       <h3>${f.payant ? tt('Tu es Pro', 'You’re Pro') : f.essai ? tt(`Ton essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Your Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Passe au Pro', 'Go Pro')}</h3>
       ${motif ? `<div class="sous" style="font-size:15px">${esc(motif)}</div>` : ''}</div>
-    ${proCorpsHtml()}
+    ${proAccroche(f, raison)}${proCorpsHtml()}
     ${f.payant ? `<button class="btn ghost" id="fp-gerer">${tt('Gérer mon abonnement', 'Manage my subscription')}</button>${f.engage ? `<div class="sous" style="text-align:center">${tt(`Forfait annuel : engagé jusqu’au ${esc(f.engagement_fin || '')}.`, `Yearly plan: committed until ${esc(f.engagement_fin || '')}.`)} ${f.annulation_demandee ? tt('Annulation demandée.', 'Cancellation requested.') : `<button class="lien-t" id="fp-annuler">${tt('Demander l’annulation', 'Request cancellation')}</button>`}</div>` : ''}`
       : f.paiements && f.prix_annuel && f.prix ? `<div class="pro-plans">
           <button class="pro-plan reco" id="fp-annuel"><span class="pp-n">${tt('Annuel', 'Yearly')}${f.prix.montant > f.prix_annuel.montant ? `<i>−${Math.round(100 * (1 - f.prix_annuel.montant / f.prix.montant))} %</i>` : ''}</span><b>${prixMois(f.prix_annuel)}</b><small>${tt('12 mois, payé chaque mois', '12 months, billed monthly')}</small></button>
@@ -12380,7 +12391,7 @@ function bandeauEssai(){
   const f = S.forfait; if (!f || !f.essai || f.jours_restants > 3) return '';
   return `<div class="bandeau-essai"><div><b>${tt(`Ton essai Pro finit dans ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Your Pro trial ends in ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''}`)}</b>
     <span>${tt('Ton inventaire et tes ventes restent à toi. Les annonces, le repère prix et les deals redeviennent limités.', 'Your inventory and sales stay yours. Listings, price checks and deals go back to limited.')}</span></div>
-    ${NATIF ? '' : `<button class="btn btn-or petit" data-pro-ouvrir>${tt('Garder le Pro', 'Keep Pro')}</button>`}</div>`;
+    ${NATIF && !NP() ? '' : `<button class="btn btn-or petit" data-pro-ouvrir>${tt('Garder le Pro', 'Keep Pro')}</button>`}</div>`;
 }
 chargerForfait();
 setTimeout(() => { if (S.mode) verifierReponses(); }, 2500);       // 25 oct 2026 : une reponse de SlabCoach a une demande
@@ -15917,7 +15928,7 @@ async function scanIdentifier(photos, ph, dos){
   scanFermer();
   // 27 nov 2026, 22 h 38 : Comp rapide -> UNE fenetre (la carte, la mediane, les dernieres ventes), sans quitter la page
   if (enComp) { sr.q = r.q_comp || q; feuilleComp(sr); } else
-  location.hash = '#valeur/' + encodeURIComponent(q);
+  { location.hash = '#valeur/' + encodeURIComponent(q); proApresScan(); }
   // 5 nov 2026 (Mathieu : « mauvaise qualite et mauvais crop ») : la photo pleine resolution (meme cadrage, donc memes
   // coins 0..1000), un bord qui ne rentre pas dans la carte, 2,5 mm d'air, et si un bord est douteux : la vraie photo
   sr.hd = SCAN.devantHD || null; sr.hdDos = SCAN.dosHD || null;
@@ -15927,6 +15938,21 @@ async function scanIdentifier(photos, ph, dos){
     const im = $('.scan-tete img.st-devant, #cpr-ph'); if (im) im.src = st.photo; }).catch(() => {});
   if (dos && ((coinsD && coinsD.length === 4) || quadD)) recadrageNet(sr.dos, (coinsD && coinsD.length === 4) ? coinsD : quadD).then(st => { sr.studioDos = st.photo;
     const im = $('.scan-tete img.st-dos'); if (im) im.src = st.photo; }).catch(() => {});
+}
+// 2 dec 2026 (Mathieu : « go ») : l'offre Pro au bon moment, UNE fois : quelques secondes apres le 1er scan reussi, quand
+// l'analyse de la carte est a l'ecran (Adapty 2026 : l'offre montree au debut de l'app convertit environ 1,5 fois mieux que
+// cachee plus loin). Jamais par-dessus une autre fenetre ; pas pour un abonne
+function proApresScan(){
+  const f = S.forfait; if (!f || f.local || f.payant || f.offert) return;
+  if (f.admin_reel && f.vue !== 'gratuit') return;
+  if (NATIF && !NP()) return;
+  try { if (localStorage.getItem('lr_pro_scan1')) return; } catch (e) { return; }
+  setTimeout(() => {
+    if (!$('#fond-feuille').hidden || $('.pop-fond') || !/^#valeur\//.test(location.hash)) return;
+    try { localStorage.setItem('lr_pro_scan1', String(Date.now())); } catch (e) {}
+    feuillePro('scan1');
+    if (f.essai && NATIF) demanderNotifications();          // pour le rappel de la veille de la fin de l'essai
+  }, 6000);
 }
 // 29 oct 2026 : les photos d'une carte scannee (devant puis dos, arrangees en studio si possible) : pour la collection et eBay
 const photosScan = (sr) => [sr.studio || sr.ph, sr.dos ? (sr.studioDos || sr.dos) : null].filter(Boolean);

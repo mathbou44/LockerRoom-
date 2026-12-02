@@ -2466,6 +2466,13 @@ def _ebay_auto():
             print("Banque YG (offre) : " + repr(e)[:160], flush=True)
         for cid in (_c.lister() if _c.MULTI else [None]):      # multi : chaque client a tour de role
             with _c.utiliser(cid):
+                if _c.MULTI:                     # 2 dec 2026 : la veille de la fin de l'essai Pro, une notification (une fois)
+                    try:
+                        re_ = api.essai_rappel()
+                        if re_.get("envoyee"):
+                            print("Rappel d'essai :", cid, flush=True)
+                    except Exception as e:
+                        print("Rappel d'essai : " + str(e), flush=True)
                 try:
                     st = ebay_compte.statut()
                     if st.get("connecte"):
