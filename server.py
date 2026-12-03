@@ -1083,8 +1083,8 @@ SITE_PAGES = {
                "Chaque jour, ce que SlabCoach dit est fige, enchaine et horodate avant de connaitre la suite. Les resultats arrivent 30, 60 et 90 jours plus tard.",
                "Every day, what SlabCoach says is frozen, chained and timestamped before the outcome is known. Results come 30, 60 and 90 days later."),
     "slabiq": ("/slabiq", "site_slabiq.html", "SlabIQ · SlabCoach", "SlabIQ · SlabCoach",
-               "Une lettre de A+ à E pour chaque carte de sport. Apprise sur plus de 415 000 ventes réelles, testée sur des ventes qu’elle n’avait jamais vues.",
-               "One letter from A+ to E for every sports card. Learned from 415,000+ real sales, tested on sales it had never seen."),
+               "Une lettre de A+ à E pour chaque carte de sport. Apprise sur {VENTES_FR}, testée sur des ventes qu’elle n’avait jamais vues.",
+               "One letter from A+ to E for every sports card. Learned from {VENTES_EN}, tested on sales it had never seen."),
     "securite": ("/securite", "site_securite.html", "Sécurité · SlabCoach", "Security · SlabCoach",
                  "Paiement par Stripe ou Apple, aucun mot de passe gardé, connexion chiffrée, comptes séparés, données jamais vendues.",
                  "Payment by Stripe or Apple, no password kept, encrypted connection, separate accounts, data never sold."),
@@ -1105,10 +1105,30 @@ SITE_PAGES = {
 }
 
 
+def _desc_ventes(d_fr, d_en):
+    """{VENTES_FR}/{VENTES_EN} -> « plus de 690 000 ventes réelles » / « 690,000+ real sales » depuis ui/slabiq_tests.json ;
+    sans test lisible : « de vraies ventes » / « real sales », sans chiffre (on n'annonce rien qu'on n'a pas mesure)."""
+    try:
+        import iq_publie
+        n = int(iq_publie.lire()["ventes_total"]) // 5000 * 5000
+    except Exception:
+        n = 0
+    if n > 0:
+        fr, en = "plus de " + f"{n:,}".replace(",", "\u202f") + " ventes réelles", f"{n:,}+ real sales"
+    else:
+        fr, en = "de vraies ventes", "real sales"
+    return d_fr.replace("{VENTES_FR}", fr), d_en.replace("{VENTES_EN}", en)
+
+
 def _page_vitrine(page="accueil", contenu_force=None):
     """27 oct 2026 - slabcoach.com pour un visiteur ; 16 nov 2026 : trois pages (accueil, tarifs, qui nous sommes)."""
     import html as _h
     chemin, fichier, t_fr, t_en, d_fr, d_en = SITE_PAGES.get(page) or SITE_PAGES["accueil"]
+    # 3 dec 2026 (Mathieu : « on doit absolument corriger ca ») : la description Google de /slabiq disait « 415 000+ ventes »
+    # ecrit a la main, alors que la page affiche 690 k+ (le test publie). Le chiffre vient maintenant de la MEME source que la
+    # page (iq_publie, par tranches de 5 000 vers le bas) : jamais plus que la mesure, et plus jamais en retard.
+    if "{VENTES_" in d_fr + d_en:
+        d_fr, d_en = _desc_ventes(d_fr, d_en)
     try:
         with open(os.path.join(DOSSIER_UI, "site_base.html"), encoding="utf-8") as f:
             html = f.read()

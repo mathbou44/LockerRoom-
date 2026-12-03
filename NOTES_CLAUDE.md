@@ -2462,3 +2462,18 @@ Test : tests/test_audit_28nov.py.
   avec les nouvelles photos n'etait en revue. envoyer.sh recopie maintenant ces champs (et marketing, texte promo) de la version
   EN LIGNE, langue par langue (Spaceship get_live_app_store_version), et envoie « Nouveautes » (mobile/appstore/fr|en/
   release_notes.txt). Le prochain push (sans [skip ci]) refait le build et la soumission. tests/test_fiche_appstore.py mis a jour.
+- p198 (3 dec 2026, 8 h 45 ; Mathieu : « on a trop de truc payant », « la voix C ») : series Instagram (doc « SlabCoach — Series
+  Instagram, semaine 1 », https://claude.ai/artifact/3D3wofRsYPFSHJV9eWXq3T ; tache du dimanche mise a jour). Voix des reels :
+  Piper TTS (pip piper-tts 1.8, modele github.com/rhasspy/piper/releases/download/v0.0.2/voice-en-us-libritts-high.tar.gz,
+  CC BY 4.0), speaker_id 720, length_scale 0.95, loudnorm I=-16 ; credit « Voice: LibriTTS (CC BY 4.0) » en fin de legende.
+  Gratuit, rien a payer. Mathieu filme la carte sans parler ; Claude monte voix + sous-titres + texte a l'ecran.
+  Episode 1 = 1992-93 O-Pee-Chee 25th Anniversary #18 Mario Lemieux (achetee le 3 dec).
+## p199 — Voix des reels (3 déc.)
+- Voix retenue : Kokoro (kokoro-onnx, Apache 2.0, aucun crédit requis), voix `am_puck` (« voix 3 »). Remplace Piper/LibriTTS.
+- Modèle : github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/ (kokoro-v1.0.fp16.onnx + voices-v1.0.bin).
+- Une humeur par phrase : vitesse, gain, ton (rubberband, formant préservé), pause. Grave pour la maladie, énergique pour les buts, triomphe pour le punch.
+- Nombres écrits en lettres. Fond : la vraie carte de Mathieu (recto/verso) en mouvement, logo sans fond (logo_clair.png). Logo LNH au dos jamais cadré.
+- Style narrateur (demandé par Mathieu) : script en morceaux courts avec pauses et révélations ; chaque morceau a sa vitesse, son volume et son ton. Musique générée en code sous la voix (bourdon + tic-tac au hook, accord mineur + battements de cœur pour la maladie, silence avant le retournement, pulsation majeure pour le match, montée de tension, accord triomphal), baissée automatiquement quand la voix parle. Scripts : /tmp/ep1/voix_k.py, son.py, rendu.py.
+- 3 déc. midi : Mathieu choisit ElevenLabs (Eleven v4), voix « Alan Ace - Deep Cinematic Narrator », 3e génération, accélérée x1.25 en montage (atempo). Script avec balises [curious]/[whispers]/[serious]/[sad]/[excited]. Essai sur plan GRATUIT = pas publiable ; il faut le plan Starter puis regénérer avant de publier. Le texte est découpé en 9 phrases par détection des silences (timing.json).
+- 1.0.24 soumise à Apple le 3 déc. 12 h 18 (Waiting for Review). La langue « French » (fr-FR) était vide : remplie avec les textes de French (Canada). envoyer.sh ignore désormais les langues absentes de la version en ligne (à pousser).
+- 3 déc. 12 h 35 : description Google de /slabiq (balise description) disait « 415 000+ ventes » écrit à la main alors que la page affiche 690 k+. server.py : {VENTES_FR}/{VENTES_EN} remplacés par _desc_ventes() depuis ui/slabiq_tests.json (tranches de 5 000 vers le bas ; sans test : aucun chiffre). tests/test_desc_slabiq.py. À pousser.

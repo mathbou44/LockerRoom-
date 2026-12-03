@@ -41,6 +41,9 @@ echo "Langues chez Apple : ${LANGUES:-?}"
 [ -z "$LANGUES" ] && { echo "Fiche App Store : langues illisibles, rien envoye"; exit 0; }
 for L in $LANGUES; do
   case "$L" in fr*) S=fr ;; en*) S=en ;; *) continue ;; esac
+  # une langue absente de la version en ligne (ex. French a cote de French (Canada)) n'est pas touchee :
+  # sinon deliver la cree vide et Apple refuse la soumission (description, mots-cles, URL d'assistance requis)
+  [ -s "/tmp/asc/meta/$L/description.txt" ] || { echo "Fiche App Store : $L absente de la version en ligne, ignoree"; continue; }
   mkdir -p "/tmp/asc/meta/$L" "/tmp/asc/images/$L"
   cp "$S/subtitle.txt" "/tmp/asc/meta/$L/subtitle.txt"
   cp "$S/release_notes.txt" "/tmp/asc/meta/$L/release_notes.txt"     # « Nouveautes » : exige pour une mise a jour
