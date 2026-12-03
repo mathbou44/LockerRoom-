@@ -2457,3 +2457,8 @@ Test : tests/test_audit_28nov.py.
   recadre 1097x1920 -> 1080x1920, 30 i/s, carton final anglais fin_en.png en fondu 12,22 s / 0,54 s, son de radar.mp4). Apres le
   push : remplacer les assets des 4 posts Buffer (rappel programme le 3 dec a 12 h 07). Tache hebdo « Posts SlabCoach de la
   semaine (Buffer) » : prompt passe a l'anglais seulement.
+- p197 (3 dec 2026, 8 h 10 ; build Codemagic 23 « post-processing failed ») : Apple refusait la soumission (409 : la nouvelle
+  version n'avait ni description, ni mots-cles, ni URL d'assistance : une nouvelle version arrive vide). Donc AUCUNE version
+  avec les nouvelles photos n'etait en revue. envoyer.sh recopie maintenant ces champs (et marketing, texte promo) de la version
+  EN LIGNE, langue par langue (Spaceship get_live_app_store_version), et envoie « Nouveautes » (mobile/appstore/fr|en/
+  release_notes.txt). Le prochain push (sans [skip ci]) refait le build et la soumission. tests/test_fiche_appstore.py mis a jour.
