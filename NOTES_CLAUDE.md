@@ -2436,3 +2436,24 @@ Test : tests/test_audit_28nov.py.
      charge, passe seul).
   3. Marketplace Insights + Buy Offer (miser en production) : diffusion limitee chez eBay ; brouillon de demande donne a Mathieu
      dans le chat, rien d'envoye.
+- p194 (2 dec 2026, 19 h 30 ; Mathieu, vente Brodeur avec etiquette achetee : « aussitot que la connexion est faite, elle override
+  ce que la personne ecrit ... ca devrait etre barre et gris ») : nouvelle colonne cartes.port_ebay. _maj_etiquettes REMPLACE
+  maintenant tout envoi paye (tape a la main, 0, envoi auto) par le cout de l'etiquette eBay, le garde dans port_ebay et refait le
+  profit ; etiquette remboursee en entier -> port_ebay NULL, port_paye 0 (case libre). carte_sauver ignore port_paye si port_ebay.
+  App (feuilleVendue) : case grise et desactivee avec cadenas « Etiquette eBay » ; sans etiquette (timbre, vieille vente, PayPal) :
+  case libre + phrase « une etiquette achetee sur eBay se remplit seule a la synchro ». Reglages eBay : alerte « Reconnecte eBay »
+  tant que le scope sell.finances manque (statut().finances). Rien ne change sans reconnexion : a 19 h 10, Mathieu n'avait pas
+  reconnecte (aucun /auth/ebay dans les journaux) ; la reconnexion lance tout de suite une synchro 90 jours, puis aux heures.
+  Consignation : toujours exclue. tests/test_ebay_finances_alertes.py (mis a jour). Suite : 0 echec (radar_un_calcul : minutage).
+- p195 (2 dec 2026, 20 h 30 ; alerte Aikido CVE-2026-137199, cross-spawn 7.0.6) : mobile/package-lock.json : cross-spawn 7.1.2
+  (+ tar 7.5.24, correctif mineur). Outil de build seulement (CLI Capacitor sur le Mac de Codemagic), faille Windows seulement :
+  aucun risque pour l'app ni le serveur (Python). Reste une alerte tar (corrigee seulement en tar 8, que @capacitor/cli ^7.5.3
+  n'accepte pas) : ne pas forcer ; attendre une mise a jour de Capacitor. Pousser avec « [skip ci] » dans le message tant qu'une
+  version est en revue chez Apple (un changement dans mobile/ relance Codemagic et une soumission).
+- p196 (2 dec 2026, 20 h 35 ; Mathieu : « on doit poster en anglais ») : posts SlabCoach EN ANGLAIS SEULEMENT (legendes, visuels,
+  textes alternatifs). Buffer : les 4 posts programmes (carrousel 3 dec 20 h, reel Radar 4 dec 20 h ; IG + FB) ont des legendes
+  anglaises (5 mots-clics : #hockeycards #thehobby #youngguns #nhl #sportscards). Nouveaux fichiers ui/film/lancement/
+  carousel_en_1..5.jpg (gabarit /tmp/lance/car_en.html, ecran = accueil anglais) et radar_en.mp4 (brut Canva « Radar John Doe v2 »
+  recadre 1097x1920 -> 1080x1920, 30 i/s, carton final anglais fin_en.png en fondu 12,22 s / 0,54 s, son de radar.mp4). Apres le
+  push : remplacer les assets des 4 posts Buffer (rappel programme le 3 dec a 12 h 07). Tache hebdo « Posts SlabCoach de la
+  semaine (Buffer) » : prompt passe a l'anglais seulement.

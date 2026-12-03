@@ -40,37 +40,45 @@ p = {"total": 5, "transactions": [
 et = ebay_compte.lire_etiquettes(p)
 assert [(e["commande"], e["montant"]) for e in et] == [("O1", 12.5), ("O2", 7.0), ("O3", -4.0)], et
 
-# --- 2. les etiquettes vont dans les bonnes ventes --------------------------------------------------------------------
+# --- 2. les etiquettes vont dans les bonnes ventes, remplacent tout montant et verrouillent la case ------------------------
 A, _ = comptes.trouver_ou_creer("uid-A", "VendeurA", "production")
 B, _ = comptes.trouver_ou_creer("uid-B", "vendeurb", "production")
 with comptes.utiliser(A):
     api.reglages_lire()
     c = api._db()
-    def poser(item, prix, port_paye, cons=None):
+    def poser(item, prix, port_paye, cons=None, canal="eBay"):
         cur = c.execute("INSERT INTO cartes (titre, statut, canal, item_number, prix_vendu, port_charge, frais, port_paye, cout, "
-                        "consignataire_id) VALUES ('Carte','Vendue','eBay',?,?,0,10,?,20,?)", (item, prix, port_paye, cons))
+                        "consignataire_id) VALUES ('Carte','Vendue',?,?,?,0,10,?,20,?)", (canal, item, prix, port_paye, cons))
         return cur.lastrowid
     a1 = poser("111", 100, None)              # O1 : 2 cartes -> 6,25 chacune
-    a2 = poser("112", 50, None)
-    a3 = poser("113", 25, 3.0)                # O2 : montant fixe de l'envoi auto (3 $ sous 30 $) -> remplace par 7 $
-    a4 = poser("114", 80, 0)                  # O4 : 0 tape a la main -> reste
+    a2 = poser("112", 50, 0)                  # (0 tape avant la connexion : remplace)
+    a3 = poser("113", 25, 3.0)                # O2 : montant fixe de l'envoi auto -> remplace par 7 $
+    a4 = poser("114", 80, 2.5)                # O4 : 2,50 tape a la main -> remplace par le vrai 9 $
     a5 = poser("115", 60, None)               # O3 : rembourse en entier (net 0) -> rien
+    a6 = poser("116", 40, 1.0)                # pas d'etiquette eBay (timbre) -> reste 1 $, libre
+    a7 = poser("117", 40, 4.0, cons=1)        # consignation -> pas touchee
     c.commit()
     c.close()
-    api.reglages_sauver({"port_auto": {"seuil": 30, "montant": 3}})
     lignes = [{"transaction_id": "api:O1:L1", "item_number": "111"}, {"transaction_id": "api:O1:L2", "item_number": "112"},
               {"transaction_id": "api:O2:L1", "item_number": "113"}, {"transaction_id": "api:O4:L1", "item_number": "114"},
-              {"transaction_id": "api:O3:L1", "item_number": "115"}]
-    et4 = et + [{"commande": "O4", "montant": 9.0}, {"commande": "O3", "montant": 4.0}]
+              {"transaction_id": "api:O3:L1", "item_number": "115"}, {"transaction_id": "api:O7:L1", "item_number": "117"}]
+    et4 = et + [{"commande": "O4", "montant": 9.0}, {"commande": "O3", "montant": 4.0}, {"commande": "O7", "montant": 5.0}]
     n = api._maj_etiquettes(et4, lignes)
-    assert n == 3, n
-    c = api._db()
-    val = {i: (pp, pr) for i, pp, pr in c.execute("SELECT id, port_paye, profit FROM cartes")}
-    c.close()
-    assert val[a1] == (6.25, 63.75) and val[a2] == (6.25, 13.75), val    # 100 - 10 - 6,25 - 20
-    assert val[a3][0] == 7.0 and val[a4][0] == 0 and val[a5][0] is None, val
+    assert n == 4, n
+    lire = lambda: {i: (pp, pe, pr) for i, pp, pe, pr in api._db().execute("SELECT id, port_paye, port_ebay, profit FROM cartes")}
+    val = lire()
+    assert val[a1][:2] == (6.25, 6.25) and val[a1][2] == 63.75 and val[a2][:2] == (6.25, 6.25), val   # 100 - 10 - 6,25 - 20
+    assert val[a3][:2] == (7.0, 7.0) and val[a4][:2] == (9.0, 9.0), val
+    assert val[a5][:2] == (None, None) and val[a6][:2] == (1.0, None) and val[a7][:2] == (4.0, None), val
     # une 2e synchro ne change rien
     assert api._maj_etiquettes(et4, lignes) == 0
+    # verrouille : la fiche ne change plus l'envoi (le cout, oui)
+    assert api.carte_sauver({"id": a4, "port_paye": 1.0, "cout": 30})["ok"]
+    assert lire()[a4][:2] == (9.0, 9.0)
+    assert api.carte_sauver({"id": a6, "port_paye": 2.0})["ok"] and lire()[a6][0] == 2.0               # sans etiquette : libre
+    # l'etiquette remboursee en entier plus tard : la case se deverrouille
+    assert api._maj_etiquettes(et4 + [{"commande": "O4", "montant": -9.0}], lignes) == 1
+    assert lire()[a4][:2] == (0, None)
 
 # --- 3. l'abonnement aux alertes -------------------------------------------------------------------------------------
 cle = ebay_compte.cle_notifications()

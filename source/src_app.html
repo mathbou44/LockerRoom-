@@ -5206,6 +5206,8 @@ html.tel-large .ecran.acc.acc-ft-mode > .acc-news2{order:9}
 .fvd-calc{display:flex; flex-direction:column; border-radius:16px; background:var(--carte); border:1px solid var(--ligne); padding:6px 14px}
 .fvd-l{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--ligne); font-size:15px; color:var(--doux)}
 .fvd-l b{font:700 20px var(--f-cond); color:var(--texte)} .fvd-l small{font-size:12px}
+.fvd-lock .champ:disabled{opacity:1; background:transparent; border-color:transparent; color:var(--pale); -webkit-text-fill-color:var(--pale)}
+.fvd-lock > span:first-child{display:flex; flex-direction:column; gap:2px} .fvd-lock small{display:inline-flex; align-items:center; gap:4px; font-size:12px; color:var(--pale)} .fvd-lock small svg{width:11px; height:11px}
 .fvd-c{display:flex; align-items:center; gap:6px; color:var(--texte); font:700 18px var(--f-cond)} .fvd-c .champ{width:110px; height:36px; text-align:right; font:700 18px var(--f-cond); padding:0 10px}
 .fvd-tot{border-bottom:0; color:var(--texte); font-weight:700} .fvd-tot b{font-size:28px} .fvd-tot b.vert{color:var(--vert)} .fvd-tot b.rouge{color:var(--rouge)}
 .fvd-av{font-size:13.5px; color:var(--or); margin-top:-4px}
@@ -9768,6 +9770,7 @@ async function configurerRadar(o){
 const vignette = (photo, titre) => photo ? `<img class="vig" src="${esc(photoNet(photo))}" alt="" loading="lazy">`
   : `<span class="ecusson">${esc(String(titreCourt(titre) || '?').split(/\s+/).slice(0, 2).map(m => m[0] || '').join('').toUpperCase())}</span>`;
 // 24 oct 2026 - une tuile = une carte avec sa grande image (valeur, deals, vendues, comps)
+const SVG_CADENAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';   // 2 dec 2026 : envoi verrouille (etiquette eBay)
 const SVG_CARTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 17h5"/></svg>';
 function tuileCarte(x, o={}){
   const img = `<div class="img">${SVG_CARTE}${x.photo ? `<img src="${esc(photoNet(x.photo))}" alt="" loading="lazy" decoding="async" data-oe="rm">` : ''}</div>`;
@@ -21758,6 +21761,7 @@ function feuilleVendue(c){
   const pv = nb(c.prix_vendu) || 0, pc = nb(c.port_charge) || 0;
   const frais = nb(c.frais) != null ? nb(c.frais) : Math.round(((pv + pc) * fp + (pv ? ff : 0)) * 100) / 100;
   const estime = nb(c.frais) == null;
+  const lockPort = nb(c.port_ebay) != null;
   const ligne = (lib, v, cl, id) => `<div class="fvd-l ${cl || ''}"><span>${lib}</span><b ${id ? `id="${id}"` : ''}>${v}</b></div>`;
   const mt = (v, signe) => (signe < 0 ? '− ' : signe > 0 ? '+ ' : '') + argent(Math.abs(v), 2);
   ouvrirFeuille(`<div class="fvd">
@@ -21767,11 +21771,12 @@ function feuilleVendue(c){
       ${ligne(tt('Prix de vente', 'Sale price'), argent(pv, 2))}
       ${pc ? ligne(tt('Port payé par l’acheteur', 'Shipping paid by buyer'), mt(pc, 1)) : ''}
       ${ligne(tt('Frais eBay', 'eBay fees') + (estime ? ` <small>${tt('(estimés)', '(estimated)')}</small>` : ''), mt(frais, -1))}
-      <label class="fvd-l fvd-in"><span>${tt('Envoi que tu as payé', 'Shipping you paid')}</span><span class="fvd-c">− <input class="champ" id="fvd-port" type="number" inputmode="decimal" step="0.01" value="${dev2(c.port_paye)}" placeholder="0"></span></label>
+      ${''/* 2 dec 2026 (Mathieu : « quand la carte est associee avec le cout de son envoi, ca devrait etre barre et gris ») : l'etiquette achetee sur eBay remplit la case et la verrouille */}
+      <label class="fvd-l fvd-in${lockPort ? ' fvd-lock' : ''}"><span>${tt('Envoi que tu as payé', 'Shipping you paid')}${lockPort ? `<small>${SVG_CADENAS}${tt('Étiquette eBay', 'eBay label')}</small>` : ''}</span><span class="fvd-c">− <input class="champ" id="fvd-port" type="number" inputmode="decimal" step="0.01" value="${dev2(lockPort ? c.port_ebay : c.port_paye)}" placeholder="0"${lockPort ? ' disabled' : ''}></span></label>
       <label class="fvd-l fvd-in"><span>${tt('Ton coût (taxes et port inclus)', 'Your cost (tax & shipping incl.)')}</span><span class="fvd-c">− <input class="champ" id="c-cout" type="number" inputmode="decimal" step="0.01" value="${dev2(c.cout)}" placeholder="0"></span></label>
       ${ligne('Profit', '—', 'fvd-tot', 'fvd-p')}
     </div>
-    ${pc && !nb(c.port_paye) ? `<div class="sous fvd-av">${tt('L’acheteur a payé ', 'The buyer paid ')}${argent(pc, 2)}${tt(' de port : entre ce que l’envoi t’a coûté, sinon ce montant compte comme du profit.', ' for shipping: enter what shipping cost you, otherwise it counts as profit.')} <button class="lien-t" id="fvd-pa">${tt('Toujours le même envoi ?', 'Always the same shipping?')}</button></div>` : ''}
+    ${pc && !lockPort && !nb(c.port_paye) ? `<div class="sous fvd-av">${tt('L’acheteur a payé ', 'The buyer paid ')}${argent(pc, 2)}${tt(' de port : entre ce que l’envoi t’a coûté, sinon ce montant compte comme du profit.', ' for shipping: enter what shipping cost you, otherwise it counts as profit.')}${(c.canal || 'eBay') === 'eBay' ? tt(' Une étiquette achetée sur eBay se remplit seule à la synchro.', ' A label bought on eBay fills in by itself at the next sync.') : ''} <button class="lien-t" id="fvd-pa">${tt('Toujours le même envoi ?', 'Always the same shipping?')}</button></div>` : ''}
     <div id="c-achat" class="fc-achat"></div>
     <div class="fvd-act"><button class="btn" id="fvd-ok">${tt('Enregistrer', 'Save')}</button><button class="lien-doux" id="fvd-tout">${tt('Modifier la fiche', 'Edit the listing')} ›</button></div>
     <button class="lien-doux fvd-ann" id="fvd-ann">${tt('Pas vendue (l’acheteur n’a pas payé)', 'Not sold (buyer didn’t pay)')}</button></div>`);
@@ -21787,7 +21792,7 @@ function feuilleVendue(c){
   ci.oninput = maj; cp.oninput = maj; maj();
   const zp = $('#fc-ph-z'); if (zp) zp.onclick = () => { vibrer(); galeriePhotos(photosCarte(c), 0, {brut: true}); };
   $('#fvd-ok').onclick = async () => { const v = nb(ci.value), po = nb(cp.value);
-    if (await essai(API.carte_sauver({id: c.id, cout: v == null ? null : versCAD(v), port_paye: po == null ? 0 : versCAD(po)}), tt('Enregistré · profit recalculé', 'Saved · profit recalculated'))) { fermerFeuille(); chargerInventaire(); } };
+    if (await essai(API.carte_sauver(Object.assign({id: c.id, cout: v == null ? null : versCAD(v)}, lockPort ? {} : {port_paye: po == null ? 0 : versCAD(po)})), tt('Enregistré · profit recalculé', 'Saved · profit recalculated'))) { fermerFeuille(); chargerInventaire(); } };
   $('#fvd-tout').onclick = () => { vibrer(); fermerFeuille(); setTimeout(() => feuilleCarte(Object.assign({}, c, {_complet: true})), 220); };
   if (c.id) achatCarte(c);
 }
@@ -26033,7 +26038,7 @@ async function rendreBlocEbay(){
     z.innerHTML = `<div class="r-titre">Compte eBay</div>
       <div class="r-statut"><span class="pt vert"></span><span class="t"><b>Connecté${s.compte ? ' · ' + esc(s.compte) : ''}</b>
         <span>${s.derniere_synchro ? 'Synchronisé ' + esc(ilYa(s.derniere_synchro)) : 'Pas encore synchronisé'}${b.annonces != null ? ` · ${b.annonces} annonces` : ''} · toutes les heures</span></span></div>
-      ${s.ecriture ? '' : `<div class="r-alerte">Reconnecte eBay pour mettre en vente et changer tes prix depuis l'app.</div>`}
+      ${s.ecriture && s.finances ? '' : `<div class="r-alerte">${s.ecriture ? tt('Reconnecte eBay (Déconnecter, puis te reconnecter) pour que l’envoi de chaque vente se remplisse seul.', 'Reconnect eBay (disconnect, then sign in again) so each sale’s shipping fills in by itself.') : tt('Reconnecte eBay pour mettre en vente et changer tes prix depuis l’app.', 'Reconnect eBay to list and change your prices from the app.')}</div>`}
       <div class="boutons"><button class="btn" id="e-sync">Synchroniser maintenant</button></div>
       <button class="r-lien" id="e-deco">Déconnecter eBay</button>`;
     if (zAv) zAv.innerHTML = `${envSeg ? '<div class="r-sous">Environnement eBay</div>' + envSeg : ''}<div class="r-note" id="e-appels"></div>${blocTest}${s.multi ? '' : avis}`;

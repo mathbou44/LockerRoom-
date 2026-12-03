@@ -206,7 +206,8 @@ def _connecter(chemin=None):
                      ("a_finir_le", "TEXT"), ("valeur_annonces", "REAL"), ("valeur_annonces_n", "INTEGER"),
                      ("valeur_annonces_le", "TEXT"), ("coins_json", "TEXT"), ("photo_ebay_le", "TEXT"),
                      # 20 nov 2026 : l'analyse de prix par les comps (ventes reelles de la meme carte), a part de la valeur
-                     ("comps_valeur", "REAL"), ("comps_n", "INTEGER"), ("comps_sure", "INTEGER"), ("comps_le", "TEXT"), ("comps_haut", "REAL")):         # 9 nov 2026 : repere prix sans vente (annonces pareilles - 10 %)         # 9 nov 2026 : preparee pour la vente, pas encore sur eBay (onglet « A finir »)            # 1er nov 2026 - l'etat estime (pre-gradation)   # 31 oct 2026 - vues des annonces
+                     ("comps_valeur", "REAL"), ("comps_n", "INTEGER"), ("comps_sure", "INTEGER"), ("comps_le", "TEXT"), ("comps_haut", "REAL"),
+                     ("port_ebay", "REAL")):           # 2 dec 2026 : le cout de l'etiquette d'envoi lu chez eBay (verrouille l'envoi paye)         # 9 nov 2026 : repere prix sans vente (annonces pareilles - 10 %)         # 9 nov 2026 : preparee pour la vente, pas encore sur eBay (onglet « A finir »)            # 1er nov 2026 - l'etat estime (pre-gradation)   # 31 oct 2026 - vues des annonces
         if col not in cols:
             c.execute(f"ALTER TABLE cartes ADD COLUMN {col} {typ}")
     # 1er nov 2026 - soumissions : les colonnes ajoutees apres coup
@@ -4896,6 +4897,8 @@ class Api:
             try:
                 if d.get("id"):
                     cid = d.pop("id")
+                    if "port_paye" in d and (c.execute("SELECT port_ebay FROM cartes WHERE id=?", (cid,)).fetchone() or [None])[0] is not None:
+                        d.pop("port_paye")           # 2 dec 2026 : l'envoi vient de l'etiquette eBay : verrouille
                     if d:
                         if "item_number" in d:       # 4 nov 2026 : une NOUVELLE annonce n'a pas encore ete vue chez eBay
                             c.execute("UPDATE cartes SET vu_actif_le=NULL WHERE id=? AND COALESCE(item_number,'')<>?",
@@ -8273,16 +8276,12 @@ class Api:
         return {"ok": True, **bilan}
 
     def _maj_etiquettes(self, etiquettes, lignes_commandes):
-        """2 dec 2026 (Mathieu : « oui go » ; il voulait que l'app connaisse seule ce que l'envoi lui a coute) : le cout de
-        chaque etiquette d'envoi achetee sur eBay va dans « Livraison que tu as payee » de la carte vendue de cette commande
-        (partage egal si la commande a plusieurs cartes), puis le profit est refait. Comme l'envoi automatique (24 nov) : seulement
-        une case VIDE (un montant tape a la main, meme 0, reste) ; le vrai cout remplace aussi le montant fixe de l'envoi
-        automatique (meme montant, vente sous le seuil). Ventes eBay hors consignation. Retourne le nombre de cartes mises a jour."""
-        pa = self.reglages_lire().get("port_auto") or {}
-        try:
-            seuil, fixe = float(pa.get("seuil") or 0), float(pa.get("montant") or 0)
-        except (TypeError, ValueError, AttributeError):
-            seuil, fixe = 0, 0
+        """2 dec 2026 (Mathieu : « aussitot que la connexion est faite, elle override ce que la personne ecrit puis elle met
+        exactement la vraie chose » ; la case doit etre « barree et grise ») : le cout de l'etiquette d'envoi achetee sur eBay
+        EST l'envoi paye de la vente : il remplace tout montant (tape a la main ou envoi automatique), il est garde dans
+        port_ebay (la case se verrouille dans l'app ; carte_sauver ne le change plus) et le profit est refait. Commande de
+        plusieurs cartes : partage egal. Etiquette remboursee en entier : la case se deverrouille. Une vente sans etiquette
+        eBay (timbre, vieille vente, PayPal) reste libre. Ventes eBay hors consignation. -> nombre de cartes changees."""
         par_cmd = {}
         for v in lignes_commandes or []:
             m = re.match(r"api:([^:]+):", str(v.get("transaction_id") or ""))
@@ -8297,14 +8296,20 @@ class Api:
             try:
                 for cmd, montant in total.items():
                     items = par_cmd.get(cmd)
-                    if not items or montant <= 0:
+                    if not items:
                         continue
-                    part = round(montant / len(items), 2)
+                    part = round(montant / len(items), 2) if montant > 0 else None
                     for it in items:
-                        for (cid,) in c.execute("SELECT id FROM cartes WHERE item_number=? AND statut='Vendue' AND COALESCE(canal,'eBay')='eBay' "
-                                                "AND consignataire_id IS NULL AND (port_paye IS NULL OR (? > 0 AND ABS(port_paye - ?) < 0.005 "
-                                                "AND COALESCE(prix_vendu,0) < ?))", (it, fixe, fixe, seuil)).fetchall():
-                            c.execute("UPDATE cartes SET port_paye=? WHERE id=?", (part, cid))
+                        for cid, pe in c.execute("SELECT id, port_ebay FROM cartes WHERE item_number=? AND statut='Vendue' "
+                                                 "AND COALESCE(canal,'eBay')='eBay' AND consignataire_id IS NULL", (it,)).fetchall():
+                            if part is None:
+                                if pe is None:
+                                    continue
+                                c.execute("UPDATE cartes SET port_ebay=NULL, port_paye=0 WHERE id=?", (cid,))
+                            elif pe is not None and abs(pe - part) < 0.005:
+                                continue
+                            else:
+                                c.execute("UPDATE cartes SET port_ebay=?, port_paye=? WHERE id=?", (part, part, cid))
                             self._profit_juste(c, cid)
                             faits += 1
                 c.commit()
