@@ -179,7 +179,28 @@ def nb_comptes():
         return 0
 
 
-def html_bandeau(d=None, comptes=None):
+def _site():
+    """4 dec 2026 : les notes donnees sur slabcoach.com (avis_site.py) ; {} si rien ou erreur."""
+    try:
+        import avis_site
+        return avis_site.lire()
+    except Exception:
+        return {"avis": {}}
+
+
+def _bloc_site(site):
+    """« ★ 4,9 · 12 notes sur slabcoach.com » (a partir de avis_site.MIN_NOTES vrais comptes), sinon vide."""
+    try:
+        import avis_site
+        r = avis_site.resume(site)
+        if r["nb"] >= avis_site.MIN_NOTES and r["moyenne"]:
+            return float(r["moyenne"]), int(r["nb"])
+    except Exception:
+        pass
+    return None
+
+
+def html_bandeau(d=None, comptes=None, site=None):
     """La petite ligne sous les boutons du haut : « ★ 4,8 · 63 notes sur l'App Store · 1 200 collectionneurs ». Vide sinon."""
     d = d if d is not None else donnees()
     n = d.get("notes") or {}
@@ -189,6 +210,11 @@ def html_bandeau(d=None, comptes=None):
         morceaux.append(f'<a class="av-b" href="{LIEN_APP}" target="_blank" rel="noopener"><span class="av-et">★</span> '
                         f'<b><span class="fr">{_mfr(m)}</span><span class="en">{m}</span></b> '
                         f'<span class="fr">· {_nfr(nb)} notes sur l’App Store</span><span class="en">· {nb:,} ratings on the App Store</span></a>')
+    bs = _bloc_site(_site() if site is None else site)
+    if bs:
+        m, nb = bs
+        morceaux.append(f'<span class="av-b"><span class="av-et">★</span> <b><span class="fr">{_mfr(m)}</span><span class="en">{m}</span></b> '
+                        f'<span class="fr">· {_nfr(nb)} notes sur slabcoach.com</span><span class="en">· {nb:,} ratings on slabcoach.com</span></span>')
     c = nb_comptes() if comptes is None else comptes
     if c >= MIN_COMPTES:
         arr = (c // 50) * 50 if c < 1000 else (c // 100) * 100
@@ -197,10 +223,23 @@ def html_bandeau(d=None, comptes=None):
     return f'<div class="av-ligne">{"".join(morceaux)}</div>' if morceaux else ""
 
 
-def html_section(d=None):
-    """Le diaporama des bons commentaires (defilement doux en CSS, pause au survol ; immobile si l'appareil le demande)."""
+def _signature(a):
+    if a.get("source") == "site":
+        return '<span class="fr">Collectionneur · slabcoach.com</span><span class="en">Collector · slabcoach.com</span>'
+    return f'{html.escape(_court(a.get("auteur"), 30))} · App Store'
+
+
+def html_section(d=None, site=None):
+    """Le diaporama des bons commentaires (defilement doux en CSS, pause au survol ; immobile si l'appareil le demande).
+    4 dec 2026 : avec les commentaires approuves de slabcoach.com, chacun marque de sa source (jamais melanges en silence)."""
     d = d if d is not None else donnees()
-    l = bons_avis(d)
+    site = _site() if site is None else site
+    try:
+        import avis_site
+        du_site = avis_site.bons_avis(site)
+    except Exception:
+        du_site = []
+    l = sorted(bons_avis(d) + du_site, key=lambda a: a.get("date") or "", reverse=True)[:16]
     if len(l) < MIN_AVIS:
         return ""
     n = d.get("notes") or {}
@@ -208,20 +247,27 @@ def html_section(d=None):
     if (n.get("nb") or 0) >= MIN_NOTES and n.get("moyenne"):
         m = float(n["moyenne"])
         tete = (f'<p class="av-moy"><b><span class="fr">{_mfr(m)}</span><span class="en">{m:.1f}</span></b> {_etoiles(round(m))} '
-                f'<span class="fr">{_nfr(n["nb"])} notes</span><span class="en">{int(n["nb"]):,} ratings</span></p>')
+                f'<span class="fr">{_nfr(n["nb"])} notes sur l’App Store</span><span class="en">{int(n["nb"]):,} ratings on the App Store</span></p>')
+    bs = _bloc_site(site)
+    if bs:
+        m, nb = bs
+        tete += (f'<p class="av-moy"><b><span class="fr">{_mfr(m)}</span><span class="en">{m:.1f}</span></b> {_etoiles(round(m))} '
+                 f'<span class="fr">{_nfr(nb)} notes sur slabcoach.com</span><span class="en">{nb:,} ratings on slabcoach.com</span></p>')
     cartes = "".join(
         f'<figure class="av-c">{_etoiles(a["note"])}'
         f'{"<b>" + html.escape(_court(a.get("titre"), 70)) + "</b>" if a.get("titre") else ""}'
         f'<blockquote>{html.escape(_court(a.get("texte")))}</blockquote>'
-        f'<figcaption>{html.escape(_court(a.get("auteur"), 30))} · App Store</figcaption></figure>' for a in l)
+        f'<figcaption>{_signature(a)}</figcaption></figure>' for a in l)
     piste = cartes + cartes.replace('<figure class="av-c">', '<figure class="av-c" aria-hidden="true">')   # 2 fois : la boucle sans saut
     duree = max(30, 7 * len(l))
     return (f'<section id="avis"><div class="conteneur">'
             f'<p class="kicker holo-t"><span class="fr">Ils en parlent</span><span class="en">What collectors say</span></p>'
             f'<h2><span class="fr">Les collectionneurs nous donnent leur note.</span><span class="en">Collectors rate us.</span></h2>{tete}'
             f'<div class="av-fen"><div class="av-piste" style="--av-d:{duree}s">{piste}</div></div>'
-            f'<p class="note"><span class="fr">Vrais avis de l’App Store, mis à jour tout seuls.</span><span class="en">Real App Store reviews, updated automatically.</span> '
-            f'<a href="{LIEN_APP}" target="_blank" rel="noopener"><span class="fr">Tous les avis</span><span class="en">All reviews</span> →</a></p>'
+            + (f'<p class="note"><span class="fr">Vrais avis de l’App Store et de slabcoach.com.</span><span class="en">Real reviews from the App Store and slabcoach.com.</span> '
+               if du_site else
+               f'<p class="note"><span class="fr">Vrais avis de l’App Store, mis à jour tout seuls.</span><span class="en">Real App Store reviews, updated automatically.</span> ')
+            + f'<a href="{LIEN_APP}" target="_blank" rel="noopener"><span class="fr">Tous les avis</span><span class="en">All reviews</span> →</a></p>'
             f'</div></section>')
 
 
@@ -246,6 +292,37 @@ CSS = """<style>
 @media (prefers-reduced-motion:reduce){.av-piste{animation:none} .av-fen{overflow-x:auto}}
 @media (max-width:600px){.av-c{width:250px}}
 </style>"""
+
+
+# 4 dec 2026 (Mathieu : « avons-nous une mention sur le site que l'on a une app, et le lien ? » : non, aucune) : l'app iPhone
+# partout sur le site, seulement quand Apple renvoie sa fiche (publiee) : la banniere de Safari sur iPhone (balise
+# apple-itunes-app), un lien sous le bouton du haut de l'accueil, un bouton dans le bas de chaque page, et le pied de page.
+# Le badge officiel d'Apple « Télécharger dans l'App Store » / « Download on the App Store » (SVG tire de
+# toolbox.marketingtools.apple.com pour l'app 6827726629, jamais modifie : ui/badge_app_store_fr.svg et _en.svg), au moins
+# 40 px de haut, avec un espace libre autour (directives d'Apple). Le pied de page garde un lien texte.
+def _badge(h, marge):
+    return (f'<a class="badge-app" href="{LIEN_APP}" target="_blank" rel="noopener" '
+            f'style="display:inline-block;line-height:0;margin:{marge}" aria-label="App Store">'
+            f'<img class="fr" src="/badge_app_store_fr.svg" alt="Télécharger dans l’App Store" height="{h}" style="height:{h}px;width:auto">'
+            f'<img class="en" src="/badge_app_store_en.svg" alt="Download on the App Store" height="{h}" style="height:{h}px;width:auto"></a>')
+
+
+APP_IOS = {
+    "{{APP_IOS_META}}": f'<meta name="apple-itunes-app" content="app-id={APP_ID}">',
+    "{{APP_IOS_HERO}}": f'<p class="hero-app" style="margin:14px 0 0">{_badge(44, "0")}</p>',
+    "{{APP_IOS_BTN}}": _badge(48, "0 0 0 4px"),
+    "{{APP_IOS_PIED}}": f'<a href="{LIEN_APP}" target="_blank" rel="noopener"><span class="fr">App iPhone</span><span class="en">iPhone app</span></a>',
+}
+
+
+def injecter_app(page_html):
+    try:
+        publiee = en_ligne()
+    except Exception:
+        publiee = False
+    for k, v in APP_IOS.items():
+        page_html = page_html.replace(k, v if publiee else "")
+    return page_html
 
 
 def injecter(page_html, contenu_html):

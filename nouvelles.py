@@ -21,11 +21,10 @@ import threading
 import time
 import unicodedata
 import urllib.parse
-import xml.etree.ElementTree as ET
-try:                                         # 9 nov 2026 (Aikido) : XML lu avec defusedxml (pas d'entites ni de bombes XML)
-    from defusedxml.ElementTree import fromstring as _xml_sur
-except ImportError:                          # pragma: no cover
-    _xml_sur = ET.fromstring
+# 4 dec 2026 (Aikido « blacklisted XML parsing function ») : tout le XML passe par defusedxml (pas d'entites ni de
+# bombes XML), sans repli sur xml.etree : un avis SOAP d'eBay arrive sur une adresse publique.
+import defusedxml.ElementTree as ET
+_xml_sur = ET.fromstring
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 

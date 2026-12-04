@@ -60,26 +60,58 @@ def _date(s):
         return None
 
 
+def _quand(v):
+    """Une date de Stripe/Apple (secondes), ou ISO -> ISO (minutes) ; None si illisible."""
+    if v in (None, "", 0):
+        return None
+    try:
+        if isinstance(v, (int, float)) or str(v).isdigit():
+            x = float(v)
+            return datetime.fromtimestamp(x / 1000 if x > 1e11 else x).isoformat(timespec="minutes")
+        d = datetime.fromisoformat(str(v)[:19])
+        return d.isoformat(timespec="minutes")
+    except (ValueError, OverflowError, OSError, TypeError):
+        return None
+
+
 def abonnes():
+    """4 dec 2026 (Mathieu : « le nom, la date a laquelle il s'est abonne, s'il est encore abonne, son abonnement, les
+    metriques les plus utilisees ; robuste, simple et efficace »). Chaque compte, et les chiffres du haut calcules sur les
+    VRAIS comptes seulement (jamais l'admin, la demo, le sandbox ni un ancien compte relie)."""
     import comptes
     import forfaits
     import paiements
     maint = datetime.now()
+    il_y_a = lambda j: maint - timedelta(days=j)
     out = []
     for cid in comptes.lister():
-        info = comptes.info(cid) or {}
-        e = forfaits.etat(cid)
-        statut = "pro" if e.get("payant") else "offert" if e.get("offert") else "essai" if e.get("essai") else "gratuit"
-        vu = _date(info.get("vu_le"))
+        try:
+            info = comptes.info(cid) or {}
+            e = forfaits.etat(cid)
+        except Exception:
+            continue
         rv = info.get("renvoi")
-        out.append({"id": cid, "username": info.get("username") or "?", "env": info.get("env"), "statut": statut,
+        payant = bool(e.get("payant"))
+        st_src = str(info.get("forfait_statut") or "")
+        ancien = (not payant) and (bool(info.get("payant_premier_le")) or st_src in ("canceled", "expired", "revoked", "unpaid", "incomplete_expired"))
+        statut = "pro" if payant else "offert" if e.get("offert") else "essai" if e.get("essai") else "parti" if ancien else "gratuit"
+        vu = _date(info.get("vu_le"))
+        admin_ = est_compte_admin(cid)
+        test = bool(admin_ or info.get("demo") or info.get("env") == "sandbox" or rv or info.get("apple_env") == "Sandbox")
+        source = info.get("forfait_source") if (payant or ancien) else None
+        abonne_le = _quand(info.get("forfait_debut")) or _quand(info.get("payant_premier_le"))
+        out.append({"id": cid, "username": info.get("username") or "?", "courriel": info.get("courriel") or None,
+                    "env": info.get("env"), "statut": statut, "test": test,
                     "relie_a": ((comptes.info(comptes.resoudre(cid)) or {}).get("username") or "?") if rv else None,
-                    "admin": est_compte_admin(cid), "connexion": info.get("env"),
+                    "admin": admin_, "connexion": info.get("env"),
                     "cree_le": info.get("cree_le"), "vu_le": info.get("vu_le"),
-                    "actif_7j": bool(vu and maint - vu < timedelta(days=7)),
-                    "jours_essai": e.get("jours_restants") if e.get("essai") else None,
-                    "pro_offert": info.get("pro_offert"), "forfait_fin": info.get("forfait_fin"),
-                    "annule": bool(info.get("forfait_annule")), "forfait_statut": info.get("forfait_statut"),
+                    "actif_7j": bool(vu and maint - vu < timedelta(days=7)), "actif_30j": bool(vu and maint - vu < timedelta(days=30)),
+                    "jours_essai": e.get("jours_restants") if e.get("essai") else None, "essai_fin": e.get("essai_fin"),
+                    "pro_offert": info.get("pro_offert"),
+                    "source": source, "plan": (info.get("forfait_plan") or "mensuel") if source else None,
+                    "abonne_le": abonne_le, "forfait_fin": _quand(info.get("forfait_fin")),
+                    "annule": bool(info.get("forfait_annule")) and payant, "forfait_statut": st_src or None,
+                    "journal": (info.get("forfait_journal") or [])[-12:],
                     "stripe": bool(info.get("stripe_client")),
                     "stripe_url": ("https://dashboard.stripe.com/" + ("test/" if paiements.mode() == "test" else "") +
                                    "customers/" + str(info["stripe_client"])) if info.get("stripe_client") else None})
@@ -89,15 +121,37 @@ def abonnes():
         prix = paiements.prix_affiche()
     except Exception:
         pass
+    vrais = [x for x in out if not x["test"]]
     n = lambda st: sum(1 for x in out if x["statut"] == st)
-    nouveaux = sum(1 for x in out if (_date(x["cree_le"]) or datetime.min) > maint - timedelta(days=7))
+    nv = lambda st: sum(1 for x in vrais if x["statut"] == st)
+    apres = lambda x, k, j: (_date(x.get(k)) or datetime.min) > il_y_a(j)
+    nouveaux = sum(1 for x in out if apres(x, "cree_le", 7))
     mensuel = None
+    pro_v = nv("pro")
     if prix:                                    # revenu mensuel estime : abonnes payants x prix (annuel / 12)
-        mensuel = round(n("pro") * prix["montant"] / (12 if prix.get("intervalle") == "year" else 1), 2)
+        mensuel = round(pro_v * prix["montant"] / (12 if prix.get("intervalle") == "year" else 1), 2)
+    # conversion : parmi les vrais comptes dont l'essai est fini (ou qui ont paye), la part qui a paye au moins une fois
+    fin_essai = [x for x in vrais if x["statut"] in ("pro", "parti") or (x["statut"] in ("gratuit", "offert") and
+                 (_date(x.get("cree_le")) or maint) < il_y_a(forfaits.ESSAI_JOURS))]
+    payes = [x for x in fin_essai if x["statut"] in ("pro", "parti")]
+    partis_30j = sum(1 for x in vrais if x["statut"] == "parti" and any(
+        (j.get("a") in ("gratuit", None) and (j.get("de") in ("pro", "platine"))) and (_date(j.get("le")) or datetime.min) > il_y_a(30)
+        for j in x["journal"]))
+    stats = {"payants": pro_v, "payants_apple": sum(1 for x in vrais if x["statut"] == "pro" and x["source"] == "apple"),
+             "payants_site": sum(1 for x in vrais if x["statut"] == "pro" and x["source"] == "stripe"),
+             "nouveaux_payants_7j": sum(1 for x in vrais if x["statut"] == "pro" and apres(x, "abonne_le", 7)),
+             "nouveaux_payants_30j": sum(1 for x in vrais if x["statut"] == "pro" and apres(x, "abonne_le", 30)),
+             "essais": nv("essai"), "essais_finissent_3j": sum(1 for x in vrais if x["statut"] == "essai" and (x["jours_essai"] or 0) <= 3),
+             "conversion_pct": round(100 * len(payes) / len(fin_essai)) if fin_essai else None, "conversion_base": len(fin_essai),
+             "annulations_prevues": sum(1 for x in vrais if x["annule"]), "partis": nv("parti"), "partis_30j": partis_30j,
+             "inscrits": len(vrais), "inscrits_7j": sum(1 for x in vrais if apres(x, "cree_le", 7)),
+             "inscrits_30j": sum(1 for x in vrais if apres(x, "cree_le", 30)),
+             "actifs_7j": sum(1 for x in vrais if x["actif_7j"]), "actifs_30j": sum(1 for x in vrais if x["actif_30j"]),
+             "revenu_mensuel": mensuel}
     return {"comptes": out, "total": len(out), "pro": n("pro"), "offert": n("offert"), "essai": n("essai"),
-            "gratuit": n("gratuit"), "actifs_7j": sum(1 for x in out if x["actif_7j"]), "nouveaux_7j": nouveaux,
+            "gratuit": n("gratuit"), "parti": n("parti"), "actifs_7j": sum(1 for x in out if x["actif_7j"]), "nouveaux_7j": nouveaux,
             "revenu_mensuel": mensuel, "devise": (prix or {}).get("devise") or "CAD", "prix": prix,
-            "stripe_mode": paiements.mode() or None}
+            "stripe_mode": paiements.mode() or None, "stats": stats}
 
 
 def _admins():

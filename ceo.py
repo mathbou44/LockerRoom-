@@ -639,7 +639,7 @@ def tableau(api):
         d1 = d0 + timedelta(days=7)
         n = sum(1 for c in cpts if c.get("cree_le") and d0.isoformat() <= str(c["cree_le"])[:10] < d1.isoformat())
         sem.append({"semaine": d0.isoformat(), "n": n})
-    essais_finis = sum(1 for c in cpts if c["statut"] in ("pro", "gratuit"))
+    essais_finis = sum(1 for c in cpts if c["statut"] in ("pro", "gratuit", "parti"))
     conv = round(100 * a["pro"] / essais_finis, 1) if essais_finis else None
     annules = sum(1 for c in cpts if c.get("annule"))
     apple = sum(1 for c in cpts if c["statut"] == "pro" and not c.get("stripe"))

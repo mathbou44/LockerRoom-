@@ -169,7 +169,10 @@ def champs_transaction(tx, maintenant=None):
     actif = bool(fin and fin > m and not revoque)
     return {"forfait": "pro" if actif else "gratuit", "forfait_source": "apple",
             "forfait_statut": "active" if actif else ("revoked" if revoque else "expired"),
-            "forfait_fin": fin, "apple_tx_orig": str(tx.get("originalTransactionId") or ""), "apple_env": env}
+            "forfait_fin": fin, "apple_tx_orig": str(tx.get("originalTransactionId") or ""), "apple_env": env,
+            # 4 dec 2026 : la date du 1er achat (pour Admin > Abonnes : « abonne depuis ») et le forfait (un seul : mensuel)
+            **({"forfait_debut": int(tx["originalPurchaseDate"] / 1000)} if isinstance(tx.get("originalPurchaseDate"), (int, float)) else {}),
+            "forfait_plan": "annuel" if "annuel" in str(tx.get("productId") or "") else "mensuel"}
 
 
 def _relier(cid, champs, comptes):

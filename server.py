@@ -298,7 +298,7 @@ app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024        # 5 nov 2026 : photos
 #        # 23 oct 2026 - 2 photos ; 3 nov 2026 : + rasantes et 8 gros plans des coins
 # pages qui restent publiques : break partage, retour et avis eBay, pages legales, icones
 _PUBLIQUES = ("/b/", "/api/b/", "/api/ebay_retour", "/ebay/suppression-compte", "/ebay/notifications/", "/confidentialite", "/conditions",
-              "/support", "/securite", "/security", "/x/", "/tarifs", "/pricing", "/a-propos", "/about", "/hockey", "/vs/", "/preuve", "/proof", "/slabiq", "/langue", "/robots.txt", "/sitemap.xml", "/logo_sc_", "/site-3d.js", "/film/", "/syne-800.woff2", "/manrope-", "/barlow-", "/connexion", "/icone", "/favicon", "/manifest.json", "/stripe/webhook", "/apple/notifications", "/sante", "/csp-rapport", "/.well-known/security.txt", "/security.txt")
+              "/support", "/securite", "/security", "/x/", "/tarifs", "/pricing", "/a-propos", "/about", "/hockey", "/vs/", "/preuve", "/proof", "/slabiq", "/langue", "/robots.txt", "/sitemap.xml", "/logo_sc_", "/badge_app_store_", "/site-3d.js", "/film/", "/syne-800.woff2", "/manrope-", "/barlow-", "/connexion", "/icone", "/favicon", "/manifest.json", "/stripe/webhook", "/apple/notifications", "/sante", "/csp-rapport", "/.well-known/security.txt", "/security.txt")
 
 
 import comptes  # noqa: E402
@@ -1199,6 +1199,12 @@ def _page_vitrine(page="accueil", contenu_force=None):
         html = avis_app.injecter(html, contenu)
     except Exception:
         html = html.replace("{{AVIS_LIGNE}}", "").replace("{{AVIS_SECTION}}", "")
+    try:                                    # 4 dec 2026 : l'app iPhone (banniere Safari, liens), si elle est publiee
+        import avis_app
+        html = avis_app.injecter_app(html)
+    except Exception:
+        for k in ("{{APP_IOS_META}}", "{{APP_IOS_HERO}}", "{{APP_IOS_BTN}}", "{{APP_IOS_PIED}}"):
+            html = html.replace(k, "")
     # 19 nov 2026 (audit du site) : le Pro annuel n'est annonce que s'il est vraiment offert (le prix Stripe existe) ; sinon le
     # client qui le choisit recevait « Le forfait annuel n'est pas encore offert »
     try:

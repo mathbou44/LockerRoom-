@@ -2267,6 +2267,36 @@ html body .haut-aide{display:flex; align-items:center; justify-content:center; w
 html body .onglets > a.nav-aide{display:none !important}
 @media (min-width:900px){ html body .onglets > a.nav-aide{display:flex !important} }
 @media (max-width:360px){ html body .ga-l b{font-size:15px} html body .ga-l em{font-size:11.5px} }
+/* 4 dec 2026 : Admin > Abonnes (chiffres, recherche, fiche) */
+/* une feuille ouverte DEPUIS une fenetre admin (ex. la fiche d'un abonne) passe devant elle (avant : cachee derriere) */
+html body.pop-ouverte .fond-feuille{z-index:10010}
+html body .ab-kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+html body .ab-kpis .kpi{padding:10px 12px; min-width:0; gap:2px}
+html body .ab-kpis .kpi > .lib:first-child{margin:-10px -12px 4px; padding:5px 12px; font-size:12px}
+html body .ab-kpis .kpi .v{font-size:26px}
+html body .ab-kpis .kpi .s{font-size:12.5px}
+html body .ab-kpis .kpi.rouge .v{color:var(--rouge)}
+html body .ab-outils{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+html body .ab-outils #ab-q{flex:1 1 220px; min-width:0}
+html body .ab-outils select{flex:0 0 auto; width:auto}
+html body .ab-mail{font-weight:400; color:var(--doux); font-size:12.5px}
+html body .ab-fiche{display:grid; gap:2px; margin-top:12px}
+html body .ab-l{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--ligne); font-size:14px}
+html body .ab-l span{color:var(--doux)} html body .ab-l b{text-align:right; font-weight:600; overflow-wrap:anywhere}
+@media (max-width:700px){html body .ab-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} html body .ab-kpis .kpi .v{font-size:26px}}
+/* 4 dec 2026 : la fenetre de note du site (5 etoiles, commentaire facultatif, Envoyer) */
+html body .ns{text-align:center}
+html body .ns-et{display:flex; justify-content:center; gap:4px; margin:14px 0 12px}
+html body .ns-e{background:none; border:0; padding:2px 4px; font-size:42px; line-height:1; color:rgba(128,128,128,.35); cursor:pointer; transition:transform .12s, color .12s}
+html body .ns-e.on{color:#ffcc4d}
+html body .ns-e:active{transform:scale(.88)}
+html body .ns-e:focus-visible{outline:2px solid currentColor; outline-offset:2px; border-radius:8px}
+html body .ns textarea{width:100%; min-height:84px; resize:vertical; text-align:left; box-sizing:border-box}
+html body .ns-pied{font-size:12.5px; color:var(--doux); margin:8px 0 14px}
+html body .ns .btn{width:100%}
+html body .ns-mini{color:#ffcc4d; letter-spacing:1px; white-space:nowrap} html body .ns-mini i{font-style:normal; color:rgba(128,128,128,.35)}
+html body .ns-adm .milieu .sous{white-space:normal}
+@media (prefers-reduced-motion:reduce){html body .ns-e{transition:none}}
 /* 20 nov 2026 : le prix final d'un encan fini de la watchlist */
 .w-final b{color:var(--texte)} .w-fin-at b{font-size:16px !important; color:var(--doux) !important; font-weight:600}
 .w-ecart{margin-top:4px; font-size:15px; font-weight:700} .w-ecart.vert{color:var(--vert)} .w-ecart.rouge{color:var(--rouge)}
@@ -8132,7 +8162,22 @@ function feuilleSupprimerCompte(){
   };
 }
 function dateCourte(d){ const t = Date.parse(String(d || '').slice(0, 10) + 'T12:00'); return isFinite(t) ? new Date(t).toLocaleDateString(LOC(), {day:'numeric', month:'short'}) : ''; }
-function heure(d){ const t = Date.parse(d || ''); return isFinite(t) ? new Date(t).toLocaleTimeString(LOC(), {hour:'2-digit', minute:'2-digit'}) : ''; }
+// 4 dec 2026 (Mathieu : « updated 13:22 ? je suis a l'heure de l'Est ») : une date du serveur sans fuseau (« 2026-12-04T13:22 »)
+// est a l'heure du SERVEUR (UTC sur Render) : on y ajoute son decalage (forfait.decalage_min) avant de la lire. Une date avec
+// fuseau (Z, +hh:mm) ou un jour seul ne change pas ; sans decalage connu, comme avant.
+function tServeur(d){
+  const x = String(d || '');
+  if (/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(x)) {
+    const m = Number((S.forfait || {}).decalage_min);
+    if ((S.forfait || {}).decalage_min != null && isFinite(m)) {
+      const a = Math.abs(m), suf = m === 0 ? 'Z' : (m < 0 ? '-' : '+') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
+      const t = Date.parse(x.replace(' ', 'T') + suf); if (isFinite(t)) return t;
+    }
+  }
+  return Date.parse(x);
+}
+function heureServeur(d){ const t = tServeur(d); return isFinite(t) ? new Date(t).toLocaleTimeString(LOC(), {hour:'2-digit', minute:'2-digit'}) : ''; }
+function heure(d){ const t = tServeur(d || ''); return isFinite(t) ? new Date(t).toLocaleTimeString(LOC(), {hour:'2-digit', minute:'2-digit'}) : ''; }
 // ============================================================
 // 26 oct 2026 - l'app iPhone (App Store, Capacitor) : la même app, avec ce que l'iPhone fait mieux :
 // liens eBay dans une fenêtre Safari intégrée, partage natif, vibration légère, notifications des alertes.
@@ -9065,7 +9110,7 @@ const MOIS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 const nomMois = (am) => (typeof LANGUE !== 'undefined' && LANGUE === 'en' ? MOIS_EN : MOIS_FR)[(+String(am).slice(5, 7) || 1) - 1];
 function signe(v){ const n = nb(v) || 0; return (n > 0 ? '+' : n < 0 ? '−' : '') + argentCourt(Math.abs(n)); }
 function ilYa(d){
-  const t = Date.parse(d || ''); if (!isFinite(t)) return '';
+  const t = tServeur(d || ''); if (!isFinite(t)) return '';
   const min = Math.round((Date.now() - t) / 60000);
   const v = min < 60 ? Math.max(1, min) + ' min' : min < 1440 ? Math.round(min / 60) + ' h' : Math.round(min / 1440) + tt(' j', ' d');
   return tt('il y a ' + v, v + ' ago');
@@ -15698,7 +15743,8 @@ function scanHtml(photo, natif){
 const APP_STORE_ID = '6827726629';
 const LIEN_NOTE = `https://apps.apple.com/ca/app/id${APP_STORE_ID}?action=write-review`;   // le meme lien partout (comme « Gérer mes abonnements Apple »)
 function momentPositif(){
-  if (!NATIF || NATIF_DEMO()) return;
+  if (!NATIF) { noteSiteMoment(); return; }          // 4 dec 2026 : sur le site, notre fenetre (l'app garde celle d'Apple)
+  if (NATIF_DEMO()) return;
   try {
     const L = localStorage, maint = Date.now(), J = 86400000;
     const premier = +L.getItem('lr_note_1') || (L.setItem('lr_note_1', maint), maint);
@@ -15709,6 +15755,48 @@ function momentPositif(){
     setTimeout(async () => { try { const C = window.Capacitor; const P = C && ((C.Plugins && C.Plugins.CameraHD) || (C.registerPlugin && C.registerPlugin('CameraHD')));
       if (P && P.avis) await P.avis(); } catch (e) {} }, 1400);
   } catch (e) {}
+}
+// 4 dec 2026 (Mathieu : « un rappel comme Apple fait quand la personne utilise le site : juste mettre 5 etoiles avec ou sans
+// commentaire et cliquer envoyer ») : la fenetre de note du SITE, aux memes regles que celle d'Apple (3e reussite, 3 jours
+// apres la 1re visite, au plus aux 4 mois, jamais une 2e fois apres une note). JAMAIS dans l'app iPhone (Apple exige la sienne).
+async function noteSiteMoment(){
+  try {
+    const f = S.forfait || {};
+    if (NATIF || !f.multi || NATIF_DEMO()) return;
+    const L = localStorage, maint = Date.now(), J = 86400000;
+    if (L.getItem('lr_wnote_fait')) return;
+    const premier = +L.getItem('lr_wnote_1') || (L.setItem('lr_wnote_1', maint), maint);
+    const n = (+L.getItem('lr_wnote_n') || 0) + 1; L.setItem('lr_wnote_n', n);
+    if (n < 3 || maint - premier < 3 * J || maint - (+L.getItem('lr_wnote_dem') || 0) < 120 * J) return;
+    const e = await API.avis_site_etat().catch(() => null);
+    if (!e || !e.ok) return;
+    if (e.avis) { L.setItem('lr_wnote_fait', '1'); return; }
+    L.setItem('lr_wnote_dem', maint);
+    setTimeout(() => { const fo = $('#fond-feuille'); if (fo && fo.hidden) feuilleNoteSite(); }, 1400);
+  } catch (e) {}
+}
+async function feuilleNoteSite(){
+  const e = await API.avis_site_etat().catch(() => null);
+  if (e && e.ok === false) { toast(e.erreur || tt('Connecte-toi pour noter', 'Sign in to rate')); return; }
+  const avant = e && e.avis; let note = avant ? avant.note : 0;
+  ouvrirFeuille(`<div class="ns">
+    <h3>${avant ? tt('Ta note pour SlabCoach', 'Your rating for SlabCoach') : tt('Tu aimes SlabCoach ?', 'Enjoying SlabCoach?')}</h3>
+    <div class="sous">${tt('Touche les étoiles. Le commentaire est facultatif.', 'Tap the stars. The comment is optional.')}</div>
+    <div class="ns-et" role="radiogroup" aria-label="${esc(tt('Note sur 5', 'Rating out of 5'))}">${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" class="ns-e" data-n="${i}" aria-label="${i} / 5">★</button>`).join('')}</div>
+    <textarea class="champ" id="ns-t" maxlength="600" rows="3" placeholder="${esc(tt('Un commentaire ? (facultatif)', 'A comment? (optional)'))}">${esc(avant ? avant.texte : '')}</textarea>
+    <div class="ns-pied">${tt('Ton commentaire peut paraître sur slabcoach.com, sans ton nom.', 'Your comment may appear on slabcoach.com, without your name.')}</div>
+    <button class="btn" id="ns-ok" disabled>${tt('Envoyer', 'Send')}</button></div>`, {centre: true});
+  const peindre = () => { $$('.ns-e').forEach(b => { const k = +b.dataset.n; b.classList.toggle('on', k <= note); b.setAttribute('aria-checked', String(k === note)); });
+    const ok = $('#ns-ok'); if (ok) ok.disabled = !note; };
+  $$('.ns-e').forEach(b => b.onclick = () => { vibrer(); note = +b.dataset.n; peindre(); });
+  peindre();
+  $('#ns-ok').onclick = async () => {
+    const b = $('#ns-ok'); b.disabled = true;
+    const r = await essai(API.avis_site_envoyer(note, ($('#ns-t').value || '').trim(), S.langue === 'en' ? 'en' : 'fr'));
+    if (!r) { b.disabled = false; return; }
+    try { localStorage.setItem('lr_wnote_fait', '1'); } catch (x) {}
+    fermerFeuille(); toast(tt('Merci pour ta note !', 'Thanks for your rating!'));
+  };
 }
 let CAM_HD = null;
 async function cameraHD(){
@@ -22782,7 +22870,7 @@ async function vueCEO(){
       </aside>
     <div class="ceo-main">
       <div class="ceo-sec${S.ceoSec === 'apercu' ? ' on' : ''}" data-sec="apercu">
-      <div class="ceo-h"><div><h1>${tt('Aujourd’hui', 'Today')}</h1><small>${esc(new Date().toLocaleDateString(S.langue === 'en' ? 'en-CA' : 'fr-CA', {weekday: 'long', day: 'numeric', month: 'long'}))} · ${tt('mis à jour ', 'updated ')}${esc(String(r.le || '').slice(11, 16))} · ${esc(verApp(sec.version_app))}${rv.stripe_mode === 'test' ? ` · <span class="rouge">${tt('Stripe en mode test', 'Stripe in test mode')}</span>` : ''}</small></div>
+      <div class="ceo-h"><div><h1>${tt('Aujourd’hui', 'Today')}</h1><small>${esc(new Date().toLocaleDateString(S.langue === 'en' ? 'en-CA' : 'fr-CA', {weekday: 'long', day: 'numeric', month: 'long'}))} · ${tt('mis à jour ', 'updated ')}${esc(heureServeur(r.le))} · ${esc(verApp(sec.version_app))}${rv.stripe_mode === 'test' ? ` · <span class="rouge">${tt('Stripe en mode test', 'Stripe in test mode')}</span>` : ''}</small></div>
         <button class="pilule" id="ceo-maj">${tt('Rafraîchir', 'Refresh')}</button></div>
       <div class="ceo-kpis ceo-k6">
         ${kpi(tt('Revenu mensuel', 'Monthly revenue'), ceoCAD(rv.mrr), tt(`${ceoCAD(rv.arr, 0)} par an`, `${ceoCAD(rv.arr, 0)} a year`), 'vert')}
@@ -23060,7 +23148,8 @@ async function vueAdmin(onglet, cible){
     [tt('Tes utilisateurs', 'Your users'), [
       ['abonnes', 'profil', tt('Abonnés', 'Subscribers'), String(a.total), `${a.pro} Pro · +${a.nouveaux_7j} ${tt('cette semaine', 'this week')}`, 'acc', () => admPop(tt('Abonnés', 'Subscribers'), adminAbonnes)],
       ['activite', 'graphe', tt('Activité', 'Activity'), String(a.actifs_7j), tt('actifs sur 7 jours', 'active over 7 days'), '', () => admPop(tt('Activité', 'Activity'), adminActivite)],
-      ['demandes', 'idee', tt('Demandes', 'Requests'), String(r.demandes.nouvelles || 0), `${r.demandes.ouvertes || 0} ${tt('ouvertes', 'open')}`, r.demandes.nouvelles ? 'or' : '', () => admPop(tt('Demandes', 'Requests'), adminDemandes)]]],
+      ['demandes', 'idee', tt('Demandes', 'Requests'), String(r.demandes.nouvelles || 0), `${r.demandes.ouvertes || 0} ${tt('ouvertes', 'open')}`, r.demandes.nouvelles ? 'or' : '', () => admPop(tt('Demandes', 'Requests'), adminDemandes)],
+      ['avis_site', 'etoile', tt('Avis du site', 'Site reviews'), String((r.avis_site || {}).nb || 0), (r.avis_site || {}).a_approuver ? `${r.avis_site.a_approuver} ${tt('à approuver', 'to approve')}` : tt('notes sur slabcoach.com', 'ratings on slabcoach.com'), (r.avis_site || {}).a_approuver ? 'or' : '', () => admPop(tt('Avis du site', 'Site reviews'), adminAvisSite)]]],
     [tt('Radar et deals', 'Radar and deals'), [
       ['chasseur', 'deals', tt('Chasseur de deals', 'Deal hunter'), admAge(t.deals) != null ? ilYa(t.deals) : '—', tt('dernier tour · relancer, budget', 'last run · rerun, budget'), admAge(t.deals) != null && admAge(t.deals) > 3 ? 'rouge' : '', () => admPop(tt('Chasseur de deals', 'Deal hunter'), adminServeur, SERVEUR_PART.chasseur)],
       ['vendeurs', 'boutique', tt('Vendeurs suivis', 'Followed sellers'), '', tt('la liste et un test eBay', 'the list and an eBay test'), '', () => admPop(tt('Vendeurs suivis', 'Followed sellers'), adminServeur, SERVEUR_PART.vendeurs)],
@@ -23217,26 +23306,85 @@ async function adminActivite(){
   $$('[data-at]', z).forEach(b => b.onclick = () => { S.actTout = {...ouvert, [b.dataset.at]: !ouvert[b.dataset.at]}; adminActivite(); });
   $$('[data-ac]', z).forEach(b => b.onclick = () => { S.actCom = S.actCom === b.dataset.ac ? null : b.dataset.ac; adminActivite(); });
 }
-async function adminAbonnes(){
-  const z = $('#adm-z'); const d = await API.admin_abonnes().catch(e => ({ok:false, erreur:e.message}));
+// 4 dec 2026 (Mathieu : « voir le nom de la personne qui s'est abonnee, la date, s'il est encore abonne, son abonnement, les
+// metriques les plus utilisees ; robuste, simple et efficace ») : les chiffres du haut (vrais comptes seulement), puis chaque
+// personne : statut, forfait et source (Apple ou site), abonne depuis, renouvellement ou fin, derniere visite. Recherche,
+// filtres, tri et export CSV.
+const ST_AB2 = () => ({pro:['Pro', 'or'], offert:[tt('Pro offert', 'Gifted Pro'), 'or'], essai:[tt('Essai', 'Trial'), 'acc'], parti:[tt('Parti', 'Churned'), 'rouge'], gratuit:[tt('Gratuit', 'Free'), '']});
+const SRC_AB = (x) => x === 'apple' ? 'Apple' : x === 'stripe' ? tt('Site (Stripe)', 'Web (Stripe)') : '';
+const PLAN_AB = (x) => x === 'annuel' ? tt('Annuel', 'Yearly') : x === 'mensuel' ? tt('Mensuel', 'Monthly') : '';
+const DATE_AB = (d) => { const t = tServeur(String(d || '').slice(0, 19)); return isFinite(t) ? new Date(t).toLocaleDateString(LOC(), {day:'numeric', month:'short', year:'numeric'}) : '—'; };
+async function adminAbonnes(relire = true){
+  const z = $('#adm-z'); const d = (!relire && S.abD) || await API.admin_abonnes().catch(e => ({ok:false, erreur:e.message}));
+  if (d && d.ok) S.abD = d;
+  if (!z) return;
   if (!d.ok) { z.innerHTML = `<div class="vide">${esc(d.erreur)}</div>`; return; }
-  const filtre = S.filtreAb || 'tous';
-  const l = d.comptes.filter(c => filtre === 'tous' || c.statut === filtre);
-  z.innerHTML = `<div class="pastilles defile" style="margin-bottom:10px">${[['tous', tt('Tous', 'All') + ' · ' + d.total], ['pro', 'Pro · ' + d.pro], ['offert', tt('Offerts', 'Gifted') + ' · ' + d.offert], ['essai', tt('Essai', 'Trial') + ' · ' + d.essai], ['gratuit', tt('Gratuit', 'Free') + ' · ' + d.gratuit]].map(([k, t]) => `<button class="chip ${filtre === k ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}
-      ${d.stripe_mode === 'test' ? tag('Stripe test', 'rouge') : ''}${d.prix ? tag(tt('Prix Pro ', 'Pro price ') + argent(d.prix.montant) + ' ' + d.prix.devise + '/' + (d.prix.intervalle === 'year' ? tt('an', 'yr') : tt('mois', 'mo'))) : ''}</div>
-    ${l.length ? `<div class="bloc"><div class="liste">${l.map(c => { const st = ST_AB[c.statut] || ST_AB.gratuit; return `<button class="rangee" data-c="${esc(c.id)}">
+  const k = d.stats || {}, ST = ST_AB2(), dev = d.devise || 'CAD';
+  const filtre = S.filtreAb || 'payants', tri = S.triAb || 'vu', q = (S.chercheAb || '').trim().toLowerCase();
+  const FILTRES = [['payants', tt('Payants', 'Paying') + ' · ' + (d.pro || 0), c => c.statut === 'pro'], ['essai', tt('Essai', 'Trial') + ' · ' + (d.essai || 0), c => c.statut === 'essai'],
+    ['annule', tt('Annulation prévue', 'Cancelling') + ' · ' + (k.annulations_prevues || 0), c => c.annule], ['parti', tt('Partis', 'Churned') + ' · ' + (d.parti || 0), c => c.statut === 'parti'],
+    ['offert', tt('Offerts', 'Gifted') + ' · ' + (d.offert || 0), c => c.statut === 'offert'], ['gratuit', tt('Gratuit', 'Free') + ' · ' + (d.gratuit || 0), c => c.statut === 'gratuit'],
+    ['tous', tt('Tous', 'All') + ' · ' + d.total, () => true]];
+  const fx = (FILTRES.find(x => x[0] === filtre) || FILTRES[0])[2];
+  const cle = {vu: c => c.vu_le || '', abonne: c => c.abonne_le || '', inscrit: c => c.cree_le || ''}[tri] || (c => c.vu_le || '');
+  const l = d.comptes.filter(fx).filter(c => !q || [c.username, c.courriel].some(v => String(v || '').toLowerCase().includes(q)))
+    .sort((a, b) => String(cle(b)).localeCompare(String(cle(a))));
+  const kpi = (lib, v, sous, ton) => `<div class="kpi ${ton || ''}"><span class="lib">${lib}</span><span class="v">${v}</span><span class="s">${sous || ''}</span></div>`;
+  const pct = v => v == null ? '—' : v + ' %';
+  z.innerHTML = `<div class="ab-kpis">
+      ${kpi(tt('Payants', 'Paying'), String(k.payants || 0), `${k.payants_apple || 0} Apple · ${k.payants_site || 0} ${tt('site', 'web')}`, 'or')}
+      ${kpi(tt('Revenu / mois', 'Revenue / mo'), k.revenu_mensuel != null ? Number(k.revenu_mensuel).toFixed(0) + ' $' : '—', tt('estimé, ', 'estimated, ') + esc(dev))}
+      ${kpi(tt('Nouveaux payants', 'New paying'), String(k.nouveaux_payants_30j || 0), `${k.nouveaux_payants_7j || 0} ${tt('cette semaine · 30 j', 'this week · 30 d')}`)}
+      ${kpi(tt('Essais en cours', 'Active trials'), String(k.essais || 0), `${k.essais_finissent_3j || 0} ${tt('finissent dans 3 j', 'end within 3 d')}`, k.essais_finissent_3j ? 'acc' : '')}
+      ${kpi(tt('Conversion', 'Conversion'), pct(k.conversion_pct), tt(`essai → payant, sur ${k.conversion_base || 0}`, `trial → paying, of ${k.conversion_base || 0}`))}
+      ${kpi(tt('Annulations', 'Cancellations'), String(k.annulations_prevues || 0), `${tt('prévues', 'scheduled')} · ${k.partis_30j || 0} ${tt('parties en 30 j', 'churned in 30 d')}`, k.annulations_prevues ? 'rouge' : '')}
+      ${kpi(tt('Inscriptions', 'Sign-ups'), String(k.inscrits_7j || 0), `${tt('cette semaine', 'this week')} · ${k.inscrits_30j || 0} ${tt('en 30 j', 'in 30 d')} · ${k.inscrits || 0} ${tt('au total', 'total')}`)}
+      ${kpi(tt('Actifs', 'Active'), String(k.actifs_7j || 0), `${tt('sur 7 j', 'over 7 d')} · ${k.actifs_30j || 0} ${tt('sur 30 j', 'over 30 d')}`)}
+    </div>
+    <div class="sous" style="margin:8px 0 10px">${tt('Chiffres sur les vrais comptes seulement (sans admin, démo ni sandbox).', 'Real accounts only (no admin, demo or sandbox).')}
+      ${d.stripe_mode === 'test' ? tag('Stripe test', 'rouge') : ''}${d.prix ? tag(tt('Prix Pro ', 'Pro price ') + Number(d.prix.montant).toFixed(2) + ' ' + esc(d.prix.devise) + '/' + (d.prix.intervalle === 'year' ? tt('an', 'yr') : tt('mois', 'mo'))) : ''}</div>
+    <div class="ab-outils"><input class="champ" id="ab-q" type="search" placeholder="${esc(tt('Chercher un nom ou un courriel', 'Search a name or email'))}" value="${esc(S.chercheAb || '')}" autocomplete="off">
+      <select class="champ" id="ab-tri" aria-label="${esc(tt('Trier', 'Sort'))}">${[['vu', tt('Dernière visite', 'Last seen')], ['abonne', tt('Date d’abonnement', 'Subscribed date')], ['inscrit', tt('Date d’inscription', 'Sign-up date')]].map(([v, t]) => `<option value="${v}" ${tri === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <button class="pilule" id="ab-csv">${tt('Exporter (CSV)', 'Export (CSV)')}</button></div>
+    <div class="pastilles defile" style="margin:10px 0">${FILTRES.map(([v, t]) => `<button class="chip ${filtre === v ? 'on' : ''}" data-f="${v}">${t}</button>`).join('')}</div>
+    ${l.length ? `<div class="bloc"><div class="liste">${l.map(c => { const st = ST[c.statut] || ST.gratuit;
+      const quand = c.statut === 'pro' ? (c.annule ? tt('Finit le ', 'Ends ') : tt('Renouvelle le ', 'Renews ')) + DATE_AB(c.forfait_fin) : c.statut === 'essai' ? c.jours_essai + ' ' + tt('j d’essai restants', 'trial days left') : '';
+      return `<button class="rangee" data-c="${esc(c.id)}">
       <span class="ecusson">${esc(String(c.username).slice(0, 2).toUpperCase())}</span>
-      <span class="milieu"><span class="nom">${esc(c.username)}</span><span class="pastilles">${tag(st[0], st[1])}${c.jours_essai != null ? tag(c.jours_essai + ' ' + tt('j restants', 'days left')) : ''}${c.annule ? tag(tt('Annule à la fin', 'Cancels at end'), 'rouge') : ''}${c.env === 'sandbox' ? tag('sandbox') : ''}${c.admin && !c.relie_a ? tag('Admin', 'acc') : ''}${c.relie_a ? tag(tt('Relié à ', 'Linked to ') + c.relie_a) : ''}</span></span>
-      <span class="droite"><span class="sous">${c.vu_le ? ilYa(c.vu_le) : ''}</span></span></button>`; }).join('')}</div></div>`
-      : `<div class="vide">${tt('Aucun compte ici', 'No account here')}</div>`}`;
-  $$('[data-f]', z).forEach(b => b.onclick = () => { S.filtreAb = b.dataset.f; adminAbonnes(); });
+      <span class="milieu"><span class="nom">${esc(c.username)}${c.courriel ? ` <small class="ab-mail">${esc(c.courriel)}</small>` : ''}</span>
+        <span class="pastilles">${tag(st[0], st[1])}${c.source ? tag([PLAN_AB(c.plan), SRC_AB(c.source)].filter(Boolean).join(' · ')) : ''}${c.abonne_le ? tag(tt('Abonné le ', 'Since ') + DATE_AB(c.abonne_le)) : ''}${quand ? tag(quand, c.annule ? 'rouge' : '') : ''}${c.test ? tag(c.admin ? 'Admin' : c.relie_a ? tt('Relié à ', 'Linked to ') + c.relie_a : tt('Test', 'Test')) : ''}</span></span>
+      <span class="droite"><span class="sous">${c.vu_le ? ilYa(c.vu_le) : '—'}</span></span></button>`; }).join('')}</div></div>`
+      : `<div class="vide">${q ? tt('Personne ne correspond', 'No match') : tt('Aucun compte ici', 'No account here')}</div>`}`;
+  $$('[data-f]', z).forEach(b => b.onclick = () => { S.filtreAb = b.dataset.f; adminAbonnes(false); });
   $$('[data-c]', z).forEach(b => b.onclick = () => feuilleAbonne(d.comptes.find(c => c.id === b.dataset.c)));
+  $('#ab-tri').onchange = (e) => { S.triAb = e.target.value; adminAbonnes(false); };
+  let minu = null; const ch = $('#ab-q');
+  ch.oninput = () => { clearTimeout(minu); minu = setTimeout(() => { S.chercheAb = ch.value; adminAbonnes(false).then(() => { const n = $('#ab-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
+  $('#ab-csv').onclick = () => {
+    const col = ['username', 'courriel', 'statut', 'plan', 'source', 'abonne_le', 'forfait_fin', 'annule', 'jours_essai', 'cree_le', 'vu_le', 'test'];
+    const cel = v => { const t = String(v == null ? '' : v); return /[",;\n]/.test(t) || /^[=+\-@]/.test(t) ? '"' + t.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : t; };
+    telecharger('slabcoach_abonnes_' + new Date().toISOString().slice(0, 10) + '.csv', [col.join(',')].concat(l.map(c => col.map(x => cel(c[x])).join(','))).join('\n'));
+  };
 }
 function feuilleAbonne(c){
   if (!c) return;
-  const st = ST_AB[c.statut] || ST_AB.gratuit;
+  const st = ST_AB2()[c.statut] || ST_AB2().gratuit;
+  const lig = (lib, v) => v ? `<div class="ab-l"><span>${lib}</span><b>${v}</b></div>` : '';
+  const EVT = {pro: 'Pro', platine: 'Platine', gratuit: tt('Gratuit', 'Free'), annulation_prevue: tt('Annulation demandée', 'Cancellation requested')};
+  const hist = (c.journal || []).slice().reverse().map(j => `<div class="ab-l"><span>${DATE_AB(j.le)}</span><b>${j.de ? esc(EVT[j.de] || j.de) + ' → ' : ''}${esc(EVT[j.a] || j.a || '')}${j.source ? ' · ' + esc(SRC_AB(j.source)) : ''}</b></div>`).join('');
   ouvrirFeuille(`<h3>${esc(c.username)}</h3>
-    <div class="pastilles">${tag(st[0], st[1])}${c.cree_le ? tag(tt('Inscrit le ', 'Joined ') + dateCourte(c.cree_le)) : ''}${c.vu_le ? tag(tt('Vu ', 'Seen ') + ilYa(c.vu_le)) : ''}${c.forfait_fin ? tag(tt('Période jusqu’au ', 'Period until ') + dateCourte(c.forfait_fin)) : ''}${c.pro_offert ? tag(tt('Offert : ', 'Gifted: ') + (c.pro_offert === 'toujours' ? tt('à vie', 'lifetime') : dateCourte(c.pro_offert)), 'or') : ''}</div>
+    <div class="pastilles">${tag(st[0], st[1])}${c.test ? tag(c.admin ? 'Admin' : tt('Compte test', 'Test account')) : ''}${c.pro_offert ? tag(tt('Offert : ', 'Gifted: ') + (c.pro_offert === 'toujours' ? tt('à vie', 'lifetime') : dateCourte(c.pro_offert)), 'or') : ''}</div>
+    <div class="ab-fiche">
+      ${lig(tt('Courriel', 'Email'), c.courriel ? esc(c.courriel) : '')}
+      ${lig(tt('Inscrit le', 'Joined'), c.cree_le ? DATE_AB(c.cree_le) : '')}
+      ${lig(tt('Dernière visite', 'Last seen'), c.vu_le ? ilYa(c.vu_le) : '—')}
+      ${lig(tt('Abonnement', 'Subscription'), c.source ? [PLAN_AB(c.plan), SRC_AB(c.source)].filter(Boolean).join(' · ') : tt('Aucun', 'None'))}
+      ${lig(tt('Abonné depuis', 'Subscribed since'), c.abonne_le ? DATE_AB(c.abonne_le) : '')}
+      ${lig(c.statut === 'pro' ? (c.annule ? tt('Finit le', 'Ends') : tt('Renouvelle le', 'Renews')) : tt('Fin de la période', 'Period end'), c.forfait_fin ? DATE_AB(c.forfait_fin) : '')}
+      ${lig(tt('Essai', 'Trial'), c.statut === 'essai' ? c.jours_essai + ' ' + tt('jours restants', 'days left') : c.essai_fin ? tt('fini le ', 'ended ') + DATE_AB(c.essai_fin) : '')}
+      ${lig(tt('Statut Stripe ou Apple', 'Stripe or Apple status'), c.forfait_statut ? esc(c.forfait_statut) : '')}
+    </div>
+    ${hist ? `<div class="r-titre" style="margin-top:14px">${tt('Historique de l’abonnement', 'Subscription history')}</div><div class="ab-fiche">${hist}</div>` : ''}
     <div class="r-titre" style="margin-top:14px">${tt('Offrir le Pro', 'Gift Pro')}</div>
     <div class="pastilles"><button class="pilule" data-of="30">1 ${tt('mois', 'month')}</button><button class="pilule" data-of="90">3 ${tt('mois', 'months')}</button><button class="pilule" data-of="365">1 ${tt('an', 'year')}</button><button class="pilule" data-of="vie">${tt('À vie', 'Lifetime')}</button>${c.pro_offert ? `<button class="pilule" data-of="0">${tt('Retirer', 'Remove')}</button>` : ''}</div>
     ${c.statut !== 'pro' ? `<div class="r-titre" style="margin-top:14px">${tt('Prolonger l’essai', 'Extend the trial')}</div>
@@ -23255,6 +23403,22 @@ function feuilleAbonne(c){
   const ch = $('#ab-sup-nom'), bt = $('#ab-sup');
   ch.oninput = () => { bt.disabled = ch.value.trim().toLowerCase() !== String(c.username).toLowerCase(); };
   bt.onclick = async () => { vibrer(); const r = await essai(API.admin_supprimer_compte(c.id, ch.value.trim()), tt('Compte supprimé', 'Account deleted')); if (r) { fermerFeuille(); adminAbonnes(); } };
+}
+// 4 dec 2026 : les notes donnees sur le site ; un commentaire ne parait sur la page d'accueil que si Mathieu l'affiche
+async function adminAvisSite(){
+  const z = $('#adm-z');
+  const d = await API.admin_avis_site().catch(e => ({ok:false, erreur:e.message}));
+  if (!d.ok) { z.innerHTML = `<div class="vide">${esc(d.erreur)}</div>`; return; }
+  const et = n => `<span class="ns-mini">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+  z.innerHTML = `<div class="sous" style="margin-bottom:10px">${d.nb ? tt(`Moyenne ${String(d.moyenne).replace('.', ',')} sur ${d.nb} notes (vrais comptes seulement).`, `Average ${d.moyenne} from ${d.nb} ratings (real accounts only).`) : tt('Aucune note de vrai compte pour l’instant.', 'No ratings from real accounts yet.')}
+      ${tt('Un commentaire paraît sur la page d’accueil seulement si tu l’affiches (4 ou 5 étoiles, 25 caractères et plus), sans le nom.', 'A comment appears on the home page only if you show it (4 or 5 stars, 25+ characters), without the name.')}</div>
+    ${d.items.length ? `<div class="bloc"><div class="liste">${d.items.map(x => `<div class="rangee ns-adm">
+      <span class="milieu"><span class="nom">${et(x.note || 0)} ${esc(x.nom || x.compte)}</span>
+        ${x.texte ? `<span class="sous">${esc(x.texte)}</span>` : ''}
+        <span class="pastilles">${x.test ? tag(tt('Compte test : pas compté', 'Test account: not counted')) : ''}${x.texte && x.visible === true ? tag(tt('Affiché', 'Shown'), 'vert') : x.texte && x.visible === null && !x.test ? tag(tt('À approuver', 'To approve'), 'or') : ''}</span></span>
+      <span class="droite"><span class="sous">${ilYa(x.le)}</span>${x.texte && !x.test ? `<button class="pilule" data-c="${esc(x.compte)}" data-v="${x.visible === true ? 0 : 1}">${x.visible === true ? tt('Masquer', 'Hide') : tt('Afficher', 'Show')}</button>` : ''}</span></div>`).join('')}</div></div>`
+      : `<div class="vide">${tt('Aucune note pour l’instant', 'No ratings yet')}</div>`}`;
+  $$('[data-c]', z).forEach(b => b.onclick = async () => { b.disabled = true; if (await essai(API.admin_avis_site_afficher(b.dataset.c, b.dataset.v === '1'))) adminAvisSite(); else b.disabled = false; });
 }
 async function adminDemandes(){
   const z = $('#adm-z'); const st = S.filtreDm || 'ouvertes';
@@ -25682,7 +25846,8 @@ async function vueReglages(arg){
     </details>
     <div class="r-bloc r-aide"><div class="r-titre">${tt('Compte et aide', 'Account and help')}</div>
       ${''/* 24 nov 2026 (revue avant l'envoi a Apple) : tant que l'app n'est pas publiee, ce lien mene a une page qui n'existe pas */}
-      ${(S.forfait || {}).app_store ? `<a class="r-lien" href="${LIEN_NOTE}" target="_blank" rel="noopener">${tt('Noter SlabCoach sur l’App Store', 'Rate SlabCoach on the App Store')}</a>` : ''}
+      ${NATIF ? ((S.forfait || {}).app_store ? `<a class="r-lien" href="${LIEN_NOTE}" target="_blank" rel="noopener">${tt('Noter SlabCoach sur l’App Store', 'Rate SlabCoach on the App Store')}</a>` : '')
+        : (S.forfait || {}).multi ? `<button class="r-lien" id="g-noter">${tt('Noter SlabCoach', 'Rate SlabCoach')}</button>` : ''}
       <a class="r-lien" href="/support" ${NATIF ? '' : 'target="_blank" rel="noopener"'}>${tt('Aide et support', 'Help and support')}</a>
       <a class="r-lien" href="/confidentialite" ${NATIF ? '' : 'target="_blank" rel="noopener"'}>${tt('Politique de confidentialité', 'Privacy policy')}</a>
       <a class="r-lien" href="/conditions" ${NATIF ? '' : 'target="_blank" rel="noopener"'}>${tt('Conditions d’utilisation', 'Terms of use')}</a>
@@ -25694,6 +25859,7 @@ async function vueReglages(arg){
   </section>`;
   brancherBadge($('.profil-tete'));
   const gsup = $('#g-supprimer'); if (gsup) gsup.onclick = feuilleSupprimerCompte;
+  const gno = $('#g-noter'); if (gno) gno.onclick = feuilleNoteSite;
   const gia = $('#g-ia-retirer'); if (gia) gia.onclick = async () => { const x = await essai(API.reglages_sauver({ia_photos_ok:false}), tt('Permission retirée', 'Permission withdrawn')); if (x) { S.reglages = x; vueReglages(); } };
   const gfe = $('#g-fetes'); if (gfe) gfe.onclick = () => { const on = !fetesActives(); try { localStorage.setItem('lr_fetes', on ? '1' : '0'); } catch (e) {}
     gfe.querySelector('.interrupteur').classList.toggle('on', on); decorFetes(); toast(on ? tt('Décor des fêtes activé', 'Holiday decor on') : tt('Décor des fêtes retiré', 'Holiday decor off'), 1500); };

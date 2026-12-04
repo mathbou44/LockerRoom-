@@ -186,9 +186,31 @@ def maj(compte_id, **champs):
         ix = _index(True)
         if compte_id not in ix:
             return False
-        ix[compte_id].update({k: v for k, v in champs.items()})
+        e = ix[compte_id]
+        _journal_forfait(e, champs)
+        e.update({k: v for k, v in champs.items()})
         _ecrire_index(ix)
     return True
+
+
+def _journal_forfait(e, champs):
+    """4 dec 2026 (Mathieu : « voir qui s'est abonne, quand, s'il l'est encore ») : chaque changement de forfait est note
+    dans le compte (date, avant -> apres, source) ; et la date de la 1re fois Pro. 30 evenements au plus par compte."""
+    try:
+        from datetime import datetime as _dt
+        maint = _dt.now().isoformat(timespec="minutes")
+        ev = []
+        if "forfait" in champs and (champs.get("forfait") or "gratuit") != (e.get("forfait") or "gratuit"):
+            ev.append({"le": maint, "de": e.get("forfait") or "gratuit", "a": champs.get("forfait") or "gratuit",
+                       "source": champs.get("forfait_source") or e.get("forfait_source"), "statut": champs.get("forfait_statut")})
+            if champs.get("forfait") in ("pro", "platine") and not e.get("payant_premier_le"):
+                e["payant_premier_le"] = maint
+        if champs.get("forfait_annule") and not e.get("forfait_annule"):
+            ev.append({"le": maint, "a": "annulation_prevue", "source": champs.get("forfait_source") or e.get("forfait_source")})
+        if ev:
+            e["forfait_journal"] = ((e.get("forfait_journal") or []) + ev)[-30:]
+    except Exception:
+        pass
 
 
 def par_champ(champ, valeur):

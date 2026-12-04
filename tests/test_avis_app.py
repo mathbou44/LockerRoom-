@@ -49,3 +49,20 @@ assert '"app_store": app_store' in open(os.path.join(ICI, "lockerroom.py"), enco
 p = A.injecter("<head></head>{{AVIS_LIGNE}}|{{AVIS_SECTION}}", "{{AVIS_LIGNE}}")
 assert p == "<head></head>|", p
 print("OK test_avis_app")
+# 4 dec 2026 : l'app iPhone sur le site (banniere Safari, liens) seulement quand Apple renvoie sa fiche
+page = "<head>{{APP_IOS_META}}</head>{{APP_IOS_HERO}}|{{APP_IOS_BTN}}|{{APP_IOS_PIED}}"
+vrai_en_ligne = A.en_ligne
+try:
+    A.en_ligne = lambda: False
+    assert A.injecter_app(page) == "<head></head>||"
+    A.en_ligne = lambda: True
+    p = A.injecter_app(page)
+    assert "{{" not in p and 'name="apple-itunes-app" content="app-id=6827726629"' in p and p.count("apps.apple.com/ca/app/id6827726629") == 3 and p.count("/badge_app_store_fr.svg") == 2 and p.count("/badge_app_store_en.svg") == 2
+finally:
+    A.en_ligne = vrai_en_ligne
+for f in ("site_base.html", "site_accueil.html"):
+    assert "{{APP_IOS_" in open(os.path.join(ICI, "ui", f), encoding="utf-8").read()
+for l in ("fr", "en"):                                   # le badge officiel d'Apple, tel quel (aucun script)
+    b = open(os.path.join(ICI, "ui", f"badge_app_store_{l}.svg"), encoding="utf-8").read()
+    assert b.lstrip().startswith("<svg") and "Download_on_the_App_Store" in b and "<script" not in b.lower()
+print("OK test_avis_app (app iPhone)")

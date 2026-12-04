@@ -248,7 +248,8 @@ def _modele():
         import numpy as np
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "modeles", "a_grader_confiance.json"), encoding="utf-8") as f:
             m = json.load(f)
-        assert tuple(m["variables"]) == VARIABLES
+        if tuple(m["variables"]) != VARIABLES:          # 4 dec 2026 (Aikido) : pas d'assert (saute avec python -O)
+            raise ValueError("variables du modele differentes")
         _MODELE["v"] = {k: (np.array(v["mu"]), np.array(v["sd"]), np.array(v["coef"]), float(v["biais"]), [lgb.Booster(model_str=t) for t in v["arbres"]])
                         for k, v in m["modeles"].items()}
     except Exception as e:

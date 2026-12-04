@@ -4,7 +4,7 @@ prenait environ 290 px et les 3 classements s'empilaient). Rien n'est enleve : l
 import os
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 s = open(os.path.join(ICI, "source", "src_app.html"), encoding="utf-8").read()
-i = s.index("async function adminActivite(){"); f = s[i:s.index("async function adminAbonnes(){")]
+i = s.index("async function adminActivite(){"); f = s[i:s.index("async function adminAbonnes(")]
 # les 3 chiffres a cote de la periode ; un graphique de hauteur fixe (il grandissait avec la largeur de la fenetre)
 assert 'class="act-tete"' in f and 'class="act-k"' in f
 assert 'preserveAspectRatio="none"' in f and ".act-g{width:100%; height:54px" in s and ".act-g{width:100%; height:auto" not in s

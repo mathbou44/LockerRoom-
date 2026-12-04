@@ -796,6 +796,16 @@ def a_acheter_noms():
     return A["v"]
 
 
+def _decalage_serveur():
+    """4 dec 2026 (Mathieu : « updated 13:22 ? je suis a l'heure de l'Est ») : le serveur de Render est a l'heure UTC et ses dates
+    sont ecrites sans fuseau. L'ecran recoit le decalage du serveur (minutes, 0 sur Render) et les affiche a l'heure de
+    l'appareil (tServeur dans l'ecran). Rien ne change dans les donnees gardees."""
+    try:
+        return int(datetime.now().astimezone().utcoffset().total_seconds() // 60)
+    except Exception:
+        return None
+
+
 class Api:
     def __init__(self, chemin_db=None):
         _API_REF[:] = [self]                 # 10 nov 2026 : ebay_prix_actif() sait si c'est l'admin
@@ -949,7 +959,7 @@ class Api:
             app_store = avis_app.en_ligne()
         except Exception:
             app_store = False
-        return {**forfaits.resume(), "app_store": app_store, "multi": multi, "compte_neuf": neuf, "admin": self._est_admin(), "admin_reel": self._est_admin(reel=True), "vue": vue_simulee() or "admin", "comps": comps_permis(self), "admin_a_verifier": adm_c and not self._est_admin(),
+        return {**forfaits.resume(), "app_store": app_store, "decalage_min": _decalage_serveur(), "multi": multi, "compte_neuf": neuf, "admin": self._est_admin(), "admin_reel": self._est_admin(reel=True), "vue": vue_simulee() or "admin", "comps": comps_permis(self), "admin_a_verifier": adm_c and not self._est_admin(),
                 "admin_verif_active": adm_c and comptes.MULTI and self._admin_verif_possible(), "communaute": ventes_communaute.actif(),
                 # 27 oct 2026 - revue legale : logos et photos de la LNH = marques et contenu de la LNH (conditions : usage
                 # non commercial) -> coupes par defaut ; seulement avec une licence (LOCKERROOM_LOGOS_LNH=1)
@@ -2524,7 +2534,16 @@ class Api:
                 "en_ligne_h": s.get("en_ligne_h"), "vendues": vendues.statut(), "photos": s.get("photos"),
                 "taches": s.get("taches"), "disque": s.get("disque"), "veille": self._veille_resume(),
                 "demande_legale": self._demande_legale_statut(), "banc": self._banc_resume(), "highlightly": self._highlightly_statut(), "indice": self._indice_statut(), "score_slab": self._score_statut(),
-                "types_cartes": self._types_statut()}
+                "types_cartes": self._types_statut(), "avis_site": self._avis_site_statut()}
+
+    @staticmethod
+    def _avis_site_statut():
+        try:
+            import avis_site
+            r = avis_site.pour_admin()
+            return {"nb": r["nb"], "a_approuver": r["a_approuver"]}
+        except Exception:
+            return {}
 
     @staticmethod
     def _banc_resume():
@@ -2955,6 +2974,39 @@ class Api:
         import demandes
         import vision
         return {"ok": True, "agent": vision.disponible(), **demandes.liste(statut or None)}
+
+    # 4 dec 2026 (Mathieu : « 5 etoiles avec ou sans commentaire et cliquer envoyer ») : la note donnee sur le SITE
+    # (l'app iPhone garde la fenetre d'Apple). Une note par compte ; voir avis_site.py.
+    def avis_site_etat(self):
+        import comptes
+        import avis_site
+        cid = comptes.courant() if comptes.MULTI else None
+        if not cid:
+            return {"ok": False, "erreur": "Connexion requise"}
+        return {"ok": True, "avis": avis_site.de(cid)}
+
+    def avis_site_envoyer(self, note, texte="", lang="fr"):
+        import comptes
+        import avis_site
+        cid = comptes.courant() if comptes.MULTI else None
+        if not cid:
+            return {"ok": False, "erreur": "Connexion requise"}
+        info = comptes.info(cid) or {}
+        test = bool(info.get("demo") or self._est_admin_compte() or (info.get("env") or "production") in ("sandbox", "demo"))
+        return avis_site.enregistrer(cid, note, texte, compte_test=test, lang=lang if lang in ("fr", "en") else "fr")
+
+    def admin_avis_site(self):
+        if not self._est_admin():
+            return {"ok": False, "erreur": "Réservé à l'administrateur"}
+        import comptes
+        import avis_site
+        return avis_site.pour_admin(comptes.info)
+
+    def admin_avis_site_afficher(self, compte, visible=True):
+        if not self._est_admin():
+            return {"ok": False, "erreur": "Réservé à l'administrateur"}
+        import avis_site
+        return avis_site.afficher(str(compte or "")[:80], bool(visible))
 
     def admin_repondre(self, did, texte=None, statut=None):
         if not self._est_admin():

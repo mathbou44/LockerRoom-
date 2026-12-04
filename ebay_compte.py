@@ -28,11 +28,10 @@ import urllib.error
 import reseau
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
-try:                                         # 9 nov 2026 (Aikido) : XML lu avec defusedxml (pas d'entites ni de bombes XML)
-    from defusedxml.ElementTree import fromstring as _xml_sur
-except ImportError:                          # pragma: no cover
-    _xml_sur = ET.fromstring
+# 4 dec 2026 (Aikido « blacklisted XML parsing function ») : tout le XML passe par defusedxml (pas d'entites ni de
+# bombes XML), sans repli sur xml.etree : un avis SOAP d'eBay arrive sur une adresse publique.
+import defusedxml.ElementTree as ET
+_xml_sur = ET.fromstring
 from datetime import datetime, timedelta, timezone
 
 import appels_ebay
@@ -1091,7 +1090,6 @@ def corps_abonnement(adresse):
 
 def abonner_notifications(base_publique):
     """Abonne le compte eBay connecte aux alertes d'encans ; True si eBay a accepte."""
-    import xml.etree.ElementTree as ET
     cle = cle_notifications()
     if not cle:
         return False
@@ -1111,10 +1109,9 @@ def abonner_notifications(base_publique):
 
 def lire_notification(brut):
     """Un avis SOAP d'eBay -> {evenement, destinataire, item_id, titre, prix, devise} (ou None)."""
-    import xml.etree.ElementTree as ET
     try:
         racine = ET.fromstring(brut)
-    except ET.ParseError:
+    except Exception:                 # XML mal forme, ou entites refusees par defusedxml
         return None
     def premier(nom):
         for el in racine.iter():

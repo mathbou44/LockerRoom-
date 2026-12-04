@@ -59,7 +59,8 @@ admin.noter_erreur = _noter
 IOS = {"User-Agent": "Mozilla/5.0 (iPhone) LockerRoomiOS", "Origin": "http://localhost"}
 c = server.app.test_client()
 r = c.post("/demo", data={"code": "audit-local"}, headers=IOS)
-assert r.status_code == 302, r.status_code
+if not (r.status_code == 302):
+    raise SystemExit(repr(r.status_code))
 anonyme = server.app.test_client()
 
 # ce qu'on n'appelle pas dans la tournee : efface le compte (teste a part) ou n'a de sens que sur le serveur
@@ -201,10 +202,16 @@ for e in sorted(rapport["lents"], key=lambda x: -x["s"])[:12]:
 if "--test" in sys.argv:
     arite = [e for e in rapport["e500"] if e["exc"] and e["exc"][0] == "TypeError" and "positional argument" in str(e["exc"][1]) and "_appel_partage" in str(e["exc"][2])]
     normaux = [e for e in rapport["e500"] if e["args"] in ("sans", "sans session")]
-    assert not rapport["admin_ouvert"], rapport["admin_ouvert"][:3]
-    assert not rapport["sans_session"], rapport["sans_session"][:3]
-    assert not rapport["reserves"], rapport["reserves"][:3]
-    assert not arite, arite[:3]
-    assert not normaux, normaux[:3]
-    assert rapport["n_methodes"] >= 300, rapport["n_methodes"]
+    if not (not rapport["admin_ouvert"]):
+        raise SystemExit(repr(rapport["admin_ouvert"][:3]))
+    if not (not rapport["sans_session"]):
+        raise SystemExit(repr(rapport["sans_session"][:3]))
+    if not (not rapport["reserves"]):
+        raise SystemExit(repr(rapport["reserves"][:3]))
+    if not (not arite):
+        raise SystemExit(repr(arite[:3]))
+    if not (not normaux):
+        raise SystemExit(repr(normaux[:3]))
+    if not (rapport["n_methodes"] >= 300):
+        raise SystemExit(repr(rapport["n_methodes"]))
     print("AUDIT API OK")
