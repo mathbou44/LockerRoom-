@@ -23321,10 +23321,13 @@ async function adminAbonnes(relire = true){
   if (!d.ok) { z.innerHTML = `<div class="vide">${esc(d.erreur)}</div>`; return; }
   const k = d.stats || {}, ST = ST_AB2(), dev = d.devise || 'CAD';
   const filtre = S.filtreAb || 'payants', tri = S.triAb || 'vu', q = (S.chercheAb || '').trim().toLowerCase();
-  const FILTRES = [['payants', tt('Payants', 'Paying') + ' · ' + (d.pro || 0), c => c.statut === 'pro'], ['essai', tt('Essai', 'Trial') + ' · ' + (d.essai || 0), c => c.statut === 'essai'],
-    ['annule', tt('Annulation prévue', 'Cancelling') + ' · ' + (k.annulations_prevues || 0), c => c.annule], ['parti', tt('Partis', 'Churned') + ' · ' + (d.parti || 0), c => c.statut === 'parti'],
-    ['offert', tt('Offerts', 'Gifted') + ' · ' + (d.offert || 0), c => c.statut === 'offert'], ['gratuit', tt('Gratuit', 'Free') + ' · ' + (d.gratuit || 0), c => c.statut === 'gratuit'],
-    ['tous', tt('Tous', 'All') + ' · ' + d.total, () => true]];
+  // 4 dec 2026 (Mathieu : « je suis la 3 fois ») : ses propres comptes (admin), la demo, le sandbox et les anciens comptes relies
+  // ne sont dans aucune liste ni aucun compte des filtres : ils ont leur filtre a part, « Mes comptes ».
+  const FILTRES = [['payants', tt('Payants', 'Paying'), c => !c.test && c.statut === 'pro'], ['essai', tt('Essai', 'Trial'), c => !c.test && c.statut === 'essai'],
+    ['annule', tt('Annulation prévue', 'Cancelling'), c => !c.test && c.annule], ['parti', tt('Partis', 'Churned'), c => !c.test && c.statut === 'parti'],
+    ['offert', tt('Offerts', 'Gifted'), c => !c.test && c.statut === 'offert'], ['gratuit', tt('Gratuit', 'Free'), c => !c.test && c.statut === 'gratuit'],
+    ['tous', tt('Tous', 'All'), c => !c.test], ['moi', tt('Mes comptes et tests', 'My accounts and tests'), c => c.test]]
+    .map(([k_, t, f]) => [k_, t + ' · ' + d.comptes.filter(f).length, f]);
   const fx = (FILTRES.find(x => x[0] === filtre) || FILTRES[0])[2];
   const cle = {vu: c => c.vu_le || '', abonne: c => c.abonne_le || '', inscrit: c => c.cree_le || ''}[tri] || (c => c.vu_le || '');
   const l = d.comptes.filter(fx).filter(c => !q || [c.username, c.courriel].some(v => String(v || '').toLowerCase().includes(q)))
