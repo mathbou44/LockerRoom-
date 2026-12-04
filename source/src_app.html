@@ -22911,10 +22911,9 @@ async function vueCEO(){
       <div class="ceo-tl" id="ceo-tl"></div>
 
       ${tete('abonnes', `${ceoNb(a.total)} ${tt('comptes', 'accounts')}`)}
-      <div class="ceo-kpis p">${kpi('Pro', ceoNb(a.pro), '', 'vert')}${kpi(tt('Essai', 'Trial'), ceoNb(a.essai))}${kpi(tt('Gratuit', 'Free'), ceoNb(a.gratuit))}${kpi(tt('Offert', 'Gifted'), ceoNb(a.offert))}${kpi(tt('Annulés', 'Cancelled'), ceoNb(a.annules), tt('restent Pro jusqu’à la fin', 'stay Pro until period end'), a.annules ? 'or' : '')}${kpi(tt('Nouveaux 7 j', 'New 7 d'), ceoNb(a.nouveaux_7j))}${kpi(tt('Actifs 7 jours', 'Active 7 days'), ceoNb(a.actifs_7j), a.total ? Math.round(100 * a.actifs_7j / a.total) + (S.langue === 'en' ? '%' : ' %') + ' ' + tt('des comptes', 'of accounts') : '')}${kpi(tt('Essai → Pro', 'Trial → Pro'), conv == null ? '—' : String(conv).replace('.', S.langue === 'en' ? '.' : ',') + (S.langue === 'en' ? '%' : ' %'), tt('après la fin de l’essai', 'after the trial ends'))}</div>
-      <div class="ceo-c ceo-ordi"><div class="ceo-c-t">${tt('Derniers inscrits', 'Latest sign-ups')}</div><table class="ceo-t"><thead><tr><th>${tt('Compte', 'Account')}</th><th>${tt('Forfait', 'Plan')}</th><th>${tt('Connexion', 'Sign-in')}</th><th>${tt('Inscrit', 'Joined')}</th><th>${tt('Vu', 'Seen')}</th></tr></thead>
-        <tbody>${(a.derniers || []).map(x => `<tr><td><b>${esc(x.username)}</b></td><td><span class="ceo-p ${x.statut === 'pro' ? 'vert' : x.statut === 'essai' ? 'acc' : ''}">${({pro: 'Pro', essai: tt('Essai', 'Trial'), gratuit: tt('Gratuit', 'Free'), offert: tt('Offert', 'Gifted')})[x.statut] || x.statut}</span></td><td>${esc(x.connexion || '—')}</td><td>${ceoDate(x.cree_le)}</td><td>${x.vu_le ? ilYa(x.vu_le) : '—'}</td></tr>`).join('') || `<tr><td colspan="5" class="pale">${tt('Aucun compte pour l’instant', 'No accounts yet')}</td></tr>`}</tbody></table></div>
-      <button class="pilule" id="ceo-tous">${tt('Tous les abonnés et leurs actions', 'All subscribers and actions')} ›</button>
+      ${''/* 4 dec 2026 (Mathieu : « tout voir dans ma page avec les tuiles colorees, pas besoin de cliquer sur l'autre ») : les
+        chiffres et la liste des abonnes (recherche, filtres, fiche) directement ici ; avant, 8 tuiles ici et 8 autres dans une fenetre */}
+      <div id="ceo-ab-z"><div class="lecture"><span class="roue"></span></div></div>
 
       ${tete('revenus')}
       ${(() => { // 22 nov 2026 (Mathieu : « revoit le design ») : 3 cartes, un gros chiffre chacune, lisibles en 2 secondes ;
@@ -23033,6 +23032,7 @@ async function vueCEO(){
     document.body.appendChild(d); b.classList.add('ouvert');
     $$('[data-pk]', d).forEach(x => x.onclick = () => { vibrer(); ddFermer(); aller(x.dataset.pk); }); };
   const aller = (k) => { majNavM(k); S.ceoSec = k;
+    if (k === 'abonnes') { const za = $('#ceo-ab-z'); if (za && !za.dataset.fait) { za.dataset.fait = '1'; adminAbonnes(true, za); } }
     if (k === 'expert') { const ze = $('#ceo-ex-z'); if (ze && !ze.dataset.fait) { ze.dataset.fait = '1'; vueExpert(ze); } }
     if (k === 'outils') { /* 22 nov 2026 : #ceo-outils est aussi l'id du titre de la section (les outils se dessinaient dans son bandeau noir) */ const zo = $('#ceo-outils-z'); if (zo && !zo.dataset.fait) { zo.dataset.fait = '1'; const o = S.admOnglet; S.admOnglet = null; vueAdmin(o, zo); } } $$('.ceo-sec').forEach(x => x.classList.toggle('on', x.dataset.sec === k)); $$('[data-cn]').forEach(x => x.classList.toggle('on', x.dataset.cn === k));
     const n = $('.ceo-nav [data-cn="' + k + '"]'); if (n && n.scrollIntoView && innerWidth < 1100) n.scrollIntoView({inline: 'center', block: 'nearest'}); scrollTo(0, 0); const cm_ = $('.ceo-main'); if (cm_) cm_.scrollTop = 0;
@@ -23086,7 +23086,8 @@ async function vueCEO(){
   $$('[data-cn]').forEach(b => b.onclick = (e) => { e.preventDefault(); vibrer(); aller(b.dataset.cn); });
   $$('[data-va]').forEach(b => b.onclick = () => { vibrer(); aller(b.dataset.va); });
   $('#ceo-maj').onclick = () => { vibrer(); vueCEO(); };
-  $('#ceo-tous').onclick = () => { vibrer(); admPop(tt('Abonnés', 'Subscribers'), adminAbonnes); };
+  const chargerAb = () => { const za = $('#ceo-ab-z'); if (za && !za.dataset.fait) { za.dataset.fait = '1'; adminAbonnes(true, za); } };
+  if (S.ceoSec === 'abonnes') chargerAb();
   $('#ceo-dem').onclick = () => { vibrer(); admPop(tt('Demandes', 'Requests'), adminDemandes); };
   $('#ceo-credits').onclick = () => { vibrer(); feuilleCredits(); };
   $('#ceo-taches').onclick = async () => { vibrer(); const x = await API.admin_resume().catch(() => null); if (x && x.ok) feuilleTaches(x); };
@@ -23314,8 +23315,8 @@ const ST_AB2 = () => ({pro:['Pro', 'or'], offert:[tt('Pro offert', 'Gifted Pro')
 const SRC_AB = (x) => x === 'apple' ? 'Apple' : x === 'stripe' ? tt('Site (Stripe)', 'Web (Stripe)') : '';
 const PLAN_AB = (x) => x === 'annuel' ? tt('Annuel', 'Yearly') : x === 'mensuel' ? tt('Mensuel', 'Monthly') : '';
 const DATE_AB = (d) => { const t = tServeur(String(d || '').slice(0, 19)); return isFinite(t) ? new Date(t).toLocaleDateString(LOC(), {day:'numeric', month:'short', year:'numeric'}) : '—'; };
-async function adminAbonnes(relire = true){
-  const z = $('#adm-z'); const d = (!relire && S.abD) || await API.admin_abonnes().catch(e => ({ok:false, erreur:e.message}));
+async function adminAbonnes(relire = true, zone = null){
+  const z = zone || $('#adm-z') || $('#ceo-ab-z'), ceo = !!z && z.id === 'ceo-ab-z'; const d = (!relire && S.abD) || await API.admin_abonnes().catch(e => ({ok:false, erreur:e.message}));
   if (d && d.ok) S.abD = d;
   if (!z) return;
   if (!d.ok) { z.innerHTML = `<div class="vide">${esc(d.erreur)}</div>`; return; }
@@ -23332,9 +23333,10 @@ async function adminAbonnes(relire = true){
   const cle = {vu: c => c.vu_le || '', abonne: c => c.abonne_le || '', inscrit: c => c.cree_le || ''}[tri] || (c => c.vu_le || '');
   const l = d.comptes.filter(fx).filter(c => !q || [c.username, c.courriel].some(v => String(v || '').toLowerCase().includes(q)))
     .sort((a, b) => String(cle(b)).localeCompare(String(cle(a))));
-  const kpi = (lib, v, sous, ton) => `<div class="kpi ${ton || ''}"><span class="lib">${lib}</span><span class="v">${v}</span><span class="s">${sous || ''}</span></div>`;
+  const kpi = (lib, v, sous, ton) => ceo ? `<div class="ceo-k ${ton === 'or' ? 'vert' : ton === 'rouge' ? 'or' : ''}"><span>${lib}</span><b>${v}</b>${sous ? `<small>${sous}</small>` : ''}</div>`
+    : `<div class="kpi ${ton || ''}"><span class="lib">${lib}</span><span class="v">${v}</span><span class="s">${sous || ''}</span></div>`;
   const pct = v => v == null ? '—' : v + ' %';
-  z.innerHTML = `<div class="ab-kpis">
+  z.innerHTML = `<div class="${ceo ? 'ceo-kpis p' : 'ab-kpis'}">
       ${kpi(tt('Payants', 'Paying'), String(k.payants || 0), `${k.payants_apple || 0} Apple · ${k.payants_site || 0} ${tt('site', 'web')}`, 'or')}
       ${kpi(tt('Revenu / mois', 'Revenue / mo'), k.revenu_mensuel != null ? Number(k.revenu_mensuel).toFixed(0) + ' $' : '—', tt('estimé, ', 'estimated, ') + esc(dev))}
       ${kpi(tt('Nouveaux payants', 'New paying'), String(k.nouveaux_payants_30j || 0), `${k.nouveaux_payants_7j || 0} ${tt('cette semaine · 30 j', 'this week · 30 d')}`)}
@@ -23358,11 +23360,11 @@ async function adminAbonnes(relire = true){
         <span class="pastilles">${tag(st[0], st[1])}${c.source ? tag([PLAN_AB(c.plan), SRC_AB(c.source)].filter(Boolean).join(' · ')) : ''}${c.abonne_le ? tag(tt('Abonné le ', 'Since ') + DATE_AB(c.abonne_le)) : ''}${quand ? tag(quand, c.annule ? 'rouge' : '') : ''}${c.test ? tag(c.admin ? 'Admin' : c.relie_a ? tt('Relié à ', 'Linked to ') + c.relie_a : tt('Test', 'Test')) : ''}</span></span>
       <span class="droite"><span class="sous">${c.vu_le ? ilYa(c.vu_le) : '—'}</span></span></button>`; }).join('')}</div></div>`
       : `<div class="vide">${q ? tt('Personne ne correspond', 'No match') : tt('Aucun compte ici', 'No account here')}</div>`}`;
-  $$('[data-f]', z).forEach(b => b.onclick = () => { S.filtreAb = b.dataset.f; adminAbonnes(false); });
+  $$('[data-f]', z).forEach(b => b.onclick = () => { S.filtreAb = b.dataset.f; adminAbonnes(false, z); });
   $$('[data-c]', z).forEach(b => b.onclick = () => feuilleAbonne(d.comptes.find(c => c.id === b.dataset.c)));
-  $('#ab-tri').onchange = (e) => { S.triAb = e.target.value; adminAbonnes(false); };
+  $('#ab-tri').onchange = (e) => { S.triAb = e.target.value; adminAbonnes(false, z); };
   let minu = null; const ch = $('#ab-q');
-  ch.oninput = () => { clearTimeout(minu); minu = setTimeout(() => { S.chercheAb = ch.value; adminAbonnes(false).then(() => { const n = $('#ab-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
+  ch.oninput = () => { clearTimeout(minu); minu = setTimeout(() => { S.chercheAb = ch.value; adminAbonnes(false, z).then(() => { const n = $('#ab-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
   $('#ab-csv').onclick = () => {
     const col = ['username', 'courriel', 'statut', 'plan', 'source', 'abonne_le', 'forfait_fin', 'annule', 'jours_essai', 'cree_le', 'vu_le', 'test'];
     const cel = v => { const t = String(v == null ? '' : v); return /[",;\n]/.test(t) || /^[=+\-@]/.test(t) ? '"' + t.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : t; };
