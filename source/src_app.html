@@ -672,7 +672,8 @@ body.fetes .mot-ic{color:var(--h4,#F1D58E)}
 .vt-mois{display:flex; gap:4px; align-items:flex-end; height:130px; margin-top:8px} .vt-m{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0}
 .vt-b{position:relative; width:100%; height:110px; display:flex; align-items:flex-end; justify-content:center; gap:2px} .vt-b i{width:42%; border-radius:4px 4px 0 0; min-height:2px}
 .vt-b i.r{background:color-mix(in srgb, var(--acc) 45%, transparent)} .vt-b i.p{background:var(--vert)} .vt-b i.p.neg{background:var(--rouge)} .vt-m small{font-size:11px; color:var(--doux)}
-.fc-achat{margin:0 0 12px} .fc-ach{background:var(--carte2)} .fc-ach .ap-ic::before{background:var(--carte2)}
+.fc-achat{margin:0 0 12px} .fc-dach{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.fc-dach span{font-size:13px;color:var(--doux,#8a8f98)}.fc-dach .champ{max-width:170px;margin:0}.fc-dach-s{margin-top:4px;font-size:12px}
+.fc-ach{background:var(--carte2)} .fc-ach .ap-ic::before{background:var(--carte2)}
 /* 28 nov 2026 (audit complet) : « Cartes scannéesNumériseur… » collait le titre et la ligne du dessous */
 .lot-scan-b .ap-t{display:flex; flex-direction:column; gap:2px; white-space:normal; min-width:0} .lot-scan-b .ap-t small{font-size:12.5px; color:var(--doux); font-weight:500}
 .fc-ach .ap-t{display:flex; flex-direction:column; gap:2px; white-space:normal} .fc-ach .ap-t b{font-size:15px} .fc-ach .ap-t small{font-size:12.5px; color:var(--doux); font-weight:500}
@@ -19391,7 +19392,7 @@ function tuileAchetee(x){
   return slabUni({balise: 'button', cls: 'tuile-ach', attrs: `data-cle="${esc(x.cle)}"`, nom: x.joueur || titreCourt(x.titre) || tt('Carte', 'Card'), det: sansNomJoueur(titreCourt(x.titre), x.joueur),
     score: x.score, cle: 'a:' + x.cle, titre: x.titre, joueur: x.joueur,
     // 14 nov 2026 (Mathieu : « enlever Ask et Profit, mettre simplement le nombre de jours depuis l'achat ») : 2 chiffres
-    k3: [[tt('Payé', 'Paid'), x.cout != null ? argentCourt(x.cout) : '—'], [x.jours === 0 ? tt('Achetée', 'Bought') : tt('Achetée il y a', 'Bought'), x.jours === 0 ? tt('aujourd’hui', 'today') : x.jours === 1 ? tt('1 jour', '1 day ago') : x.jours != null ? x.jours + tt(' jours', ' days ago') : '—', x.jours != null && x.jours >= 90 ? 'g' : '']],
+    k3: [[tt('Payé', 'Paid'), x.cout != null ? argentCourt(x.cout) : '—'], [x.date_ajout ? (x.jours === 0 ? tt('Ajoutée', 'Added') : tt('Ajoutée il y a', 'Added')) : x.jours === 0 ? tt('Achetée', 'Bought') : tt('Achetée il y a', 'Bought'), x.jours === 0 ? tt('aujourd’hui', 'today') : x.jours === 1 ? tt('1 jour', '1 day ago') : x.jours != null ? x.jours + tt(' jours', ' days ago') : '—', x.jours != null && x.jours >= 90 ? 'g' : '']],
     photo: x.photo,
     // 27 nov 2026, 21 h 03 (Mathieu : « les pastilles devraient etre pareilles partout, Radar, Inventory » ; « voici les bonnes : celles du
     // Radar ») : les MEMES pastilles que le Radar (badgeSlab : icone, contour de couleur), empilees en haut a gauche de la photo
@@ -21797,10 +21798,24 @@ function questionAchat(z, l, cid, prix, oui){
   };
   peindre(); return true;
 }
+// 4 dec 2026 (Mathieu : « y'a aucun moyen de voir passe 90 jours ? ») : eBay ne rend les achats que sur 90 jours ; une carte
+// achetee avant, pas reliee a un achat, n'a que sa date d'AJOUT dans l'app. Sa vraie date d'achat s'ecrit ici (elle sert a
+// « Achetee il y a », a « A mettre sur eBay » apres 90 jours et au temps pour vendre)
+function dateAchatLigne(z, c){
+  if (!z || !c || !c.id || z.querySelector('.fc-dach')) return;
+  z.insertAdjacentHTML('beforeend', `<label class="fc-dach"><span>${tt('Date d’achat', 'Purchase date')}</span>
+    <input class="champ" type="date" id="c-dach" value="${esc(String(c.date_achat || '').slice(0, 10))}" max="${new Date().toISOString().slice(0, 10)}"></label>
+    ${c.date_achat ? '' : `<div class="sous fc-dach-s">${tt('Achetée il y a plus de 90 jours ? eBay ne la donne plus : mets la date ici.', 'Bought more than 90 days ago? eBay no longer gives it: set the date here.')}</div>`}`);
+  const i = z.querySelector('#c-dach');
+  i.onchange = async () => { const v = i.value || null;
+    const r = await essai(API.carte_sauver({id: c.id, date_achat: v}), v ? tt('Date d’achat enregistrée', 'Purchase date saved') : tt('Date d’achat effacée', 'Purchase date cleared'));
+    if (r && r.ok) { c.date_achat = v; const s_ = z.querySelector('.fc-dach-s'); if (s_ && v) s_.remove(); } };
+}
 async function achatCarte(c){
   const z = $('#c-achat'); if (!z) return;
   const r = await API.achats_carte(c.id).catch(() => null);
-  if (!$('#c-achat') || !r || !r.ok || (!r.lie && !r.suggestions.length)) { if (z) z.innerHTML = ''; return; }
+  if (!$('#c-achat')) return;
+  if (!r || !r.ok || (!r.lie && !r.suggestions.length)) { z.innerHTML = ''; dateAchatLigne(z, c); return; }
   const ic = `<span class="ap-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.ebay}</svg></span>`;
   const lienE = (a) => `${S.ebaySite || 'https://www.ebay.ca'}/itm/${encodeURIComponent(a.item_id)}`;
   if (r.lie) {
@@ -21815,7 +21830,7 @@ async function achatCarte(c){
     const x = await essai(API.achat_relier(c.id, a.item_id, a.n), tt('Achat relié · coût mis à jour', 'Purchase linked · cost updated'));
     if (x && x.ok) { const ci = $('#c-cout'); if (ci) ci.value = dev2(x.cout); c.cout = x.cout; achatCarte(c);
       const p = nb(c.prix_demande) || nb(c.prix_vendu) || nb(c.valeur); if (p) toast(tt('Profit à ', 'Profit at ') + argent(p, 0) + ' : ' + argent(profitA(p, x.cout), 2), 4000); }
-  })) return;
+  })) { dateAchatLigne(z, c); return; }
   let tous = false, fq = '';
   const peindre = (ouvert) => {
     // 10 nov 2026 (Mathieu : « j'ai bien plus que 30 cartes achetees ») : tous ses achats, avec une recherche
@@ -21827,6 +21842,7 @@ async function achatCarte(c){
         : `<div class="sous">${tt('Aucun achat qui ressemble à cette carte.', 'No purchase looks like this card.')}</div>`}
         ${!tous && r.suggestions.length > l.length ? `<button class="lien-t" id="c-ach-tous">${tt('Voir tous mes achats', 'See all my purchases')} (${r.nb_libres ?? r.suggestions.length})</button>` : ''}
         <div class="sous">${tt('Tes achats eBay non reliés. eBay en donne 90 jours à la fois ; SlabCoach les garde ensuite.', 'Your unlinked eBay purchases. eBay gives 90 days at a time; SlabCoach keeps them after.')}</div></div>` : ''}`;
+    dateAchatLigne(z, c);
     $('#c-ach-o').onclick = () => { vibrer(); peindre(!ouvert); };
     const t_ = $('#c-ach-tous'); if (t_) t_.onclick = () => { tous = true; peindre(true); };
     const q_ = $('#c-ach-q'); if (q_) q_.oninput = () => { fq = q_.value; const pos = q_.selectionStart; peindre(true); const q2 = $('#c-ach-q'); if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (e) {} } };

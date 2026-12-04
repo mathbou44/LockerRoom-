@@ -182,6 +182,20 @@ def _maintenant():
 _BASES_PRETES = set()      # 28 oct 2026 (vitesse) : schema et migrations verifies une fois par base et par demarrage
 
 
+def _date_achat(v):
+    """4 dec 2026 : une date d'achat ecrite a la main -> 'AAAA-MM-JJ', None (vide = effacer) ou False (refusee)."""
+    t = str(v or "").strip()[:10]
+    if not t:
+        return None
+    try:
+        j = datetime.strptime(t, "%Y-%m-%d")
+    except ValueError:
+        return False
+    if j.year < 1980 or j.date() > (datetime.now() + timedelta(days=1)).date():
+        return False
+    return j.strftime("%Y-%m-%d")
+
+
 def _connecter(chemin=None):
     p = chemin or CHEMIN_DB
     existe = os.path.exists(p)                 # 3 nov 2026 (revue) : AVANT connect (qui cree le fichier vide) : un compte
@@ -207,7 +221,10 @@ def _connecter(chemin=None):
                      ("valeur_annonces_le", "TEXT"), ("coins_json", "TEXT"), ("photo_ebay_le", "TEXT"),
                      # 20 nov 2026 : l'analyse de prix par les comps (ventes reelles de la meme carte), a part de la valeur
                      ("comps_valeur", "REAL"), ("comps_n", "INTEGER"), ("comps_sure", "INTEGER"), ("comps_le", "TEXT"), ("comps_haut", "REAL"),
-                     ("port_ebay", "REAL")):           # 2 dec 2026 : le cout de l'etiquette d'envoi lu chez eBay (verrouille l'envoi paye)         # 9 nov 2026 : repere prix sans vente (annonces pareilles - 10 %)         # 9 nov 2026 : preparee pour la vente, pas encore sur eBay (onglet « A finir »)            # 1er nov 2026 - l'etat estime (pre-gradation)   # 31 oct 2026 - vues des annonces
+                     ("port_ebay", "REAL"),
+                     # 4 dec 2026 (Mathieu : « y'a aucun moyen de voir passe 90 jours ? ») : la date d'achat ecrite a la main
+                     # (eBay ne rend les achats que sur 90 jours ; une carte achetee avant n'a que sa date d'ajout)
+                     ("date_achat", "TEXT")):           # 2 dec 2026 : le cout de l'etiquette d'envoi lu chez eBay (verrouille l'envoi paye)         # 9 nov 2026 : repere prix sans vente (annonces pareilles - 10 %)         # 9 nov 2026 : preparee pour la vente, pas encore sur eBay (onglet « A finir »)            # 1er nov 2026 - l'etat estime (pre-gradation)   # 31 oct 2026 - vues des annonces
         if col not in cols:
             c.execute(f"ALTER TABLE cartes ADD COLUMN {col} {typ}")
     # 1er nov 2026 - soumissions : les colonnes ajoutees apres coup
@@ -4436,7 +4453,8 @@ class Api:
     CHAMPS_CARTE = ("titre", "joueur", "annee", "marque", "set_nom", "numero", "parallele", "tirage", "auto", "grade", "equipe",
                     "cout", "valeur", "prix_demande", "emplacement", "statut", "item_number", "sku", "consignataire_id", "source",
                     "note", "client_id", "sport", "recrue", "relique", "cert", "photo", "photos", "photos_orig", "studio_v",
-                    "port_paye")                  # 16 nov 2026 : l'envoi paye d'une vente, corrige dans sa fiche
+                    "port_paye",                  # 16 nov 2026 : l'envoi paye d'une vente, corrige dans sa fiche
+                    "date_achat")                 # 4 dec 2026 : la date d'achat a la main (plus vieux que les 90 jours d'eBay)
 
     _INV_SCORES = {}
 
@@ -4745,8 +4763,9 @@ class Api:
             achat_le = {}
         lim90 = (datetime.now() - timedelta(days=AFFICHER_APRES_J)).strftime("%Y-%m-%d")
         for r in out:
-            le = str(achat_le.get(r.get("id")) or r.get("cree_le") or "")[:10]
+            le = str(achat_le.get(r.get("id")) or r.get("date_achat") or r.get("cree_le") or "")[:10]
             r["achete_le"] = le or None
+            r["date_ajout"] = not achat_le.get(r.get("id")) and not r.get("date_achat")
             r["a_afficher"] = bool(le and le <= lim90 and r.get("statut") == "En stock"
                                    and (r.get("emplacement") or "") not in ("Collection", "eBay") and not r.get("envoi_json"))
         for r in out:                            # 9 nov 2026 : preparee pour la vente, pas encore sur eBay
@@ -4932,6 +4951,10 @@ class Api:
                 d[k] = _float(d[k])
         if "tirage" in d:
             d["tirage"] = _int(d["tirage"])
+        if "date_achat" in d:
+            d["date_achat"] = _date_achat(d["date_achat"])
+            if d["date_achat"] is False:
+                return {"ok": False, "erreur": "Date d'achat invalide (AAAA-MM-JJ, pas dans le futur)"}
         # 4 nov 2026 (revue) : une mise a jour partielle (statut, prix...) n'efface plus le titre ; vide expres -> refait
         # avec toute la fiche
         if not d.get("id"):
@@ -11991,7 +12014,69 @@ class Api:
         comptes.fil(tour, nom="photos-semblables")
         return True
 
+    # 4 dec 2026, 12 h 40 (Mathieu, capture « Your bought cards… 94 % » : « c'est long en maudit ») : le journal montrait 11 a 22 s,
+    # et 3 ou 4 appels IDENTIQUES en meme temps (chacun refaisait tout : liaison des achats, doublons, ventes de chaque carte).
+    # (1) Un seul calcul a la fois par compte : les appels qui arrivent pendant qu'il roule attendent et recoivent le meme resultat.
+    # (2) Le prix propose tire des ventes : 3 s au plus dans la requete ; les cartes qui restent se calculent en fond et sont
+    # gardees 30 min (_ACH_PROP) : la prochaine ouverture est instantanee.
+    _ACH_VOL = {}
+    _ACH_VOL_V = threading.Lock()
+    _ACH_PROP = {}
+    _ACH_PROP_S = 1800.0
+    _ACH_CHAUFFE = [False]
+
     def achetees_tableau(self):
+        import comptes
+        k = (comptes.courant() if comptes.MULTI else None) or "_solo"
+        with Api._ACH_VOL_V:
+            v = Api._ACH_VOL.get(k)
+            chef = v is None
+            if chef:
+                v = Api._ACH_VOL[k] = {"ev": threading.Event(), "r": None}
+        if not chef:
+            if v["ev"].wait(90) and v["r"] is not None:
+                return json.loads(json.dumps(v["r"], default=str))
+            return self._achetees_tableau0()
+        try:
+            r = self._achetees_tableau0()
+            v["r"] = r
+            return r
+        finally:
+            v["ev"].set()
+            with Api._ACH_VOL_V:
+                if Api._ACH_VOL.get(k) is v:
+                    Api._ACH_VOL.pop(k, None)
+
+    @classmethod
+    def _ach_prop_lire(cls, titre):
+        e = cls._ACH_PROP.get(str(titre or ""))
+        return e[1] if e and time.time() - e[0] < cls._ACH_PROP_S else None
+
+    @classmethod
+    def _ach_prop_chauffer(cls, titres):
+        """Les prix proposes qui n'ont pas eu le temps d'etre calcules : en fond, gardes 30 min (une seule chauffe a la fois)."""
+        titres = [t for t in dict.fromkeys(titres) if t and cls._ach_prop_lire(t) is None][:300]
+        if not titres or cls._ACH_CHAUFFE[0]:
+            return
+        cls._ACH_CHAUFFE[0] = True
+
+        def tache():
+            try:
+                for t in titres:
+                    try:
+                        vc = vendues.memes_cache(t, n=40, age_max=30 * 86400)
+                        cls._ACH_PROP[t] = (time.time(), {"mediane": vc.get("mediane"), "nb": vc.get("nb")})
+                    except Exception:
+                        pass
+                    if len(cls._ACH_PROP) > 20000:
+                        cls._ACH_PROP.clear()
+            finally:
+                cls._ACH_CHAUFFE[0] = False
+        import contextvars
+        ctx = contextvars.copy_context()
+        threading.Thread(target=ctx.run, args=(tache,), daemon=True, name="achetees-prix").start()
+
+    def _achetees_tableau0(self):
         """-> {cartes: [{cle, carte_id, item_id, n, titre, photo, cout, achete_le, jours, score, joueur, pastilles, propose,
         source_prix, profit, quand, jours_restants, fort}], resume}"""
         import score_slab
@@ -12096,7 +12181,11 @@ class Api:
             out.append({"cle": f"c:{k['id']}", "carte_id": k["id"], "item_id": a.get("item_id") if a else None, "n": a.get("n") if a else None,
                         "titre": k.get("titre") or (a or {}).get("titre") or "", "joueur": k.get("joueur"),
                         "photo": ph_a or k.get("photo"), "cout": k.get("cout") if k.get("cout") is not None else (a or {}).get("cout"),
-                        "achete_le": str((a or {}).get("date") or k.get("cree_le") or "")[:10] or None,
+                        "achete_le": str((a or {}).get("date") or k.get("date_achat") or k.get("cree_le") or "")[:10] or None,
+                        # 4 dec 2026 (Mathieu : « pourquoi tu marques que je l'ai achetee il y a 14 jours ? » : eBay ne rend les achats
+                        # que sur 90 jours ; une carte achetee en juillet n'a pas d'achat relie, la date etait celle de son AJOUT
+                        # dans l'app) : on dit d'ou vient la date ; l'ecran ecrit « Ajoutee il y a » au lieu de « Achetee il y a »
+                        "date_ajout": not (a or {}).get("date") and not k.get("date_achat"),
                         "valeur_carte": k.get("valeur"), "prix_demande": k.get("prix_demande"),
                         "a_finir": bool("a_finir_le" in cols and k.get("a_finir_le")), "_ph_x": bool(a and a.get("photo") == "-"),
                         "ebay_etat": "pas_liste"})
@@ -12131,7 +12220,7 @@ class Api:
         comps = comps_permis(self)
         t0 = time.time()
         sem = self._ph_sem_lire()
-        a_chercher, heritees = [], []
+        a_chercher, heritees, a_chauffer = [], [], []
         for x in out:
             try:
                 j = (auj - datetime.fromisoformat(x["achete_le"])).days if x.get("achete_le") else None
@@ -12143,14 +12232,19 @@ class Api:
             # le prix propose : l'admin, la valeur des ventes de la MEME carte deja connues (aucun appel, aucun credit) ;
             # sinon le prix que tu as mis sur la carte
             prop, src = None, None
-            if comps and time.time() - t0 < 10:
-                try:
-                    vc = vendues.memes_cache(x["titre"], n=40, age_max=30 * 86400)
-                    if vc.get("mediane"):
-                        prop, src = float(vc["mediane"]), "ventes"
-                        x["nb_ventes"] = vc.get("nb")
-                except Exception:
-                    pass
+            if comps:
+                vc = Api._ach_prop_lire(x["titre"])
+                if vc is None and time.time() - t0 < 3:
+                    try:
+                        vc = vendues.memes_cache(x["titre"], n=40, age_max=30 * 86400)
+                        Api._ACH_PROP[str(x["titre"] or "")] = (time.time(), {"mediane": vc.get("mediane"), "nb": vc.get("nb")})
+                    except Exception:
+                        vc = None
+                elif vc is None:
+                    a_chauffer.append(x["titre"])
+                if vc and vc.get("mediane"):
+                    prop, src = float(vc["mediane"]), "ventes"
+                    x["nb_ventes"] = vc.get("nb")
             if prop is None and (x.get("prix_demande") or x.get("valeur_carte")):
                 prop, src = float(x.get("prix_demande") or x.get("valeur_carte")), "ton prix"
             x["propose"] = round(prop, 2) if prop else None
@@ -12167,7 +12261,7 @@ class Api:
             if comps and not x.get("photo") and not x.get("_attente_h") and (x.get("_ph_x") or (x.get("jours") or 0) > 85 or not x.get("item_id")):
                 try:                                   # eBay n'a plus la photo : celle d'une vente de la MEME carte
                     ph = None
-                    if time.time() - t0 < 12:
+                    if time.time() - t0 < 4:
                         vs = vendues.memes_cache(x["titre"], n=12, age_max=365 * 86400)
                         ph = next((v.get("photo") for v in (vs.get("ventes") or []) if str(v.get("photo") or "").startswith("http")), None)
                     # 14 nov 2026 (Mathieu : « je parle de la photo de la carte ») : pas de vente connue de la MEME carte ->
@@ -12219,6 +12313,8 @@ class Api:
                   "profit": round(sum(x["profit"] for x in out if x.get("profit") is not None), 2),
                   "apres_j": AFFICHER_APRES_J, "comps": comps, "lies_auto": lies_auto,
                   "photos_en_route": sum(1 for x in out if x.get("item_id") and not x.get("photo") and not x.get("_ph_x"))}
+        if a_chauffer:
+            Api._ach_prop_chauffer(a_chauffer)
         if heritees:
             self._photos_heritees_fond(heritees)
             resume["photos_en_route"] += len(heritees[:150])
@@ -12557,7 +12653,7 @@ class Api:
             cols = {r[1] for r in c.execute("PRAGMA table_info(cartes)")}
             sp = "sport" if "sport" in cols else "NULL AS sport"
             sel = (f"SELECT id, titre, joueur, annee, set_nom, parallele, tirage, auto, grade, {sp}, cout, prix_vendu, frais, profit, canal, "
-                   "cree_le, vendu_le, photo, (SELECT MIN(date) FROM achats_ebay a WHERE a.carte_id=cartes.id) AS achete_le "
+                   "cree_le, vendu_le, photo, COALESCE((SELECT MIN(date) FROM achats_ebay a WHERE a.carte_id=cartes.id), date_achat) AS achete_le "
                    "FROM cartes WHERE statut='Vendue' AND vendu_le IS NOT NULL")
             l = _dicts(c.execute(sel + f" AND {cond} ORDER BY vendu_le DESC", args))
             douze = _dicts(c.execute("SELECT substr(vendu_le,1,7) AS m, COUNT(*) AS nb, SUM(prix_vendu) AS rev, "
@@ -13766,7 +13862,7 @@ class Api:
             c = self._db()
             try:
                 dispo = _dicts(c.execute("SELECT * FROM cartes WHERE statut IN ('En stock','Listée')"))
-                vendues = _dicts(c.execute("SELECT cree_le, vendu_le FROM cartes WHERE statut='Vendue' AND vendu_le >= ?",
+                vendues = _dicts(c.execute("SELECT COALESCE(date_achat, cree_le) AS cree_le, vendu_le FROM cartes WHERE statut='Vendue' AND vendu_le >= ?",
                                            ((maint - timedelta(days=183)).strftime("%Y-%m-%d"),)))
                 try:
                     hist = _dicts(c.execute("SELECT jour, valeur FROM valeur_historique ORDER BY jour"))

@@ -7,6 +7,14 @@ modeles SlabIQ, journal) en un .zip, envoye dans un bucket R2. Les bases SQLite 
 (une copie coherente, meme pendant une ecriture). Les caches qui se refont seuls sont laisses de cote.
 On garde : les 7 dernieres nuits + un dimanche par semaine pendant 8 semaines (le reste est efface du bucket).
 
+4 dec 2026 (courriel de Render a Mathieu : « 70 % des 5 Go de bande passante du mois » des le 4 du mois) : le zip COMPLET
+(1,2 Go) partait chaque nuit = 1,16 Go sortis de Render par nuit (36 Go par mois, payants au-dela de 5 Go). Maintenant :
+  - le dimanche (ou s'il n'y a pas encore de complete) : la sauvegarde COMPLETE, comme avant (slabcoach_AAAA-MM-JJ.zip) ;
+  - les autres nuits : seulement les fichiers ajoutes ou changes depuis la derniere complete (slabcoach_AAAA-MM-JJ_diff.zip),
+    avec BASE.txt (la complete a prendre d'abord) et SUPPRIMES.txt (les fichiers disparus depuis).
+  Restaurer = la complete nommee dans BASE.txt, puis le _diff.zip par-dessus (et effacer les fichiers de SUPPRIMES.txt).
+  Si le diff ferait plus de 60 % de la complete, on fait la complete (pas d'economie a faire un diff).
+
 Dans Render (Environment), l'admin met lui-meme :
   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET (defaut : slabcoach-sauvegardes).
 Sans ces cles : rien ne part (le .zip reste telechargeable a la main dans Admin).
@@ -82,15 +90,66 @@ def taille_donnees(racine=None):
     return t
 
 
-def faire_zip(dest, racine=None):
-    """Toutes les donnees -> dest (.zip). Une base SQLite : sa copie coherente (API de sauvegarde), jamais le fichier vivant."""
+def _base_chemin():
+    import comptes
+    return os.path.join(comptes.DONNEES, "sauvegarde_r2_base.json")
+
+
+def base_lire():
+    """La derniere sauvegarde complete : {cle, le, fichiers: {chemin relatif: [taille, mtime]}} ou {}."""
+    try:
+        with open(_base_chemin(), encoding="utf-8") as f:
+            d = json.load(f) or {}
+        return d if isinstance(d.get("fichiers"), dict) and d.get("cle") else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _base_ecrire(d):
+    p = _base_chemin()
+    try:
+        with open(p + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        os.replace(p + ".tmp", p)
+    except OSError:
+        pass
+
+
+def inventaire(racine=None):
+    """{chemin relatif: [taille, mtime entier]} de tout ce qui se sauvegarde."""
+    racine = racine or _racine()
+    out = {}
+    for ch in _fichiers(racine):
+        try:
+            st = os.stat(ch)
+            out[os.path.relpath(ch, racine)] = [st.st_size, int(st.st_mtime)]
+        except OSError:
+            pass
+    return out
+
+
+def changes(inv, base):
+    """Les fichiers nouveaux ou changes depuis la complete (taille ou date differente), et ceux qui ont disparu."""
+    bf = (base or {}).get("fichiers") or {}
+    nouveaux = [k for k, v in inv.items() if bf.get(k) != v]
+    partis = sorted(k for k in bf if k not in inv)
+    return nouveaux, partis
+
+
+def faire_zip(dest, racine=None, seulement=None, extras=None):
+    """Toutes les donnees -> dest (.zip). Une base SQLite : sa copie coherente (API de sauvegarde), jamais le fichier vivant.
+    seulement : un ensemble de chemins relatifs (sauvegarde differentielle) ; extras : {nom: texte} ajoutes au zip."""
     racine = racine or _racine()
     n = 0
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=5) as z:
+        for nom_x, texte in (extras or {}).items():
+            z.writestr(nom_x, texte)
         for ch in _fichiers(racine):
             if os.path.abspath(ch) == os.path.abspath(dest):
                 continue
             nom = os.path.relpath(ch, racine)
+            if seulement is not None and nom not in seulement:
+                continue
             try:
                 if ch.endswith((".sqlite", ".sqlite3", ".db")):
                     fd, copie = tempfile.mkstemp(suffix=".sqlite", dir=os.path.dirname(dest))
@@ -128,7 +187,8 @@ def _client():
 
 
 def a_garder(cles, auj=None):
-    """Les cles (slabcoach_AAAA-MM-JJ.zip) a garder : les GARDE_NUITS plus recentes + un dimanche par semaine (8 semaines)."""
+    """Les cles (slabcoach_AAAA-MM-JJ.zip ou _diff.zip) a garder : les GARDE_NUITS plus recentes + un dimanche par semaine
+    (8 semaines) + la complete la plus recente (les diffs des derniers jours en dependent, meme si le dimanche a echoue)."""
     auj = auj or datetime.now(timezone.utc).date()
     dates = {}
     for k in cles:
@@ -139,11 +199,13 @@ def a_garder(cles, auj=None):
     recentes = sorted(dates, key=lambda k: dates[k], reverse=True)[:GARDE_NUITS]
     lim = auj - timedelta(weeks=GARDE_DIMANCHES)
     dimanches = [k for k in dates if dates[k].weekday() == 6 and dates[k] >= lim]
-    return set(recentes) | set(dimanches) | {k for k in cles if k not in dates}
+    completes = sorted((k for k in dates if not k.endswith("_diff.zip")), key=lambda k: dates[k], reverse=True)[:1]
+    return set(recentes) | set(dimanches) | set(completes) | {k for k in cles if k not in dates}
 
 
-def envoyer(client=None, bucket=None, racine=None):
-    """Fait le .zip, l'envoie dans R2, efface les vieilles sauvegardes. -> le statut."""
+def envoyer(client=None, bucket=None, racine=None, complete=None):
+    """Fait le .zip (complet le dimanche, sinon les changements depuis la complete), l'envoie dans R2, efface les vieilles
+    sauvegardes. -> le statut."""
     t0 = time.time()
     bucket = bucket or os.environ.get("R2_BUCKET") or "slabcoach-sauvegardes"
     racine = racine or _racine()
@@ -157,12 +219,30 @@ def envoyer(client=None, bucket=None, racine=None):
         return s
     fd, z = tempfile.mkstemp(prefix="slabcoach_", suffix=".zip", dir=tmpd)
     os.close(fd)
+    inv = inventaire(racine)
+    base = base_lire()
+    if complete is None:
+        complete = not base or datetime.now(timezone.utc).weekday() == 6
+    seulement, extras = None, None
+    if not complete:
+        nouveaux, partis = changes(inv, base)
+        t_diff = sum(inv[k][0] for k in nouveaux)
+        t_tout = sum(v[0] for v in inv.values()) or 1
+        if t_diff > 0.6 * t_tout:
+            complete = True
+        else:
+            seulement = set(nouveaux)
+            extras = {"BASE.txt": base["cle"] + "\n", "SUPPRIMES.txt": "\n".join(partis) + ("\n" if partis else "")}
     try:
-        n = faire_zip(z, racine)
-        cle = PREFIXE + datetime.now(timezone.utc).strftime("%Y-%m-%d") + ".zip"
+        n = faire_zip(z, racine, seulement=seulement, extras=extras)
+        cle = PREFIXE + datetime.now(timezone.utc).strftime("%Y-%m-%d") + ("" if complete else "_diff") + ".zip"
         client = client or _client()
         client.upload_file(z, bucket, cle)
-        s.update(ok=True, cle=cle, fichiers=n, taille=os.path.getsize(z), duree_s=round(time.time() - t0))
+        s.update(ok=True, cle=cle, fichiers=n, taille=os.path.getsize(z), duree_s=round(time.time() - t0), complete=complete)
+        if complete:
+            _base_ecrire({"cle": cle, "le": s["le"], "fichiers": inv})
+        else:
+            s["base"] = base.get("cle")
         try:
             cles = []
             for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=PREFIXE):
@@ -220,7 +300,7 @@ def lancer():
     def tache():
         try:
             r = envoyer()
-            print("Sauvegarde R2 : " + json.dumps({k: r.get(k) for k in ("ok", "cle", "taille", "duree_s", "erreur")}), flush=True)
+            print("Sauvegarde R2 : " + json.dumps({k: r.get(k) for k in ("ok", "cle", "taille", "duree_s", "complete", "base", "erreur")}), flush=True)
         except Exception as e:
             print("Sauvegarde R2 : " + repr(e), flush=True)
         finally:
