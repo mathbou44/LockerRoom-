@@ -789,6 +789,14 @@ def tableau(api):
         alertes.append({"k": "couts", "n": couts["a_remplir"], "ton": "acc", "section": "services"})
     if revenus["annualise"] >= 0.8 * revenus["seuil_tps"]:
         alertes.append({"k": "tps", "ton": "rouge", "section": "obligations"})
+    # 5 dec 2026 (« l'app est vivante ») : ce qui bloque l'apprentissage (score pas reappris, test du site refuse, memoire du
+    # serveur pres de sa limite) est une alerte du jour ; le detail est dans la section « Donnees »
+    try:
+        import donnees_vivantes
+        for x in donnees_vivantes.resume(leger=True).get("alertes") or []:
+            alertes.append({"k": "donnees", "quoi": x["k"], "jours": x.get("jours"), "ton": x["ton"], "section": "donnees"})
+    except Exception:
+        pass
     # -- la preuve en direct (preuve.py) : jours figes, horodatage, chaine intacte, premiers resultats
     try:
         import preuve

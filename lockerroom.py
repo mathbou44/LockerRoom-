@@ -2896,6 +2896,22 @@ class Api:
         r = entrainement.ajouter_reference(d or {})
         return {**r, **({"stats": entrainement.stats()} if r.get("ok") else {})}
 
+    def admin_donnees(self):
+        """5 dec 2026 (Mathieu : « quel indicateur me montre que + X ventes ont ete analysees, que le test a ete refait ? ») :
+        ce que le serveur a appris et quand (donnees_vivantes) : des comptes et des dates, aucun prix."""
+        if not self._est_admin():
+            return {"ok": False, "erreur": "Réservé à l'administrateur"}
+        import admin
+        import donnees_vivantes
+        try:
+            s = admin.sante()
+        except Exception:
+            s = {}
+        r = donnees_vivantes.resume(taches=s.get("taches") or {})
+        r["demarre_le"] = s.get("demarre_le")
+        r["en_ligne_h"] = s.get("en_ligne_h")
+        return r
+
     def admin_sante(self):
         if not self._est_admin():
             return {"ok": False, "erreur": "Réservé à l'administrateur"}

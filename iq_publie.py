@@ -8,9 +8,19 @@ import os
 CHEMIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "slabiq_tests.json")
 
 
+def chemin_publie():
+    """5 dec 2026 : le test publie se refait seul sur le serveur (auto_iq) ; son resultat, s'il est valide, passe avant celui
+    du depot. Une seule porte pour tout le monde (site, app, descriptions) : les chiffres restent les memes partout."""
+    try:
+        import auto_iq
+        return auto_iq.fichier("slabiq_tests.json")
+    except Exception:
+        return CHEMIN
+
+
 def lire(chemin=None):
     try:
-        with open(chemin or CHEMIN, encoding="utf-8") as f:
+        with open(chemin or chemin_publie(), encoding="utf-8") as f:
             return json.load(f) or {}
     except (OSError, ValueError):
         return {}

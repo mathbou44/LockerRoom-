@@ -6387,6 +6387,28 @@ html.tel-large .fen.fa .fen-img{max-height:calc(46vh / 1.12) !important}
 .ceo-al-l.rouge i{background:var(--rouge)} .ceo-al-l.or i{background:var(--or)} .ceo-al-l.acc i{background:var(--acc)} .ceo-al-l.vert i{background:var(--vert)}
 .ceo-al-l.rouge{border-color:color-mix(in srgb, var(--rouge) 40%, var(--ligne))}
 .ceo-kpis{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+/* 5 dec 2026 : la section « Donnees vivantes » du CEO */
+.dn-als{display:flex; flex-direction:column; gap:8px; margin:12px 0}
+.dn-al{display:flex; flex-direction:column; gap:3px; padding:12px 14px; border-radius:14px; border:1px solid var(--ligne); background:var(--carte)}
+.dn-al.rouge{border-color:#FF6B81; background:rgba(255,107,129,.10)} .dn-al.or{border-color:var(--or); background:rgba(255,190,80,.08)}
+.dn-al b{font-size:14.5px} .dn-al small{font-size:12.5px; color:var(--doux); line-height:1.35}
+.dn-ok{margin:12px 0; padding:10px 14px; border-radius:14px; border:1px solid var(--ligne); color:var(--vert); font-size:14px}
+.dn-g{display:grid; grid-template-columns:1fr; gap:10px; margin:4px 0 14px}
+@media (min-width:900px){ .dn-g{grid-template-columns:1fr 1fr} }
+.dn-c{padding:12px 14px; border-radius:16px; background:var(--carte); border:1px solid var(--ligne); min-width:0}
+.dn-c h4, .dn-st{margin:0 0 8px; font:700 12px var(--f-cond); letter-spacing:.08em; text-transform:uppercase; color:var(--doux)}
+.dn-st{margin:16px 0 8px} .dn-c p{margin:8px 0 0; font-size:12px; color:var(--doux); line-height:1.35; min-height:1em}
+.dn-bars{display:flex; align-items:flex-end; gap:2px; height:92px}
+.dn-bars i{flex:1 1 0; min-width:0; border-radius:3px 3px 0 0; background:var(--vert); opacity:.9}
+.dn-bars i.dn-d{background:var(--acc, #B9B6FF)} .dn-bars i.dn-v{background:var(--ligne); opacity:.7}
+.dn-axe{display:flex; justify-content:space-between; margin-top:4px; font-size:11px; color:var(--doux)}
+.dn-r{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:12px 14px; margin-bottom:8px; border-radius:14px; background:var(--carte); border:1px solid var(--ligne)}
+.dn-r-t{display:flex; flex-direction:column; gap:2px; min-width:0} .dn-r-t b{font-size:14.5px} .dn-r-t small{font-size:12.5px; color:var(--doux); line-height:1.35}
+.dn-r-e{font:700 14px var(--f-cond); white-space:nowrap; align-self:center} .dn-r-e.vert{color:var(--vert)} .dn-r-e.rouge{color:#FF6B81} .dn-r-e.or{color:var(--or)}
+.dn-h{grid-column:1 / -1; list-style:none; margin:6px 0 0; padding:8px 0 0; border-top:1px solid var(--ligne); display:flex; flex-direction:column; gap:4px}
+.dn-h li{font-size:12.5px; color:var(--doux); line-height:1.35} .dn-h li b{color:var(--texte, #fff); font-weight:600}
+.dn-h li.ok span{color:var(--vert)} .dn-h li.non span{color:var(--or)}
+.dn-n{font-size:12px; color:var(--doux); margin:8px 2px 0}
 .ceo-k{display:flex; flex-direction:column; gap:2px; padding:12px 14px; border-radius:16px; background:var(--carte); border:1px solid var(--ligne); min-width:0}
 .ceo-k span{font:700 11px var(--f-cond); letter-spacing:.1em; text-transform:uppercase; color:var(--doux)}
 .ceo-k b{font:700 26px/1.1 var(--f-cond); white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .ceo-k small{font-size:12.5px; color:var(--doux)}
@@ -7537,6 +7559,7 @@ html body .onglets .pastille[hidden], html body .onglets .cloche-n[hidden]{displ
   html body .ceo-sec[data-sec="outils"] .adm-emb .adm-etat{padding:8px 14px !important; margin-bottom:4px !important}
   /* Abonnes : les 8 chiffres sur une rangee */
   html body .ceo-sec[data-sec="abonnes"] .ceo-kpis.p{grid-template-columns:repeat(8, minmax(0,1fr)) !important}
+  html body .ceo-sec[data-sec="donnees"] .ceo-kpis.p{grid-template-columns:repeat(4, minmax(0,1fr)) !important}
 }
 .ceo-entw{position:fixed; inset:0; z-index:120; display:grid; place-items:center} .ceo-entw[hidden]{display:none}
 .ceo-entw-f{position:absolute; inset:0; background:rgba(5,5,8,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px)}
@@ -22635,7 +22658,7 @@ function popTache(t, projets, apres){
 }
 const CEO_IC = {expert: '<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>', outils: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>', taches: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>', apercu: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>', abonnes: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c1.8.6 3 2.6 3.2 5.5"/>',
   revenus: '<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5c-2.6 0-4.5 1.3-4.5 3.2 0 4.3 9 2.4 9 6.8 0 2-1.9 3.5-4.5 3.5-2.4 0-4.2-1.1-4.7-2.8"/>',
-  services: '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/>', quotas: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  services: '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/>', quotas: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', donnees: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   demandes: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', obligations: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3M8 17h6"/>',
   securite: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>', preuve: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>', croissance: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'};
 // 16 nov 2026 (Mathieu : « SlabIQ doit proposer exactement ce qu'un expert aurait achete : pour un flip, ou pour garder ;
@@ -22801,7 +22824,7 @@ async function vueCEO(){
   // les questions de SlabIQ arrivent dans « A faire » et menent a « Entrainer SlabIQ »
   // 17 nov 2026 (« trop de places differentes pour aider l'IA ») : UNE seule place : la page Entrainer SlabIQ (tuile d'accueil + menu)
   const T = CEO_TXT(), a = r.abonnes || {}, rv = r.revenus || {}, c = r.couts || {}, sec = r.securite || {}, dm = r.demandes || {}, er = r.erreurs || {};
-  const SECTIONS = [['apercu', tt('Aujourd’hui', 'Today')], ['taches', tt('Mes tâches', 'My tasks')], ['outils', tt('Outils admin', 'Admin tools')], ['expert', tt('Entraîner SlabIQ', 'Train SlabIQ')], ['abonnes', tt('Abonnés', 'Subscribers')], ['revenus', tt('Revenus et coûts', 'Revenue and costs')],
+  const SECTIONS = [['apercu', tt('Aujourd’hui', 'Today')], ['taches', tt('Mes tâches', 'My tasks')], ['outils', tt('Outils admin', 'Admin tools')], ['expert', tt('Entraîner SlabIQ', 'Train SlabIQ')], ['abonnes', tt('Abonnés', 'Subscribers')], ['donnees', tt('Données vivantes', 'Live data')], ['revenus', tt('Revenus et coûts', 'Revenue and costs')],
     ['services', tt('Outils et abonnements', 'Tools and subscriptions')], ['quotas', tt('Crédits et quotas', 'Credits and quotas')], ['preuve', tt('Preuve en direct', 'Live proof')], ['demandes', tt('Bugs et propositions', 'Bugs and requests')],
     ['obligations', tt('Taxes et obligations', 'Taxes and obligations')], ['securite', tt('Sécurité', 'Security')], ['croissance', tt('Croissance et revenus en plus', 'Growth and extra revenue')]];
   // les alertes du jour, en mots
@@ -22814,6 +22837,7 @@ async function vueCEO(){
     : x.k === 'preuve_retard' ? tt('Preuve en direct : pas de jour figé depuis hier', 'Live proof: no day frozen since yesterday')
     : x.k === 'secn' ? tt(`Sécurité : ${x.n} vérifications à régler`, `Security: ${x.n} checks to fix`)
     : x.k === 'iqq' ? tt(`SlabIQ a ${x.n} question${x.n > 1 ? 's' : ''} pour toi (cotes à valider)`, `SlabIQ has ${x.n} question${x.n > 1 ? 's' : ''} for you (ratings to confirm)`)
+    : x.k === 'donnees' ? txtDonnee(x)
     : x.k === 'tps' ? tt('TPS/TVQ : les revenus annualisés approchent 30 000 $', 'GST/QST: annualized revenue is nearing $30,000') : '';
   { const secs = (r.alertes || []).filter(x => x.k === 'sec');
     if (secs.length > 1) { const i = r.alertes.indexOf(secs[0]); r.alertes = r.alertes.filter(x => x.k !== 'sec'); r.alertes.splice(i, 0, {k: 'secn', n: secs.length, ton: 'or', section: 'securite'}); } }
@@ -22821,7 +22845,7 @@ async function vueCEO(){
   // vite ce que je veux dans le menu de gauche ; maximiser l'espace et tout doit fitter dans un ecran ») : l'accueil tient dans
   // l'ecran (a faire + 6 chiffres + inscriptions, ce mois-ci, echeances) ; chaque section est une page a part, choisie au menu,
   // regroupe en 3 familles, avec le nombre de choses a regler a cote
-  const GROUPES = [[tt('Entreprise', 'Business'), ['abonnes', 'revenus', 'croissance']], [tt('Opérations', 'Operations'), ['demandes', 'services', 'quotas']],
+  const GROUPES = [[tt('Entreprise', 'Business'), ['abonnes', 'revenus', 'croissance']], [tt('Opérations', 'Operations'), ['donnees', 'demandes', 'services', 'quotas']],
     [tt('Conformité', 'Compliance'), ['obligations', 'securite', 'preuve']], [tt('Outils', 'Tools'), ['outils']]];   // 17 nov 2026 : « Entrainer SlabIQ » monte en haut du menu (« je trouve pas c'est ou »)
   const nbSec = {}; (r.alertes || []).forEach(x => { nbSec[x.section] = (nbSec[x.section] || 0) + 1; });
   const tonSec = {}; (r.alertes || []).forEach(x => { if (x.ton === 'rouge' || !tonSec[x.section]) tonSec[x.section] = x.ton; });
@@ -22831,7 +22855,7 @@ async function vueCEO(){
   // 16 nov 2026 (Mathieu : « la todo est toujours en ordre d'importance ») : 0 = la preuve brisee, 1 = urgent (echeance dans
   // 7 jours, quota presque vide, seuil TPS), 2 = bientot (echeance dans 30 jours, securite, preuve en retard), 3 = a faire
   // (demandes a lire), 4 = quand tu peux (couts a remplir) ; a importance egale : l'echeance la plus proche, le quota le plus plein
-  const prioA = (x) => { const g = x.k === 'preuve_brisee' ? 0 : x.k === 'tps' || (x.k === 'obl' && x.jours <= 7) || (x.k === 'quota' && x.pct >= 90) ? 1
+  const prioA = (x) => { const g = x.k === 'preuve_brisee' ? 0 : (x.k === 'donnees' && x.ton === 'rouge') || x.k === 'tps' || (x.k === 'obl' && x.jours <= 7) || (x.k === 'quota' && x.pct >= 90) ? 1
       : x.k === 'obl' || x.k === 'sec' || x.k === 'secn' || x.k === 'quota' || x.k === 'preuve_retard' ? 2 : x.k === 'demandes' || x.k === 'iqq' ? 3 : 4;
     const d = x.k === 'obl' ? Math.min(999, Math.max(0, x.jours || 0)) : x.k === 'quota' ? 100 - Math.min(100, x.pct || 0) : x.k === 'secn' || x.k === 'sec' ? 400 : 500;
     return g * 1000 + d; };
@@ -22930,6 +22954,10 @@ async function vueCEO(){
       ${''/* 4 dec 2026 (Mathieu : « tout voir dans ma page avec les tuiles colorees, pas besoin de cliquer sur l'autre ») : les
         chiffres et la liste des abonnes (recherche, filtres, fiche) directement ici ; avant, 8 tuiles ici et 8 autres dans une fenetre */}
       <div id="ceo-ab-z"><div class="lecture"><span class="roue"></span></div></div>
+
+      ${tete('donnees')}
+      ${''/* 5 dec 2026 (Mathieu : « quel indicateur me montre que + X ventes ont ete analysees, que le test a ete refait ? ») */}
+      <div id="ceo-dn-z"><div class="lecture"><span class="roue"></span></div></div>
 
       ${tete('revenus')}
       ${(() => { // 22 nov 2026 (Mathieu : « revoit le design ») : 3 cartes, un gros chiffre chacune, lisibles en 2 secondes ;
@@ -23049,6 +23077,7 @@ async function vueCEO(){
     $$('[data-pk]', d).forEach(x => x.onclick = () => { vibrer(); ddFermer(); aller(x.dataset.pk); }); };
   const aller = (k) => { majNavM(k); S.ceoSec = k;
     if (k === 'abonnes') { const za = $('#ceo-ab-z'); if (za && !za.dataset.fait) { za.dataset.fait = '1'; adminAbonnes(true, za); } }
+    if (k === 'donnees') { const zd = $('#ceo-dn-z'); if (zd && !zd.dataset.fait) { zd.dataset.fait = '1'; adminDonnees(zd); } }
     if (k === 'expert') { const ze = $('#ceo-ex-z'); if (ze && !ze.dataset.fait) { ze.dataset.fait = '1'; vueExpert(ze); } }
     if (k === 'outils') { /* 22 nov 2026 : #ceo-outils est aussi l'id du titre de la section (les outils se dessinaient dans son bandeau noir) */ const zo = $('#ceo-outils-z'); if (zo && !zo.dataset.fait) { zo.dataset.fait = '1'; const o = S.admOnglet; S.admOnglet = null; vueAdmin(o, zo); } } $$('.ceo-sec').forEach(x => x.classList.toggle('on', x.dataset.sec === k)); $$('[data-cn]').forEach(x => x.classList.toggle('on', x.dataset.cn === k));
     const n = $('.ceo-nav [data-cn="' + k + '"]'); if (n && n.scrollIntoView && innerWidth < 1100) n.scrollIntoView({inline: 'center', block: 'nearest'}); scrollTo(0, 0); const cm_ = $('.ceo-main'); if (cm_) cm_.scrollTop = 0;
@@ -23104,6 +23133,7 @@ async function vueCEO(){
   $('#ceo-maj').onclick = () => { vibrer(); vueCEO(); };
   const chargerAb = () => { const za = $('#ceo-ab-z'); if (za && !za.dataset.fait) { za.dataset.fait = '1'; adminAbonnes(true, za); } };
   if (S.ceoSec === 'abonnes') chargerAb();
+  if (S.ceoSec === 'donnees') { const zd = $('#ceo-dn-z'); if (zd && !zd.dataset.fait) { zd.dataset.fait = '1'; adminDonnees(zd); } }
   $('#ceo-dem').onclick = () => { vibrer(); admPop(tt('Demandes', 'Requests'), adminDemandes); };
   $('#ceo-credits').onclick = () => { vibrer(); feuilleCredits(); };
   $('#ceo-taches').onclick = async () => { vibrer(); const x = await API.admin_resume().catch(() => null); if (x && x.ok) feuilleTaches(x); };
@@ -23331,6 +23361,69 @@ const ST_AB2 = () => ({pro:['Pro', 'or'], offert:[tt('Pro offert', 'Gifted Pro')
 const SRC_AB = (x) => x === 'apple' ? 'Apple' : x === 'stripe' ? tt('Site (Stripe)', 'Web (Stripe)') : '';
 const PLAN_AB = (x) => x === 'annuel' ? tt('Annuel', 'Yearly') : x === 'mensuel' ? tt('Mensuel', 'Monthly') : '';
 const DATE_AB = (d) => { const t = tServeur(String(d || '').slice(0, 19)); return isFinite(t) ? new Date(t).toLocaleDateString(LOC(), {day:'numeric', month:'short', year:'numeric'}) : '—'; };
+// 5 dec 2026 (Mathieu : « notre application est vivante : elle prend toutes les donnees qu'elle peut et devient meilleure en
+// s'auto-ajustant. Quel indicateur me montre que chaque jour + X ventes ont ete analysees, que le test a ete refait ? ») : la
+// section « Donnees vivantes » du CEO. Des comptes et des dates : aucun prix. Ce qui est bloque est dit en clair, en rouge.
+function txtDonnee(x){
+  const q = x.quoi || x.k;
+  return q === 'score' ? tt(`Le Score SlabCoach n’a pas réappris${x.jours != null ? ` depuis ${x.jours} jours` : ''}`, `The SlabCoach Score has not retrained${x.jours != null ? ` in ${x.jours} days` : ''}`)
+    : q === 'site' ? tt('Le test du site n’a pas pu se refaire : les anciens chiffres restent', 'The site test could not rerun: the old numbers stay')
+    : q === 'site_perime' ? tt('Les règles de SlabIQ ont changé : le test du site se refait cette nuit', 'SlabIQ rules changed: the site test reruns tonight')
+    : q === 'memoire' ? tt('La mémoire du serveur est près de sa limite', 'Server memory is near its limit')
+    : q === 'collecte' ? tt('Aucune vente ajoutée depuis 7 jours', 'No sales added in 7 days') : tt('Données : à vérifier', 'Data: to check');
+}
+async function adminDonnees(zone){
+  const z = zone || $('#ceo-dn-z'); if (!z) return;
+  const d = await API.admin_donnees().catch(e => ({ok: false, erreur: e.message}));
+  if (!z.isConnected) return;
+  if (!d || !d.ok) { z.innerHTML = `<div class="vide">${esc((d && d.erreur) || tt('Indisponible', 'Unavailable'))}</div>`; return; }
+  const v = d.ventes || {}, rc = d.recherches || {}, sc = d.score || {}, si = d.site || {}, me = d.memoire || {}, pb = si.publics || {};
+  const plus = (n) => n == null ? '—' : '+' + ceoNb(n);
+  // les raisons viennent du journal du serveur, ecrit sans accents avant le 5 dec 2026
+  const rais = (t) => esc(String(t || '').replace(/\bmemoire\b/g, 'mémoire').replace(/\bmodele\b/g, 'modèle').replace(/\bprecision\b/g, 'précision').replace(/\barrete\b/g, 'arrêté'));
+  const jr = (x) => x ? ceoDate(String(x).slice(0, 10)) : '—';
+  const go = (mo) => mo == null ? '—' : (mo / 1024).toLocaleString(S.langue === 'en' ? 'en-CA' : 'fr-CA', {maximumFractionDigits: 1});
+  const kpi = (lib, val, sous, ton) => `<div class="ceo-k ${ton || ''}"><span>${lib}</span><b>${val}</b>${sous ? `<small>${sous}</small>` : ''}</div>`;
+  const court = v.jours_comptes != null && v.jours_comptes < 30;
+  const depuis = court ? tt(`compté depuis le ${jr(v.compte_depuis)}`, `counted since ${jr(v.compte_depuis)}`) : '';
+  const prec = sc.precision != null ? (sc.precision * 100).toLocaleString(S.langue === 'en' ? 'en-CA' : 'fr-CA', {maximumFractionDigits: 1}) + ' %' : '—';
+  const scB = !!sc.bloque_memoire, siB = !!si.bloque, siTon = si.bloque_memoire ? 'or' : 'rouge', meP = me.limite_mo ? me.prise_mo / me.limite_mo : null;
+  const al = (d.alertes || []).map(x => { const r_ = x.raison ? `<small>${rais(x.raison)}</small>` : (x.k === 'memoire' ? `<small>${go(x.prise_mo)} / ${go(x.limite_mo)} ${tt('Go', 'GB')}</small>` : '');
+    return `<div class="dn-al ${x.ton === 'rouge' ? 'rouge' : 'or'}"><b>${txtDonnee(x)}</b>${r_}</div>`; }).join('');
+  const J = v.jours || [], mxA = Math.max(1, ...J.map(x => x.ajoutees || 0)), mxD = Math.max(1, ...J.map(x => x.datees || 0));
+  const barres = (cle, mx, cls) => `<div class="dn-bars">${J.map(x => { const n = x[cle];
+    return `<i class="${n == null ? 'dn-v' : cls}" style="height:${n == null ? 3 : Math.max(3, Math.round(100 * n / mx))}%" title="${esc(jr(x.jour))} : ${n == null ? tt('pas encore compté', 'not counted yet') : ceoNb(n)}"></i>`; }).join('')}</div>
+    <div class="dn-axe"><span>${J.length ? jr(J[0].jour) : ''}</span><span>${tt('aujourd’hui', 'today')}</span></div>`;
+  const essai = (x, okCle) => { const ok = !!x[okCle];
+    return `<li class="${ok ? 'ok' : 'non'}"><b>${jr(x.le)}</b> <span>${ok ? (x.republie ? tt('pages refaites', 'pages rebuilt') : tt('réussi', 'done')) + (x.mesure && x.mesure.precision != null ? ` · ${(x.mesure.precision * 100).toFixed(1)} %` : '') + (x.ventes ? ` · ${ceoNb(x.ventes)} ${tt('ventes', 'sales')}` : '') + (x.ventes_total ? ` · ${ceoNb(x.ventes_total)} ${tt('ventes', 'sales')}` : '') : (x.raison ? rais(x.raison) : tt('refusé', 'refused'))}</span></li>`; };
+  const rang = (titre, rythme, etat, ton, liste) => `<div class="dn-r"><div class="dn-r-t"><b>${titre}</b><small>${rythme}</small></div><div class="dn-r-e ${ton || ''}">${etat}</div>${liste ? `<ul class="dn-h">${liste}</ul>` : ''}</div>`;
+  z.innerHTML = `
+    <div class="ceo-kpis p dn-k">
+      ${kpi(tt('Ajoutées aujourd’hui', 'Added today'), plus(v.aujourdhui), tt('ventes archivées', 'sales archived'), 'vert')}
+      ${kpi(tt('7 jours', '7 days'), plus(v.j7), depuis, 'vert')}
+      ${kpi(tt('30 jours', '30 days'), plus(v.j30), depuis, 'vert')}
+      ${kpi(tt('Ventes en archive', 'Sales on file'), ceoNb(v.total), v.baseball ? `+ ${ceoNb(v.baseball)} baseball` : tt('hockey', 'hockey'))}
+      ${kpi(tt('Recherches du jour', 'Searches today'), `${ceoNb(rc.faites)} / ${ceoNb(rc.plafond)}`, rc.tca_plafond ? `TheCardAPI ${ceoNb(rc.tca_faites)} / ${ceoNb(rc.tca_plafond)}` : esc(rc.source || ''), rc.plafond && rc.faites >= rc.plafond ? 'or' : '')}
+      ${kpi(tt('Score SlabCoach', 'SlabCoach Score'), prec, `${tt('appris le', 'trained')} ${jr(sc.dernier_accepte_le || sc.appris_le)}`, scB ? 'rouge' : 'vert')}
+      ${kpi(tt('Chiffres du site', 'Site numbers'), jr(si.le), `${ceoNb(pb.ventes_total)} ${tt('ventes', 'sales')} · ${si.source === 'serveur' ? tt('refait par le serveur', 'rebuilt by the server') : tt('test fait à la main', 'manual test')}`, siB ? siTon : (si.a_jour === false ? 'or' : ''))}
+      ${kpi(tt('Mémoire du serveur', 'Server memory'), me.limite_mo ? `${go(me.prise_mo)} / ${go(me.limite_mo)} ${tt('Go', 'GB')}` : '—', d.demarre_le ? `${tt('redémarré', 'restarted')} ${ilYa(d.demarre_le)}` : '', meP != null && meP >= 0.85 ? 'rouge' : (meP != null && meP >= 0.7 ? 'or' : ''))}
+    </div>
+    ${al ? `<div class="dn-als">${al}</div>` : `<div class="dn-ok">${tt('Tout apprend comme prévu.', 'Everything is learning as planned.')}</div>`}
+    <div class="dn-g">
+      <div class="dn-c"><h4>${tt('Ventes ajoutées par jour', 'Sales added per day')}</h4>${barres('ajoutees', mxA, 'dn-a')}
+        <p>${court ? tt('Le compteur a commencé le ' + jr(v.compte_depuis) + ' : la courbe se remplit jour après jour.', 'The counter started on ' + jr(v.compte_depuis) + ': the chart fills in day by day.') : ''}</p></div>
+      <div class="dn-c"><h4>${tt('Ventes eBay captées, par date de vente', 'eBay sales captured, by sale date')}</h4>${barres('datees', mxD, 'dn-d')}
+        <p>${tt('Les derniers jours montent encore : une vente entre dans nos archives quand une recherche la trouve.', 'The last few days keep rising: a sale enters our archive when a search finds it.')}</p></div>
+    </div>
+    <h4 class="dn-st">${tt('Ce qui s’ajuste tout seul', 'What adjusts itself')}</h4>
+    ${rang(tt('Collecte des ventes', 'Sales collection'), tt('chaque heure, et à chaque recherche dans l’app', 'every hour, and on every search in the app'), `${plus(v.aujourdhui)} ${tt('aujourd’hui', 'today')}`, 'vert')}
+    ${rang(tt('Score SlabCoach', 'SlabCoach Score'), tt(`réappris aux ${sc.tous_les_j || 3} jours, la nuit ; gardé seulement s’il est aussi bon que l’ancien`, `retrained every ${sc.tous_les_j || 3} days, at night; kept only if as good as the old one`),
+      scB ? tt('en attente de mémoire', 'waiting for memory') : `${prec} ${tt('sur', 'on')} ${ceoNb(sc.ventes_test)} ${tt('ventes jamais vues', 'unseen sales')}`, scB ? 'rouge' : 'vert', (sc.essais || []).slice().reverse().map(x => essai(x, 'accepte')).join(''))}
+    ${rang(tt('Test de prédiction SlabIQ', 'SlabIQ prediction test'), tt('chaque semaine', 'every week'), jr((d.test_semaine || {}).le), '')}
+    ${rang(tt('Chiffres publiés sur le site', 'Numbers published on the site'), tt(`test refait par le serveur aux ${si.tous_les_j || 7} jours, la nuit ; publié seulement si aucun chiffre ne bouge trop`, `test rerun by the server every ${si.tous_les_j || 7} days, at night; published only if no number moves too much`),
+      si.en_cours ? tt('en cours…', 'running…') : siB ? (si.bloque_memoire ? tt('en attente de mémoire', 'waiting for memory') : tt('bloqué', 'blocked')) : `${jr(si.le)} · ${ceoNb(pb.ventes_total)} ${tt('ventes', 'sales')}`, siB ? siTon : '', (si.essais || []).slice().reverse().map(x => essai(x, 'ok')).join(''))}
+    <p class="dn-n">${tt('Le site annonce moins de ventes que l’archive : il compte chaque vente une seule fois, hockey seulement.', 'The site shows fewer sales than the archive: it counts each sale once, hockey only.')}</p>`;
+}
 async function adminAbonnes(relire = true, zone = null){
   const z = zone || $('#adm-z') || $('#ceo-ab-z'), ceo = !!z && z.id === 'ceo-ab-z'; const d = (!relire && S.abD) || await API.admin_abonnes().catch(e => ({ok:false, erreur:e.message}));
   if (d && d.ok) S.abD = d;

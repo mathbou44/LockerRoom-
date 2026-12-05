@@ -46,7 +46,18 @@ VOIS_MAX = 400                       # ventes gardees par joueur pour les voisin
 COUPE_JOURS = 10                     # le reapprentissage se mesure sur ses 10 derniers jours (jamais vus)
 FENETRE_JOURS = int(os.environ.get("LR_SCORE_FENETRE_J", "365"))   # 12 nov 2026 (instance 4 Go) : un an de ventes (avant : 180 j)
 MAX_VENTES = int(os.environ.get("LR_SCORE_MAX_VENTES", "260000"))   # au plus (les plus recentes) : la memoire du serveur
-MO_LIBRES_MIN = float(os.environ.get("LR_SCORE_MO_LIBRES", "2000"))  # 145 000 ventes, moteur leger : pic mesure de 1,7 Go
+# 5 dec 2026 (Mathieu : « l'app doit devenir meilleure en s'auto-ajustant ») : rien n'avait ete appris depuis le 24 nov. L'app
+# prend maintenant ~2,7 Go des 4 Go du serveur : il en reste ~1 300, sous le seuil, et chaque refus coutait 3 jours d'attente.
+# Mesure refaite le 5 dec (export du 26 nov, moteur leger) : 60 000 ventes = pic de 821 Mo, 90 000 (2 000 arbres) = ~1 150 Mo,
+# 120 000 = 1 324 Mo : ~10 Ko par vente + 230 Mo de base, A CONDITION de ne preparer que les ventes qu'on gardera (avant : les
+# 365 jours etaient prepares en entier, puis coupes). Le plancher reste a 1 700 Mo (plantages des 13 et 14 nov : l'app doit
+# garder sa reserve, et sous ~100 000 ventes le modele ne bat pas celui en place) ; ce qui change : un refus se reessaie aux
+# heures suivantes au lieu de couter 3 jours, la memoire prevue colle a la mesure, un gardien arrete tout si l'app en a besoin.
+MO_LIBRES_MIN = float(os.environ.get("LR_SCORE_MO_LIBRES", "1700"))
+MO_PAR_VENTE = float(os.environ.get("LR_SCORE_MO_PAR_VENTE", "0.0105"))   # pic mesure : ~0,0102 Mo par vente
+MO_MARGE = float(os.environ.get("LR_SCORE_MO_MARGE", "600"))              # la base du processus (230 Mo) + 370 Mo de reserve pour l'app
+MO_ARRET = float(os.environ.get("LR_SCORE_MO_ARRET", "200"))              # le gardien arrete l'apprentissage sous ce libre-la
+ESSAIS_MEMOIRE_MAX = 3                                                    # refus « memoire » de suite avant d'attendre 3 jours
 # 20 nov 2026 (revue de lancement : le service tue par manque de memoire les 13 et 14 nov, 7 a 8 min apres « reapprendre :
 # lance ») : le seuil (1 300 Mo) etait SOUS le pic mesure (1,7 Go). 2 000 Mo = le pic + une marge. En echange, la memoire
 # libre compte le cache de fichiers que le systeme reprend au besoin (inactive_file), pour ne pas sauter les nuits pour rien.
@@ -258,6 +269,26 @@ def _mo():
         return -1
 
 
+def _pic_mo():
+    """Le plus de memoire que ce processus a pris (Mo) : garde dans l'historique, pour regler MO_PAR_VENTE sur du vrai."""
+    try:
+        import resource
+        return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
+    except Exception:
+        return None
+
+
+def _rendre():
+    """5 dec 2026 : entre deux etapes, la memoire liberee est RENDUE au systeme (glibc la gardait : le pic montait d'etape en
+    etape). Linux seulement ; ailleurs, rien."""
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
 def entrainer(bruts, y, jours, coupe=None, iters=1000, log=print):
     """Apprend le modele. coupe (jour ordinal) : apprend AVANT, mesure APRES (jamais vu) et rend la mesure.
     -> {"modele": tableaux a exporter, "memoire": Memoire a la fin, "vois": ventes par joueur, "mesure": {...} ou None}."""
@@ -284,11 +315,12 @@ def entrainer(bruts, y, jours, coupe=None, iters=1000, log=print):
     if te.any():
         oof[te] = rid.predict(Xt[te])
     res = y - oof
+    _rendre()
     log(f"texte ok ({_mo()} Mo)")
     svd = TruncatedSVD(n_components=64, random_state=0).fit(Xt[tr] if te.any() else Xt)
     Xs = svd.transform(Xt).astype(np.float32)
     del Xt
-    gc.collect()
+    _rendre()
     # la memoire et les voisins, dans l'ordre du temps : chaque vente ne voit que les jours d'AVANT
     mem = Memoire()
     R = np.full((n, len(NOMS_MEM)), np.nan)
@@ -342,6 +374,7 @@ def entrainer(bruts, y, jours, coupe=None, iters=1000, log=print):
                 par_j.setdefault(bruts[r]["joueur"], []).append(r)
             par_b.setdefault(bloc_xv(bruts[r]), []).append(r)
         i = j
+    _rendre()
     log(f"memoire ok ({_mo()} Mo)")
     pres = dl.presence_catalogue()
     Xn = np.array([sm.numeriques(b, pres) for b in bruts], dtype=float)
@@ -359,7 +392,7 @@ def entrainer(bruts, y, jours, coupe=None, iters=1000, log=print):
     # 11 nov 2026 (v3) : les arbres lisent aussi les MOTS du titre (presence de « young guns », « canvas », « high gloss »...)
     from sklearn.feature_extraction.text import CountVectorizer
     del Xc, Xs, R, V, XV, Rr, Xn
-    gc.collect()
+    _rendre()
     moteur = _moteur()
     ntok = {"lgb": NTOK, "lgb_leger": 1500}.get(moteur, 0)
     cvt = CountVectorizer(ngram_range=(1, 2), min_df=30, max_features=max(1, ntok), binary=True,
@@ -379,7 +412,7 @@ def entrainer(bruts, y, jours, coupe=None, iters=1000, log=print):
     else:
         M = X.astype(np.float32)
         del X
-    gc.collect()
+    _rendre()
     log(f"matrice ok ({_mo()} Mo)")
     if os.environ.get("LR_SCORE_DUMP") and moteur.startswith("lgb"):   # banc : la matrice gardee pour essayer d'autres reglages
         d_ = os.environ["LR_SCORE_DUMP"]
@@ -751,15 +784,18 @@ def _info(dern_max):
         c.close()
 
 
-def _ventes_base(depuis, avant):
-    """Les ventes reelles recoltees par le serveur (base_ventes) : [(titre, prix, jour)]. Lecture seule."""
+def _ventes_base(depuis, avant, max_n=None):
+    """Les ventes reelles recoltees par le serveur (base_ventes) : [(titre, prix, jour)]. Lecture seule.
+    max_n (5 dec 2026) : seulement les plus RECENTES (lignes lues : 2 x max_n, la meme vente y est sous plusieurs recherches)."""
     import comptes
     ch = os.path.join(comptes.DONNEES, "base_ventes.sqlite")
     if not os.path.exists(ch):
         return []
     c = sqlite3.connect(ch, timeout=10)
     try:
-        rows = c.execute("SELECT titre, prix, substr(le, 1, 10) FROM ventes WHERE le >= ? AND le < ? AND prix > 0", (depuis, avant)).fetchall()
+        q = "SELECT titre, prix, substr(le, 1, 10) FROM ventes WHERE le >= ? AND le < ? AND prix > 0"
+        rows = (c.execute(q + " ORDER BY le DESC LIMIT ?", (depuis, avant, int(max_n) * 2)).fetchall() if max_n
+                else c.execute(q, (depuis, avant)).fetchall())
     finally:
         c.close()
     vus, out = set(), []
@@ -800,21 +836,24 @@ def reapprendre(ventes=None, aujourdhui=None, log=print, iters=1000):
     auj = aujourdhui or date.today()
     libre = _mo_libres()
     if libre is not None and libre < MO_LIBRES_MIN:
-        e = {"le": datetime.now().isoformat(timespec="seconds"), "ventes": 0, "accepte": False,
-             "raison": f"memoire libre insuffisante ({int(libre)} Mo) : l'ancien modele reste"}
+        e = {"le": datetime.now().isoformat(timespec="seconds"), "ventes": 0, "accepte": False, "memoire": True, "libre_mo": int(libre),
+             "raison": f"mémoire libre insuffisante ({int(libre)} Mo, il en faut {int(MO_LIBRES_MIN)}) : l'ancien modèle reste"}
         _hist_ajouter(e)
         return e
-    if ventes is None:
-        ventes = _ventes_base((auj - timedelta(days=FENETRE_JOURS)).isoformat(), auj.isoformat())
-    bruts, y, jours = preparer(ventes)
-    # 12 nov 2026 (« SlabIQ a pleine puissance », instance 2c-4g) : le plus de ventes que la memoire libre permet. Moteur leger :
-    # pic mesure de 1,7 Go pour 145 000 ventes (~12 Ko par vente) ; on garde 500 Mo de marge pour l'app
+    # 12 nov 2026 (« SlabIQ a pleine puissance ») puis 5 dec 2026 : le plus de ventes que la memoire libre permet (voir MO_PAR_VENTE)
     n_max = MAX_VENTES
     if libre is not None:
-        n_max = max(20000, min(MAX_VENTES, int((libre - 500) / 0.0125)))
+        n_max = max(20000, min(MAX_VENTES, int((libre - MO_MARGE) / MO_PAR_VENTE)))
+    if ventes is None:
+        ventes = _ventes_base((auj - timedelta(days=FENETRE_JOURS)).isoformat(), auj.isoformat(), max_n=n_max)
+    bruts, y, jours = preparer(ventes)
+    del ventes
     if len(bruts) > n_max:
         bruts, y, jours = bruts[-n_max:], y[-n_max:], jours[-n_max:]
+    gc.collect()
     e = {"le": datetime.now().isoformat(timespec="seconds"), "ventes": len(bruts)}
+    if libre is not None:
+        e.update(libre_mo=int(libre), ventes_max=n_max)
     if len(bruts) < 20000:
         e.update(accepte=False, raison="pas assez de ventes (%d)" % len(bruts))
         _hist_ajouter(e)
@@ -822,7 +861,7 @@ def reapprendre(ventes=None, aujourdhui=None, log=print, iters=1000):
     coupe = int(jours.max()) - COUPE_JOURS + 1
     r = entrainer(bruts, y, jours, coupe=coupe, iters=iters, log=log)
     mz = r["mesure"]
-    e.update(mesure=mz)
+    e.update(mesure=mz, pic_mo=_pic_mo())
     prec = [x["mesure"]["precision"] for x in historique().get("essais") or [] if x.get("accepte") and x.get("mesure")]
     # 11 nov 2026 : le garde-fou compare sur les MEMES ventes jamais vues : au 1er reapprentissage, le modele du depot (v7)
     # est mesure sur la meme fenetre ; ensuite, la derniere mesure acceptee (moins 0,01 : la fenetre change chaque semaine)
@@ -850,7 +889,7 @@ def reapprendre(ventes=None, aujourdhui=None, log=print, iters=1000):
     exporter(r2, meta={"mesure_garde_fou": mz, "coupe": date.fromordinal(coupe).isoformat()})
     import score_modele as sm
     sm.recharger()
-    e.update(accepte=True)
+    e.update(accepte=True, pic_mo=_pic_mo())
     _hist_ajouter(e)
     return e
 
@@ -873,9 +912,19 @@ def taches_si_besoin(maintenant=None):
     if os.environ.get("LR_SCORE_REAPPRENDRE", "1") == "0":
         return out
     h = historique().get("essais") or []
-    der = h[-1]["le"] if h else None
+    # 5 dec 2026 : un refus « memoire » ne coute plus 3 jours d'attente (27 nov, 30 nov, 4 dec : 11 jours sans apprendre). On
+    # compte les 3 jours depuis le dernier essai qui a VRAIMENT appris (accepte ou refuse par le garde-fou), et un refus
+    # « memoire » se reessaie aux heures suivantes de la nuit, au plus ESSAIS_MEMOIRE_MAX fois par 20 heures.
+    vrais = [x for x in h if not _refus_memoire(x)]
+    der = vrais[-1]["le"] if vrais else None
     du = (maint - datetime.fromisoformat(der)).days if der else 99
-    if du >= REAPPRENDRE_J and maint.hour in HEURES_NUIT:
+    recents = [x for x in h if (maint - datetime.fromisoformat(x["le"])).total_seconds() < 20 * 3600]
+    if du >= REAPPRENDRE_J and maint.hour in HEURES_NUIT and len(recents) < ESSAIS_MEMOIRE_MAX:
+        try:                                   # l'app rend d'abord ce qu'elle peut (memoires de confort, memoire liberee)
+            import admin
+            admin.rendre_memoire()
+        except Exception:
+            pass
         v = _verrou_fichier()
         try:
             if os.path.exists(v) and time.time() - os.path.getmtime(v) < 6 * 3600:
@@ -892,11 +941,47 @@ def taches_si_besoin(maintenant=None):
     return out
 
 
+def _refus_memoire(x):
+    """Un essai qui n'a rien appris faute de memoire (le drapeau du 5 dec 2026, ou la phrase des essais d'avant)."""
+    return bool(x.get("memoire")) or (not x.get("accepte") and "moire libre insuffisante" in str(x.get("raison") or ""))
+
+
 def statut():
     m = lire_meta() or {}
     h = historique().get("essais") or []
+    acc = [x for x in h if x.get("accepte")]
     return {"actif": present(), "le": m.get("le"), "ventes": m.get("n"), "mesure": (m.get("mesure_garde_fou") or m.get("mesure")),
-            "dernier_jour": m.get("dernier_jour"), "essais": h[-6:]}
+            "dernier_jour": m.get("dernier_jour"), "essais": h[-6:],
+            # 5 dec 2026 (tableau « Donnees ») : le dernier essai, et depuis quand le modele n'a pas appris
+            "dernier_essai": h[-1] if h else None, "dernier_accepte_le": acc[-1]["le"] if acc else None,
+            "bloque_memoire": bool(h) and _refus_memoire(h[-1]), "tous_les_j": REAPPRENDRE_J, "libre_min_mo": int(MO_LIBRES_MIN)}
+
+
+def _gardien_memoire(arret=None, pause=1.0):
+    """5 dec 2026 : pendant l'apprentissage de la nuit, un fil surveille la memoire libre du SERVEUR ; si elle passe sous
+    MO_ARRET (l'app en a eu besoin entre-temps), l'apprentissage s'arrete tout seul : l'app passe toujours avant. Le systeme,
+    s'il devait choisir, arrete aussi ce processus-ci en premier (oom_score_adj)."""
+    try:
+        with open("/proc/self/oom_score_adj", "w") as f:
+            f.write("1000")
+    except OSError:
+        pass
+
+    def tour():
+        while True:
+            time.sleep(pause)
+            libre = _mo_libres()
+            if libre is not None and libre < MO_ARRET:
+                try:
+                    _hist_ajouter({"le": datetime.now().isoformat(timespec="seconds"), "ventes": 0, "accepte": False, "memoire": True,
+                                   "libre_mo": int(libre),
+                                   "raison": f"arrêté en cours de route : mémoire libre du serveur à {int(libre)} Mo ; l'ancien modèle reste"})
+                    os.remove(_verrou_fichier())
+                except Exception:
+                    pass
+                (arret or os._exit)(3)
+                return
+    threading.Thread(target=tour, daemon=True, name="gardien-memoire").start()
 
 
 
@@ -932,6 +1017,7 @@ def exporter_lgb(booster):
 # -- 9. le processus de la nuit (lance par taches_si_besoin) : EN DERNIER, apres toutes les definitions -------------------
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "reapprendre":
     try:
+        _gardien_memoire()
         print(json.dumps(reapprendre(log=lambda s: print(s, flush=True))), flush=True)
     except Exception as ex:                  # 11 nov 2026 : une panne de la nuit est notee (Admin > Validation), jamais muette
         import traceback

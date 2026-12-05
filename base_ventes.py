@@ -576,6 +576,67 @@ def cartes_toutes(jours=42, n_min=4, max_q=12000, detail=False):
     return out
 
 
+# -- 5 dec 2026 (Mathieu : « quel indicateur me montre que chaque jour, + X ventes ont ete analysees ? ») : le compteur du jour.
+# Chaque heure, le total des ventes archivees est note ; « ajoutees aujourd'hui » = le total de maintenant moins celui de la fin
+# d'hier. (vu_le ne peut pas servir : il change chaque fois qu'une vente est REVUE.) Une ligne par jour et par sport.
+def instantane(sport=None, maintenant=None):
+    """Note le total du moment pour aujourd'hui. -> {"jour", "total", "debut"} ou {}."""
+    jour = (maintenant or datetime.now()).strftime("%Y-%m-%d")
+    try:
+        c = _cx(sport)                              # le compte se fait SANS le verrou des archives (un scan n'attend jamais derriere)
+        try:
+            n = c.execute("SELECT COUNT(*) FROM ventes").fetchone()[0]
+        finally:
+            c.close()
+        with _verrou:
+            c = _cx(sport)
+            try:
+                c.execute("CREATE TABLE IF NOT EXISTS compteur_jour (jour TEXT PRIMARY KEY, debut INTEGER, total INTEGER)")
+                c.execute("INSERT INTO compteur_jour (jour, debut, total) VALUES (?,?,?) ON CONFLICT(jour) DO UPDATE SET total=excluded.total",
+                          (jour, n, n))
+                c.commit()
+                d = c.execute("SELECT debut FROM compteur_jour WHERE jour=?", (jour,)).fetchone()[0]
+            finally:
+                c.close()
+        return {"jour": jour, "total": n, "debut": d}
+    except sqlite3.Error:
+        return {}
+
+
+def compteur(sport=None, jours=30, maintenant=None):
+    """Les ventes AJOUTEES par jour, du plus vieux au plus recent : [{"jour", "ajoutees", "total"}]. Le premier jour note
+    compte depuis sa premiere mesure (on ne sait pas ce qu'il y avait la veille)."""
+    d0 = ((maintenant or datetime.now()) - timedelta(days=jours)).strftime("%Y-%m-%d")
+    try:
+        c = _cx(sport)
+        try:
+            c.execute("CREATE TABLE IF NOT EXISTS compteur_jour (jour TEXT PRIMARY KEY, debut INTEGER, total INTEGER)")
+            avant = c.execute("SELECT total FROM compteur_jour WHERE jour < ? ORDER BY jour DESC LIMIT 1", (d0,)).fetchone()
+            rows = c.execute("SELECT jour, debut, total FROM compteur_jour WHERE jour >= ? ORDER BY jour", (d0,)).fetchall()
+        finally:
+            c.close()
+    except sqlite3.Error:
+        return []
+    out, prec = [], (avant[0] if avant else None)
+    for jour, debut, total in rows:
+        out.append({"jour": jour, "ajoutees": max(0, total - (prec if prec is not None else debut)), "total": total})
+        prec = total
+    return out
+
+
+def par_jour_de_vente(sport=None, jours=30, maintenant=None):
+    """Combien de nos ventes archivees sont DATEES de chaque jour (la date de la vente sur eBay) : {jour: nombre}."""
+    d0 = ((maintenant or datetime.now()) - timedelta(days=jours)).strftime("%Y-%m-%d")
+    try:
+        c = _cx(sport)
+        try:
+            return dict(c.execute("SELECT substr(le, 1, 10), COUNT(*) FROM ventes WHERE le >= ? GROUP BY substr(le, 1, 10)", (d0,)))
+        finally:
+            c.close()
+    except sqlite3.Error:
+        return {}
+
+
 def nombre(sport=None, jours=None):
     """Combien de ventes dans la base d'un sport (toutes, ou des N derniers jours)."""
     try:

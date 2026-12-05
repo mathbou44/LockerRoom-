@@ -454,8 +454,62 @@ def _gardien_piles():
                 print("Gardien des piles : " + repr(e)[:200], flush=True)
 
 
+# 5 dec 2026 (le serveur a atteint sa limite de 4 Go a 8 h 45 et Render l'a redemarre a 10 h 52 ; le processus des taches de
+# fond etait passe de 2,0 a 2,6 Go en 25 minutes sans qu'on sache quelle tache) : quand la memoire de CE processus monte d'un
+# coup, le journal dit de combien et ce que chaque fil etait en train de faire. Une ligne au plus aux 2 minutes ; ne change rien
+# au fonctionnement. LR_MEM_SAUT_MO=0 le coupe.
+_MEM_SAUT_MO = int(os.environ.get("LR_MEM_SAUT_MO", "120") or 0)
+
+
+def _rss_mo():
+    try:
+        with open("/proc/self/status") as f:
+            return next(int(l.split()[1]) // 1024 for l in f if l.startswith("VmRSS"))
+    except (OSError, StopIteration, ValueError):
+        return None
+
+
+def _saut_memoire(avant, maint, cadres, noms, seuil=None, moi=None):
+    """La ligne du journal si la memoire a monte d'au moins `seuil` Mo, sinon None. (Fonction pure : testee.)"""
+    seuil = _MEM_SAUT_MO if seuil is None else seuil
+    if not seuil or avant is None or maint is None or maint - avant < seuil:
+        return None
+    fils = []
+    for tid, fr in cadres.items():
+        if tid == moi:
+            continue
+        p = _pile_lisible(fr)
+        if p and not p.startswith("(hors") and "_gardien" not in p:
+            fils.append(f"[{noms.get(tid, tid)}] {p}")
+    return f"Memoire : +{maint - avant} Mo d'un coup (processus {maint} Mo, pid {os.getpid()}) · " + " || ".join(fils[:6])[:1500]
+
+
+def _gardien_memoire():
+    avant, dernier = _rss_mo(), 0.0
+    while True:
+        time.sleep(20)
+        try:
+            m = _rss_mo()
+            if time.time() - dernier >= 120:
+                l = _saut_memoire(avant, m, sys._current_frames(), {t.ident: t.name for t in threading.enumerate()}, moi=threading.get_ident())
+                if l:
+                    print(l, flush=True)
+                    dernier = time.time()
+            avant = m
+        except Exception:
+            pass
+
+
 def _gardien_assurer():
     """Le gardien roule dans CE processus (sinon on le lance) : appele au chargement et par chaque requete de l'API."""
+    fm = _GARDIEN.get("fil_mem")
+    if _MEM_SAUT_MO > 0 and not (_GARDIEN.get("pid_mem") == os.getpid() and fm is not None and fm.is_alive()):
+        with _EN_VOL_VERROU:
+            fm = _GARDIEN.get("fil_mem")
+            if not (_GARDIEN.get("pid_mem") == os.getpid() and fm is not None and fm.is_alive()):
+                fm = threading.Thread(target=_gardien_memoire, daemon=True, name="gardien-memoire")
+                _GARDIEN["pid_mem"], _GARDIEN["fil_mem"] = os.getpid(), fm
+                fm.start()
     if _PILE_S <= 0:
         return
     f = _GARDIEN.get("fil")
@@ -1120,6 +1174,16 @@ def _desc_ventes(d_fr, d_en):
     return d_fr.replace("{VENTES_FR}", fr), d_en.replace("{VENTES_EN}", en)
 
 
+def _fichier_site(nom):
+    """5 dec 2026 : les pages et les chiffres du test publie viennent du serveur quand il a refait le test lui-meme
+    (auto_iq, la nuit, avec garde-fou) ; sinon du depot, comme avant. Toute autre page : le depot."""
+    try:
+        import auto_iq
+        return auto_iq.fichier(nom)
+    except Exception:
+        return os.path.join(DOSSIER_UI, nom)
+
+
 def _page_vitrine(page="accueil", contenu_force=None):
     """27 oct 2026 - slabcoach.com pour un visiteur ; 16 nov 2026 : trois pages (accueil, tarifs, qui nous sommes)."""
     import html as _h
@@ -1135,7 +1199,7 @@ def _page_vitrine(page="accueil", contenu_force=None):
         if contenu_force is not None:
             contenu = contenu_force
         else:
-            with open(os.path.join(DOSSIER_UI, fichier), encoding="utf-8") as f:
+            with open(_fichier_site(fichier), encoding="utf-8") as f:
                 contenu = f.read()
     except OSError:
         from flask import redirect
@@ -1164,7 +1228,7 @@ def _page_vitrine(page="accueil", contenu_force=None):
         except Exception:
             rep = {}
         try:
-            with open(os.path.join(DOSSIER_UI, "site_accueil.html"), encoding="utf-8") as f_:
+            with open(_fichier_site("site_accueil.html"), encoding="utf-8") as f_:
                 acc_ = f_.read()
             i_, j2_ = acc_.index("<!--vs-->"), acc_.index("<!--/vs-->")
             rep["{{HK_VS}}"] = acc_[i_:j2_ + len("<!--/vs-->")]
@@ -1238,7 +1302,7 @@ def _bloc_bareme(t):
     chaque version de SlabIQ par outils/tests_site.py) : les lettres fixees avec les ventes d'AVANT une date, les reventes
     mesurees APRES, sur des ventes que SlabIQ n'avait jamais vues. Plus aucun prix tire des ventes eBay sur cette page."""
     try:
-        with open(os.path.join(DOSSIER_UI, "slabiq_tests.json"), encoding="utf-8") as f:
+        with open(_fichier_site("slabiq_tests.json"), encoding="utf-8") as f:
             d = json.load(f)
     except (OSError, ValueError):
         return ""
@@ -2354,6 +2418,18 @@ def _valeurs_auto():
                 print("Score SlabCoach : " + json.dumps(r_sa)[:300], flush=True)
         except Exception as e:
             print("Score SlabCoach (reappris) : " + str(e), flush=True)
+        try:                                    # 5 dec 2026 - le compteur des ventes ajoutees par jour (tableau « Donnees »)
+            import base_ventes as _bv_cpt
+            _bv_cpt.instantane()
+        except Exception as e:
+            print("Compteur des ventes : " + str(e), flush=True)
+        try:                                    # 5 dec 2026 - le test publie du site, refait seul la nuit (garde-fou : auto_iq)
+            import auto_iq
+            r_ai = auto_iq.tick()
+            if r_ai:
+                print("Test du site : " + json.dumps(r_ai)[:200], flush=True)
+        except Exception as e:
+            print("Test du site (auto) : " + str(e), flush=True)
         try:                                    # 13 nov 2026 - le produit de chaque code de carte (#BDB- -> Black Diamond), 1 fois/jour
             import base_ventes as _bv_codes
             n_codes = _bv_codes.apprendre_codes_si_besoin()

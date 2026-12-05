@@ -121,7 +121,7 @@ class Deals(unittest.TestCase):
                      "fin": (maint + timedelta(hours=2)).isoformat().replace("+00:00", "Z") if encheres else None} for i in range(6)]
         import vendues
         vrai, vrai_c = vendues.rechercher, vendues.en_cache
-        ventes = lambda q: [{"titre": f"2025-26 Upper Deck {q} #201 RC", "prix": p, "le": "2026-10-20"} for p in (64, 66, 65, 67)]   # 7 nov : 15 $ de profit au moins, taxes
+        ventes = lambda q: [{"titre": f"2025-26 Upper Deck {q} #201 RC", "prix": p, "le": (maint - timedelta(days=10)).strftime("%Y-%m-%d")} for p in (64, 66, 65, 67)]   # 7 nov : 15 $ de profit au moins, taxes ; 5 dec : une date RELATIVE (le 20 oct ecrit en dur sortait de la fenetre des ventes recentes : le test echouait depuis le 5 dec)
         vendues.rechercher = lambda q, fond=True, **k: {"ventes": ventes(q), "erreur": None}
         vendues.en_cache = ventes
         try:
