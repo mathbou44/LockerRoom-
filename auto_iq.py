@@ -35,10 +35,11 @@ FICHIERS = ("site_slabiq.html", "site_accueil.html", "slabiq_tests.json")
 PAGES = ("site_slabiq.html", "site_accueil.html")
 TOUS_LES_J = int(os.environ.get("LR_SITE_TEST_J", "7"))            # un test par semaine (et des que les regles changent)
 HEURES = (10, 11)                                                    # heure du serveur (UTC) : 5 h et 6 h a Montreal
-# Mesure du 5 dec 2026 (export du 26 nov, 1,46 M de lignes, 691 901 ventes de hockey) : pic de 2 345 Mo (le test et sa passe
-# de lettres ensemble), 11 minutes. Il faut donc ~2,8 Go libres : IMPOSSIBLE sur le forfait de 4 Go (l'app en prend 2,7) ; le
-# test attend alors sans rien casser, et le tableau « Donnees » le dit. LR_SITE_TEST_MO regle le seuil.
-MO_LIBRES_MIN = float(os.environ.get("LR_SITE_TEST_MO", "2800"))
+# Mesure du 5 dec 2026 (export du 26 nov, 1,46 M de lignes, 691 901 ventes de hockey), apres l'allegement de outils/tests_site.py
+# (les ventes ne restent plus dans le processus pendant les passes ; la passe « avant » ne rend que son resume) : pic de 1 365 Mo
+# (2 345 avant), 7 min 30 (11 avant), memes chiffres au caractere pres. Seuil : le pic + ~535 Mo de marge. Sous le seuil, le test
+# attend sans rien casser, et le tableau « Donnees » le dit. LR_SITE_TEST_MO regle le seuil.
+MO_LIBRES_MIN = float(os.environ.get("LR_SITE_TEST_MO", "1900"))
 MO_ARRET = float(os.environ.get("LR_SITE_TEST_MO_ARRET", "250"))
 REFUS_MAX = 2                                                        # refus « memoire » par 20 heures
 # le garde-fou : de combien un chiffre PUBLIE peut bouger d'un test au suivant

@@ -155,13 +155,16 @@ class Deals(unittest.TestCase):
                     {"item_id": "f3", "titre": T2, "prix_cad": 8.0, "port_cad": 2, "url": "u"},          # deal apres verification
                     {"item_id": "f4", "titre": "Lot of 5 2024-25 Upper Deck Young Guns", "prix_cad": 5.0, "url": "u"}]
         b = deals.Bassin(charger=False)
-        b.ajouter([{"titre": T, "prix": p, "le": "2026-10-2" + str(i), "url": "v" + str(i)} for i, p in enumerate((38, 40, 42, 41))])
-        b.ajouter([{"titre": T2, "prix": 60, "le": "2026-10-20", "url": "w0"}])               # une seule vente : a verifier
+        # 5 dec 2026 : des dates RELATIVES (ecrites en dur « 2026-10-2x », ces ventes sortaient de la fenetre en janvier 2027 et le
+        # test cassait tout seul ; trouve en rejouant les tests 60 jours dans le futur)
+        jv = lambda i: (maint - timedelta(days=40 + i)).strftime("%Y-%m-%d")
+        b.ajouter([{"titre": T, "prix": p, "le": jv(i), "url": "v" + str(i)} for i, p in enumerate((38, 40, 42, 41))])
+        b.ajouter([{"titre": T2, "prix": 60, "le": jv(0), "url": "w0"}])               # une seule vente : a verifier
         appels = []
 
         def rech_v(q, fond=True, **k):
             appels.append(q)
-            return {"ventes": [{"titre": T2, "prix": p, "le": "2026-10-2" + str(i), "url": "w" + str(i)} for i, p in enumerate((60, 55, 65))],
+            return {"ventes": [{"titre": T2, "prix": p, "le": jv(i), "url": "w" + str(i)} for i, p in enumerate((60, 55, 65))],
                     "erreur": None}
         vrai = vendues.rechercher
         vendues.rechercher = rech_v

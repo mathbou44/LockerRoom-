@@ -58,6 +58,13 @@ assert ij.suivre_echanges(d, base, AUJ + timedelta(days=200)) == {}, "un changem
 print("OK suivi")
 
 # 4. l'indice : quitter Toronto = -8 et « echange_baisse » ; rejoindre Toronto = +8 ; le reste : « echange » seulement
+# 5 dec 2026 : `calculer` lit la date du jour ; un changement d'ete (date du 1er octobre) est oublie apres 150 jours : sans jour
+# fixe, ce test cassait tout seul chaque annee de mars a septembre (trouve en rejouant les tests 200 jours dans le futur)
+class _Jour(date):
+    @classmethod
+    def today(cls):
+        return cls(AUJ.year, AUJ.month, AUJ.day)
+_vraie_date, ij.date = ij.date, _Jour
 base = {"Matthew Knies": {"nhl": {**knies, "saisons": 3, "l5": 2}, "wiki": {"v60": 3000, "v20": 1000}},
         "Kirill Marchenko": {"nhl": {**base["Kirill Marchenko"]["nhl"], "saisons": 4, "l5": 2}, "wiki": {"v60": 3000, "v20": 1000}},
         "Mason McTavish": {"nhl": {"actif": True, "equipe": "STL", "saisons": 4, "l5": 2, "equipes": [[20252026, "Anaheim Ducks", 80],
@@ -83,6 +90,7 @@ x = ij.echange_titre("2023-24 SP Authentic Matthew Knies Future Watch Auto RC 14
 assert x and x["sens"] == "baisse" and x["joueur"] == "Matthew Knies", x
 assert ij.echange_titre("2023-24 SP Authentic Easton Cowan Future Watch Auto") is None
 
+ij.date = _vraie_date
 # 6. la valeur : 2 ventes depuis l'echange -> seulement elles ; sinon les ventes d'avant a 70 % (Toronto -> Columbus)
 import deals
 T = "2023-24 SP Authentic Matthew Knies Future Watch Auto RC /99"

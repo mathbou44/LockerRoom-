@@ -154,10 +154,16 @@ def motifs(cartes):
                 continue
         except (TypeError, ValueError):
             continue
-        t = T.setdefault(_sorte_de(x.get("q"), x.get("cle_joueur")), {"m": [], "c10": 0, "n": 0})
+        t = T.setdefault(_sorte_de(x.get("q"), x.get("cle_joueur")), {"m": [], "r": [], "c10": 0, "n": 0})
         t["m"].append(float(x["psa10"]) / float(x["raw"]))
+        if x.get("rendement") is not None:
+            t["r"].append(float(x["rendement"]))
         t["c10"] += int(x.get("c10") or 0); t["n"] += sum(int(x.get(k) or 0) for k in ("c10", "c9", "c8", "c7"))
-    return {so: {"m": round(statistics.median(t["m"]), 1), "n": len(t["m"]), "p10": round(t["c10"] / t["n"], 3) if t["n"] else 0.0, "nom": ts.libelle(so)}
+    # 5 dec 2026 (Mathieu, capture de Trending : « c'est quoi les tuiles ? x45, c'est intense ») : « m » compare deux PRIX (une Young
+    # Guns Renewed raw a 3 $, sa PSA 10 a 115 $ : x45) et oublie ce que la gradation coute. « r » est le rendement FRAIS COMPRIS de la
+    # meme carte (ce qui revient, net, pour 1 $ mis : la carte, le port, les taxes, PSA), en mediane du type : c'est lui que l'app montre.
+    return {so: {"m": round(statistics.median(t["m"]), 1), "n": len(t["m"]), "p10": round(t["c10"] / t["n"], 3) if t["n"] else 0.0, "nom": ts.libelle(so),
+                 **({"r": round(statistics.median(t["r"]), 2)} if len(t["r"]) >= TYPE_MIN else {})}
             for so, t in T.items() if so and len(t["m"]) >= TYPE_MIN}
 
 
@@ -192,10 +198,40 @@ def type_de(titre, joueur=None):
     return _TYPES_VUS[cle]
 
 
+def _rendements_types(v):
+    """Le rendement median (frais compris) de chaque type, tire de l'index d'une liste calculee AVANT que « r » soit garde par type :
+    l'app n'attend pas le calcul de la semaine suivante pour montrer le bon chiffre."""
+    T = {}
+    for x in (v or {}).get("index") or []:
+        try:
+            if int(x.get("an") or 0) < TYPE_ANNEE_MIN or not x.get("raw") or not x.get("p10") or x.get("r") is None:
+                continue
+            T.setdefault(_sorte_de(x.get("q"), x.get("j")), []).append(float(x["r"]))
+        except (TypeError, ValueError):
+            continue
+    return {so: round(statistics.median(L), 2) for so, L in T.items() if so and len(L) >= TYPE_MIN}
+
+
 def top_types(n=10, n_min=8):
-    """Pour Trends : les types qui prennent le plus de valeur une fois grades (multiple median, au moins n_min cartes mesurees)."""
-    T = lire().get("types") or {}
-    L = sorted(({"sorte": k, **v} for k, v in T.items() if v.get("n", 0) >= n_min and v.get("p10", 0) >= 0.15), key=lambda x: -x["m"])
+    """Pour Trends : les types qui RAPPORTENT le plus une fois grades : le rendement median si PSA 10, frais compris (« r » : pour
+    1 $ mis, ce qui revient net), au moins n_min cartes mesurees. 5 dec 2026 : classes et montres par « r », plus par « m » (le
+    rapport des deux prix, sans les frais : x45 pour une carte de 3 $, ce qui ne dit rien de ce qu'on gagne). Un type sans « r »
+    n'est pas montre."""
+    v = lire()
+    T = v.get("types") or {}
+    R = None
+    L = []
+    for k, t in T.items():
+        if t.get("n", 0) < n_min or t.get("p10", 0) < 0.15:
+            continue
+        r = t.get("r")
+        if r is None:
+            R = _rendements_types(v) if R is None else R
+            r = R.get(k)
+        if r is None:
+            continue
+        L.append({"sorte": k, **t, "r": r})
+    L.sort(key=lambda x: -x["r"])
     return L[:n]
 
 

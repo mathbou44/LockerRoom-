@@ -149,6 +149,7 @@ details.reglage summary::-webkit-details-marker{display:none}
 .barre i{display:block; height:100%; border-radius:3px; background:var(--acc)}
 .barre i.vert{background:var(--vert)}
 .vide{text-align:center; color:var(--doux); padding:34px 10px; font-size:15px; line-height:1.5; display:flex; flex-direction:column; align-items:center; gap:12px}
+.vide-act{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px} .vide-act .btn{width:auto; padding:0 18px}
 .charge{display:flex; justify-content:center; padding:40px}
 /* 28 oct 2026 (Mathieu : « le logo avec le C qui tourne autour du S pour le loading ») */
 .roue{position:relative; display:inline-block; width:30px; height:30px; flex-shrink:0; vertical-align:middle}
@@ -2264,6 +2265,9 @@ html body .ga-l em::after{content:' ›'}
 .leg-i > .sr-aut{position:static} .leg-t{min-width:0; display:flex; flex-direction:column; gap:1px} .leg-t b{font-size:15px} .leg-t small{font-size:13px; color:var(--doux); line-height:1.3}
 .ga-leg-i{background:none !important}
 html body .ga-n{display:block; margin-top:4px; text-align:center; font-size:13px; color:var(--doux)}
+@keyframes aideNeuf{0%,100%{box-shadow:0 0 0 0 rgba(184,180,255,0)} 50%{box-shadow:0 0 0 7px rgba(184,180,255,.3)}}
+html body .haut-aide.aide-neuf, html body .nav-aide.aide-neuf{color:var(--acc); animation:aideNeuf 1.4s ease-in-out 5}
+@media (prefers-reduced-motion: reduce){ html body .aide-neuf{animation:none} }
 html body .haut-aide{display:flex; align-items:center; justify-content:center; width:44px; height:44px; border:none; border-radius:22px; background:transparent; color:var(--doux); cursor:pointer; padding:0} html body .haut-aide svg{width:24px; height:24px}
 html body .onglets > a.nav-aide{display:none !important}
 @media (min-width:900px){ html body .onglets > a.nav-aide{display:flex !important} }
@@ -3999,6 +4003,7 @@ html body .ecran.reglages .profil-rac .pr-r{padding-top:calc(10px - 4px * var(--
 .choix-f.on{background:var(--carte2); color:var(--acc)}
 .inv-res{display:flex; align-items:center; gap:12px; width:100%; min-height:54px; margin-bottom:14px; padding:10px 16px; border:none; border-radius:18px; background:var(--carte); color:var(--texte); font:inherit; text-align:left}
 .inv-res .ir-n{flex:1; font-size:15px; color:var(--doux)} .inv-res .ir-n b{color:var(--texte); font-size:17px} .inv-res .ir-v{font:700 24px var(--f-cond)} .inv-res > i{font-style:normal; color:var(--pale); font-size:22px}
+.acc-autre{display:block; width:100%; margin-top:8px; padding:6px 8px; background:none; border:0; color:var(--doux); font-size:13.5px; line-height:1.35; text-align:center; cursor:pointer} .acc-autre b{color:var(--acc); font-weight:600; white-space:nowrap}
 .acc-ligne{display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; width:100%; margin-top:10px; padding:12px 14px; border-radius:16px; text-align:left;
   border:1px solid color-mix(in srgb, var(--acc) 30%, var(--ligne)); background:color-mix(in srgb, var(--acc) 8%, var(--carte)); color:var(--texte)}
 .acc-ligne b{font-size:15px} .acc-ligne span{grid-column:1; font-size:13px; color:var(--doux)} .acc-ligne i{grid-column:2; grid-row:1 / span 2; font-style:normal; font-size:22px; color:var(--acc)}
@@ -5031,6 +5036,7 @@ body[data-motif="prisme"] #mosaique{background-image:
   .ecran.acc.acc-ft-mode .acc-tete > .marque{flex:none; min-width:max-content}
   .ecran.acc.acc-ft-mode .acc-tete .horloge .h, .ecran.acc.acc-ft-mode .acc-tete .horloge .d{white-space:nowrap}
   .ecran.acc.acc-ft-mode .acc-tete > .acc-ligne{flex:1 1 300px; min-width:0; width:auto; max-width:560px; margin:0 0 0 auto}
+  .ecran.acc.acc-ft-mode .acc-tete > .acc-autre{flex:0 0 200px; width:200px; margin:0; padding:0 4px; text-align:left}   /* 5 dec 2026 : a droite de « Pour bien partir », sans l'ecraser */
   .ecran.acc.acc-ft-mode .acc-tete > .acc-ligne b, .ecran.acc.acc-ft-mode .acc-tete > .acc-ligne span{min-width:0; overflow:hidden; text-overflow:ellipsis}
 }
 .acc-ft:empty{display:none}
@@ -7673,6 +7679,7 @@ html body .ag-type{display:flex; gap:8px; align-items:flex-start; padding:9px 12
 html body .ag-type svg{flex:none; width:15px; height:15px; margin-top:1px; color:#30D158; fill:currentColor}
 html body .ag-types{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin:6px 0 12px} html body .ag-types .am-t{grid-column:1 / -1}
 html body .ag-types > span{display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:14px; border:1.5px solid transparent; background:linear-gradient(160deg, #272631, #15151B) padding-box, var(--holo) border-box}
+html body .ag-types .ag-types-n{grid-column:1 / -1; margin:2px 2px 0; font-size:12.5px; line-height:1.4} html body .ag-types em.ag-perd{color:#FF9F0A}
 html body .ag-types b{font-size:13.5px; color:#fff} html body .ag-types em{font-style:normal; font:800 22px/1 var(--f-cond); color:#30D158} html body .ag-types small{font-size:11.5px; color:rgba(255,255,255,.55)}
 /* 27 nov 2026, 21 h 51 : l'ecran photo en deux tuiles (Comp rapide / Inventaire · Collection) et la vitrine */
 html body .cam-2{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr; gap:14px; margin-top:18px}
@@ -9612,7 +9619,13 @@ function guideAppAuto(essais = 0){
   if (vu || sportApp() === 'baseball') return;
   const libre = !$('.tuto-fond') && !$('#pop-fond') && (!$('#fond-feuille') || $('#fond-feuille').hidden) && !S.questionOuvert && !S.radarQOuvert;
   if (!libre || !surAccueil()) { if (essais < 10) setTimeout(() => guideAppAuto(essais + 1), 3000); return; }
-  guideApp(true);
+  // 5 dec 2026 (Mathieu, audit du parcours d'un nouveau : quatre fenetres avant de voir l'app, « oui » pour en garder deux) :
+  // le guide ne s'ouvre plus tout seul apres le questionnaire. Il reste derriere le « ? » ; une fois par compte, le « ? »
+  // s'allume quelques secondes et une ligne dit a quoi il sert. Rien a fermer.
+  try { localStorage.setItem('sc_guide_app', '1'); } catch (e) {}
+  API.reglages_sauver({guide_app: 1}).then(r => { if (r && r.ok !== false) S.reglages = {...(S.reglages || {}), guide_app: 1}; }).catch(() => {});
+  $$('[data-guide]').forEach(b => { b.classList.add('aide-neuf'); setTimeout(() => b.classList.remove('aide-neuf'), 7000); });
+  toast(tt('Le « ? » : tout ce que SlabCoach fait, à un toucher', 'The “?”: everything SlabCoach does, one tap away'), 5000);
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-guide]'); if (!b) return; e.preventDefault(); vibrer(); guideApp(); });
 // 26 oct 2026 (Mathieu : « un questionnaire au début pour demander le niveau de connaissance de l'utilisateur
@@ -9629,7 +9642,11 @@ function questionnaireProfil(ensuite, forcer){
     ['budget_mois', tt('Ton budget par mois ?', 'Your monthly budget?'), [[50, '≤ 50 $', ''], [150, '~150 $', ''], [400, '~400 $', ''], [1000, '1 000 $ +', ''], [0, tt('Pas de budget', 'No budget'), '']]]];
   const rep = {}; let i = 0;
   const f = document.createElement('div'); f.className = 'tuto-fond'; document.body.appendChild(f);
-  const fin = async () => { f.remove(); S.questionOuvert = false; const res = await API.reglages_sauver(rep).catch(() => null); if (res) S.reglages = res; S.budget = null; if (ensuite) ensuite(); };
+  // 5 dec 2026 : meme regle que « Ton radar » : au « retour » du telephone, le questionnaire ne reste pas par-dessus un autre ecran
+  const qHash = location.hash, qNee = Date.now();
+  const qRetour = () => { if (location.hash === qHash || Date.now() - qNee < 600) return; removeEventListener('hashchange', qRetour); if (document.body.contains(f)) { f.remove(); S.questionOuvert = false; } };
+  addEventListener('hashchange', qRetour);
+  const fin = async () => { removeEventListener('hashchange', qRetour); f.remove(); S.questionOuvert = false; const res = await API.reglages_sauver(rep).catch(() => null); if (res) S.reglages = res; S.budget = null; if (ensuite) ensuite(); };
   const montrer = () => {
     const [cle, t, opts] = Q[i];
     f.innerHTML = `<div class="tuto quest"><div class="tuto-pts">${Q.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><h3>${esc(t)}</h3>
@@ -9680,6 +9697,12 @@ async function configurerRadar(o){
   const N = 6, RECAP = 5;
   let i = o.etape != null ? o.etape : RECAP, change = false, avant = null;
   const f = document.createElement('div'); f.className = 'tuto-fond'; document.body.appendChild(f);
+  // 5 dec 2026 (audit du parcours d'un nouvel utilisateur, telephone) : le « retour » du navigateur ou du telephone, fenetre
+  // ouverte, changeait d'ecran et laissait « Ton radar » par-dessus. Elle se ferme (comme « Annuler » : rien n'est sauve).
+  // Pas dans la 1re demi-seconde : l'app change parfois d'ecran elle-meme juste apres l'avoir ouverte.
+  const rqHash = location.hash, rqNee = Date.now();
+  const rqRetour = () => { if (location.hash === rqHash || Date.now() - rqNee < 600) return; removeEventListener('hashchange', rqRetour); if (document.body.contains(f)) { f.remove(); S.radarQOuvert = false; } };
+  addEventListener('hashchange', rqRetour);
   const sauverProfil = async () => {
     const d = {favoris: fav, collectionne: [...co], prix_min: (p && p.prix_min) || null, prix_max: budget || null};
     if (pro) d.vendeurs = vend.join(',');
@@ -9690,6 +9713,7 @@ async function configurerRadar(o){
     S.dealsProfil = null; change = true;
   };
   const fin = async (sauver) => {
+    removeEventListener('hashchange', rqRetour);
     if (sauver) await sauverProfil();
     f.remove(); S.radarQOuvert = false;
     if (change) toast(tt('Ton radar est prêt', 'Your radar is ready'));
@@ -12239,8 +12263,17 @@ function brancherBadge(z){ $$('[data-pro-ouvrir]', z || document).forEach(b => b
 // 9 nov 2026 (Mathieu : 2 comptes sans le savoir, le cell et l'ordi ; « un moyen beton pour que ca n'arrive pas ») : un
 // compte qui vient d'etre cree demande tout de suite s'il y en a deja un sur un autre appareil ; si oui, on ouvre CELUI-LA
 // avec le code d'appareil (rien n'est perdu : le nouveau compte vide est simplement laisse de cote)
+// 5 dec 2026 (Mathieu, audit du parcours d'un nouveau : « oui ») : cette fenetre ne s'ouvre plus toute seule a la creation du
+// compte (c'etait la 1re de quatre). A sa place, une ligne discrete sous « Pour bien partir » pendant les 30 premieres minutes
+// (`ligneAutreAppareil`) ; un toucher ouvre la fenetre, telle quelle. « Non, c'est mon premier appareil » retire la ligne.
+const neufVu = () => { try { return !!localStorage.getItem('lr_neuf_vu'); } catch (e) { return true; } };
+function ligneAutreAppareil(){
+  const v = $('.acc-autre'); if (v) v.remove();
+  const d = $('#acc-depart'); if (!d || !(S.forfait || {}).compte_neuf || neufVu()) return;
+  d.insertAdjacentHTML('afterend', `<button class="acc-autre" id="acc-autre">${tt('Déjà SlabCoach sur un autre appareil ?', 'Already on SlabCoach on another device?')} <b>${tt('Ouvre ton compte ici', 'Open your account here')}</b></button>`);
+  $('#acc-autre').onclick = () => { vibrer(); questionCompteNeuf(); };
+}
 function questionCompteNeuf(){
-  try { if (localStorage.getItem('lr_neuf_vu')) return; localStorage.setItem('lr_neuf_vu', '1'); } catch (e) { return; }
   // 29 nov 2026 (Mathieu, capture : « rendre le message plus esthétique et beau ») : comme une feuille d'iOS : une image (le
   // téléphone et l'ordi), un titre centré, une phrase, les 2 étapes dans une liste groupée, un bouton plein et un bouton texte
   const icoApp = `<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="3" y="6" width="40" height="28" rx="4"/><path d="M0 40h46"/><rect x="44" y="14" width="17" height="30" rx="4"/><path d="M50 39h5"/></svg>`;
@@ -12252,7 +12285,7 @@ function questionCompteNeuf(){
     <div class="pop-pied cn-pied"><a class="cn-oui" href="/deconnexion?suite=code">${tt('Entrer le code', 'Enter the code')}</a>
       <button class="cn-non" id="cn-non">${tt('Non, c’est mon premier appareil', 'No, this is my first device')}</button></div>`, popFermer);
   const pop_ = $('#pop-fond .pop'); if (pop_) pop_.classList.add('cn-pop');
-  const n = $('#cn-non'); if (n) n.onclick = popFermer;
+  const n = $('#cn-non'); if (n) n.onclick = () => { try { localStorage.setItem('lr_neuf_vu', '1'); } catch (e) {} const l = $('.acc-autre'); if (l) l.remove(); popFermer(); };
 }
 // 10 nov 2026 (Mathieu : « une place dans admin ou je peux switcher de ma version a celle des users reguliers et Pro ») :
 // l'admin voit l'app comme un utilisateur Pro ou Gratuit ; une pastille en haut le ramene a sa vue d'un tap
@@ -12293,7 +12326,6 @@ async function chargerForfait(){
   // 14 nov 2026 : les copies gardees appartiennent a UNE vue (admin, pro, gratuit) ; une autre vue -> on les efface
   if (f.admin_reel || f.vue) { let vg = null; try { vg = localStorage.getItem('lr_vue_g'); } catch (e) {}
     if (vg !== (f.vue || 'admin')) { gardesVider(); MEMO.clear(); GARDE_SAUTER.t = Date.now(); try { localStorage.setItem('lr_vue_g', f.vue || 'admin'); } catch (e) {} } }
-  if (f.compte_neuf) setTimeout(questionCompteNeuf, 1200);
   document.body.classList.toggle('pro', !!f.pro && !f.local);
   document.body.classList.toggle('pro-payant', !!(f.payant || f.offert) && !f.local);
   document.body.dataset.niveau = f.local ? 'gold' : (f.niveau || (f.pro ? 'gold' : 'bronze'));
@@ -16750,7 +16782,14 @@ async function vueTendancesIQ(arg){
         const brG = (zone) => $$('[data-ag]', zone).forEach(b => b.onclick = () => { vibrer(); ouvrirG(C[+b.dataset.ag]); });
         z.innerHTML = `${modeH}<div class="tiq-av tiq-so tiq-mixv${C.length <= 24 ? ' tiq-peu' : ''}" data-on="bas"><div class="tiq-g tiq-pan bas"><div class="am-t tiq-gt">${tt('À grader', 'Worth grading')}<em class="tiq-pn">${C.length}</em></div>
           <p class="tiq-ps">${tt('Si elle revient PSA 10 : ce qui revient pour 1 $ mis (la carte, PSA, les envois et les frais eBay). Des ventes réelles ; chaque carte a sa confiance.', 'If it grades PSA 10: what comes back per $1 spent (the card, PSA, shipping and eBay fees). Real sales; each card has its confidence.')}</p>
-          ${(AG.types || []).length ? `<div class="ag-types"><div class="am-t">${tt('Les types qui prennent le plus de valeur gradés', 'Card types that gain the most when graded')}</div>${AG.types.slice(0, 6).map(t => `<span><b>${esc(t.nom)}</b><em>×${decFr(String(t.m))}</em><small>${t.n} ${tt('cartes', 'cards')}</small></span>`).join('')}</div>` : ''}
+          ${(() => {
+            // 5 dec 2026 (Mathieu, capture : « c'est quoi les tuiles ? x45, c'est intense ») : la tuile montrait le PRIX de la PSA 10 divise par
+            // le prix de la raw (x45 pour une carte de 3 $), sans ce que la gradation coute. Elle montre maintenant le rendement frais
+            // compris (t.r, le meme chiffre que chaque carte de la liste), classe par lui, avec une ligne qui dit ce que c'est.
+            const TY = (AG.types || []).filter(t => t.r != null).slice(0, 6); if (!TY.length) return '';
+            const ex = TY[0].r, d2 = (v) => decFr((Math.round(v * 100) / 100).toFixed(2));
+            return `<div class="ag-types"><div class="am-t">${tt('Les types qui rapportent le plus gradés', 'Card types that pay off most when graded')}</div>${TY.map(t => `<span><b>${esc(t.nom)}</b><em class="${t.r < 1 ? 'ag-perd' : ''}">×${decFr((Math.round(t.r * 10) / 10).toFixed(1))}</em><small>${t.n} ${tt('cartes', 'cards')}</small></span>`).join('')}
+              <p class="sous ag-types-n">${tt(`×${decFr((Math.round(ex * 10) / 10).toFixed(1))} : pour 1 $ mis (la carte et les frais de PSA), il revient ${d2(ex)} $ si elle sort PSA 10. C’est la médiane du type, frais de vente enlevés. En 9, c’est souvent une perte.`, `×${decFr((Math.round(ex * 10) / 10).toFixed(1))}: for every $1 put in (the card plus PSA fees), $${d2(ex)} comes back if it grades PSA 10. It is the type’s median, after selling fees. At a 9, it is often a loss.`)}</p></div>`; })()}
           <div class="tiq-lm">${C.map(ligneG).join('')}</div>
           <div class="tiq-pf">${C.length > 3 ? `<button class="tiq-pl2 tiq-tous" id="tiq-gtous">${tt(`Voir les ${C.length}`, `See all ${C.length}`)} ›</button>` : ''}</div></div></div>
           <div class="sous tiq-note">${tt(`${nb(AG.n_grader != null ? AG.n_grader : C.length)} cartes à grader sur ${nb(AG.n)} mesurées (raw, PSA 10, 9 et 8 de la même carte). Refait chaque semaine.`, `${nb(AG.n_grader != null ? AG.n_grader : C.length)} cards worth grading out of ${nb(AG.n)} measured (raw, PSA 10, 9 and 8 of the same card). Redone every week.`)}${AG.le ? ' · ' + tt('mis à jour ', 'updated ') + esc(ilYa(AG.le)) : ''}</div>`;
@@ -17149,6 +17188,7 @@ async function vueAccueil(arg){
       const o2 = $('.acc-ligne'); if (o2) o2.remove();
       z2.insertAdjacentHTML('afterend', dep ? ligneDepart(p) : ligneSet(st_));
       const b2 = $('#acc-depart'); if (b2) b2.onclick = () => { vibrer(); feuilleDepart(p); };
+      ligneAutreAppareil();
       const b3 = $('#acc-set'); if (b3) b3.onclick = () => { vibrer(); feuilleChecklistColl({id: st_.pid, nom: st_.produit, n: st_.possedees, valeur: 0,
         sous: [{nom: st_.sous, possedees: st_.possedees, total: st_.total, pct: st_.pct}]}, st_.sous); };
     }).catch(() => {});
@@ -19457,7 +19497,11 @@ async function vueAchetees(){
     ${s.a_ajouter ? `<div class="ach-bar"><button class="ach-aj" id="ach-aj">+ ${tt(`Ajouter ${s.a_ajouter} achat${s.a_ajouter > 1 ? 's' : ''}`, `Add ${s.a_ajouter} purchase${s.a_ajouter > 1 ? 's' : ''}`)}</button></div>` : ''}` : '';
   z.innerHTML = kp + (L.length ? `<div class="grille-c">${L.map(tuileAchetee).join('')}</div>`
     : mots.length ? `<div class="vide">${tt('Aucune carte achetée pour', 'No bought card for')} « ${esc(S.rechInv)} »</div>`
-    : `<div class="vide">${r.ebay ? tt('Aucune carte achetée en attente : tout est sur eBay ou dans ta collection.', 'No bought card waiting: everything is on eBay or in your collection.') : tt('Connecte ton compte eBay pour voir tes achats, ou ajoute le prix payé à tes cartes.', 'Connect your eBay account to see your purchases, or add the price paid to your cards.')}</div>`);
+    : `<div class="vide">${r.ebay ? tt('Aucune carte achetée en attente : tout est sur eBay ou dans ta collection.', 'No bought card waiting: everything is on eBay or in your collection.') : tt('Connecte ton compte eBay pour voir tes achats, ou ajoute le prix payé à tes cartes.', 'Connect your eBay account to see your purchases, or add the price paid to your cards.')
+        // 5 dec 2026 (audit du parcours d'un nouvel utilisateur) : l'ecran vide etait un cul-de-sac (une phrase, aucun bouton)
+        + `<span class="vide-act"><button class="btn petit" id="ach-1re">${ICONES.plus || '+'} ${tt('Ajouter une carte', 'Add a card')}</button><button class="btn ghost petit" id="ach-eb">${tt('Relier mon eBay', 'Link my eBay')}</button></span>`}</div>`);
+  { const b1 = $('#ach-1re', z); if (b1) b1.onclick = () => { vibrer(); feuilleAjout(); };
+    const b2 = $('#ach-eb', z); if (b2) b2.onclick = () => { vibrer(); location.hash = '#reglages'; }; }
   const aj = $('#ach-aj'); if (aj) aj.onclick = () => { vibrer(); feuilleAchats(); };
   brancherTriAch();
   const aq = $('#ach-q'); if (aq) aq.onclick = () => { vibrer(); popOuvrir(`<button class="pop-x" id="achq-x" aria-label="${esc(tt('Fermer', 'Close'))}">${ICONES.x || '×'}</button>
@@ -22218,7 +22262,11 @@ function rendreVenteInterne(){
   // 2 dec 2026 (audit, reseau lent) : on a quitte le Comptoir avant la fin du chargement : plus de #m-corps, rien a dessiner
   if (!$('#m-corps')) return;
   const r = S.reglages, p = S.panier;
-  S.vente = S.vente || {taxes:true, paiement:'Comptant', client:null, credit:0};
+  // 5 dec 2026 (audit du parcours d'un nouveau, Mathieu : « fait tout ») : le taux de depart est celui du Quebec (14,975 %). Un
+  // compte en dollars US qui n'a jamais regle SON taux (Profil › Ma boutique) ne se fait plus ajouter les taxes du Quebec
+  // d'office : la case part decochee ; il la coche, ou met son taux. En dollars canadiens : rien ne change.
+  const txDepart = !(typeof DEVISE !== 'undefined' && DEVISE === 'USD' && +r.taxes_pct === 14.975);
+  S.vente = S.vente || {taxes:txDepart, paiement:'Comptant', client:null, credit:0};
   const v = S.vente, client = (S.clients || []).find(c => c.id === v.client);
   const st = p.reduce((s, l) => s + (nb(l.prix) || 0), 0), tx = v.taxes ? st * r.taxes_pct / 100 : 0, total = st + tx;
   const credit = Math.min(nb(v.credit) || 0, client ? client.credit : 0, total);

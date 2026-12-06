@@ -9,6 +9,9 @@ os.environ["LOCKERROOM_DONNEES"] = tempfile.mkdtemp()
 os.environ["LR_DEALS_VERIF_JOUR"] = "400"
 from datetime import datetime, timedelta, timezone
 import deals, vendues, cartes_match
+# 5 dec 2026 : la saison des recrues « de l'annee » suit le calendrier (deals.saison_recrues) : ecrite en dur (2025-26), ce test
+# cassait tout seul le 1er juillet 2027 (trouve en rejouant les tests 400 jours dans le futur)
+_a = deals.saison_recrues(); SAISON = f"{_a}-{str(_a + 1)[2:]}"; SUIVANTE = f"{_a + 1}-{str(_a + 2)[2:]}"
 maint = datetime.now(timezone.utc)
 fin = lambda h: (maint + timedelta(hours=h)).isoformat().replace("+00:00", "Z")
 # (titre, mise/prix actuel, valeur reelle (ventes), heures avant la fin ou None = prix fixe)
@@ -29,7 +32,7 @@ CARTES = [
  ("Guy Lafleur 1971-72 OPC #148 RC PSA 6", 120, 600, 59),
  ("2019-20 Upper Deck Black Diamond Elias Pettersson Quad Jersey /25", 15, 75, 45),
  ("2012-13 Upper Deck Sidney Crosby Base #1", 2, 4, 50),           # carte ordinaire : rien
- ("2025-26 Upper Deck Young Guns Ivan Demidov #451", 30, 140, 30),
+ (SAISON + " Upper Deck Young Guns Ivan Demidov #451", 30, 140, 30),
  ("2023-24 Upper Deck The Cup Connor McDavid Gold Rainbow /36 PSA 9", 600, 1500, 130),  # au-dela de 5 jours
  ("2022-23 Upper Deck Ice Jake Sanderson Ice Premieres Auto /99", 40, 70, 40),          # pas assez sous la valeur
  ("2021-22 Upper Deck Premier Leon Draisaitl Auto Patch /49", 280, 650, None),         # prix fixe
@@ -104,8 +107,8 @@ class TestVendeursSuivis(unittest.TestCase):
         self.assertIn("2019-20 Upper Deck The Cup Wayne Gretzky Auto Patch /25", su)
         self.assertIn("2023-24 Upper Deck Young Guns Connor Bedard #451 PSA 10", su)        # joueur de 4e annee
         # 30 oct 2026 (« rookie pas rookie ») : la recrue de l'annee est gardee aussi, marquee recrue (classee apres)
-        self.assertIn("2025-26 Upper Deck Young Guns Ivan Demidov #451", su)
-        self.assertTrue(su["2025-26 Upper Deck Young Guns Ivan Demidov #451"]["recrue"])
+        self.assertIn(SAISON + " Upper Deck Young Guns Ivan Demidov #451", su)
+        self.assertTrue(su[SAISON + " Upper Deck Young Guns Ivan Demidov #451"]["recrue"])
         self.assertNotIn("2012-13 Upper Deck Sidney Crosby Base #1", su)                   # carte de base a 2 $
         self.assertFalse(any(t.startswith("2023-24 Upper Deck The Cup Connor McDavid") for t in su))   # finit dans plus de 5 jours
         self.assertIsNone(su["1979-80 O-Pee-Chee Wayne Gretzky #18 Rookie PSA 7"]["valeur"])

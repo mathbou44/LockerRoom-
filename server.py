@@ -2334,9 +2334,10 @@ def _valeurs_auto():
         try:
             age = time.time() - os.path.getmtime(valeurs.CHEMIN) if os.path.exists(valeurs.CHEMIN) else 1e9
             if age > 20 * 3600:                 # 27 oct 2026 : depuis les ventes SoldComps (plus Hall of Cardz)
-                print("Mise a jour de la valeur des joueurs...", flush=True)
-                r = api.valeurs_maj()
-                print("  ", {k: r.get(k) for k in ("ok", "joueurs", "ventes")}, flush=True)
+                # 5 dec 2026 (la memoire du serveur) : dans un processus a part (pic mesure : 870 Mo) ; il s'annonce lui-meme
+                import valeurs_maj as _vm
+                if _vm.passe_enfant() != "deja":
+                    print("Mise a jour de la valeur des joueurs...", flush=True)
         except Exception as e:
             print("Valeur des joueurs : " + str(e), flush=True)
         try:                                    # 23 oct 2026 - nouvelles de l'accueil (toutes les 2 h)
@@ -2485,7 +2486,8 @@ def _valeurs_auto():
         try:                                    # 19 nov 2026 - la chance de series de chaque equipe (12 h) et les sets cultes (semaine)
             import series as _se_, sets_cultes as _sc_
             _se_.rafraichir_si_besoin()
-            _sc_.recalculer_si_besoin()
+            import enfant as _enf_
+            _enf_.sets_cultes_si_besoin()       # 5 dec 2026 : la meme passe (sets_cultes.recalculer), dans un processus a part
         except Exception as e:
             print("Series / sets cultes : " + str(e), flush=True)
         try:                                    # 18 nov 2026 - l'audit Pro : les annonces Pro contre leurs comps, en coulisse (1 fois/semaine)

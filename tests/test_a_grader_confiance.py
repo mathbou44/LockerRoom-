@@ -48,7 +48,7 @@ assert ag.lire() == {"version": 5} and ag.top_tendances()["cartes"] == []
 print("ANCIENNE LISTE CACHEE OK")
 
 # ---- 5. le fait du type (27 nov, 21 h 50) : le multiple median d'un type (au moins 5 cartes, 2005 et apres), et le parent d'une parallele
-C = [{"annee": 2024, "q": f"joueur{i} young guns", "cle_joueur": f"joueur{i}", "raw": 10.0, "psa10": 10.0 * (12 + i), "c10": 6, "c9": 4, "c8": 0, "c7": 0} for i in range(5)]
+C = [{"annee": 2024, "q": f"joueur{i} young guns", "cle_joueur": f"joueur{i}", "raw": 10.0, "psa10": 10.0 * (12 + i), "c10": 6, "c9": 4, "c8": 0, "c7": 0, "rendement": 1.2 + i / 10} for i in range(5)]
 C += [{"annee": 1987, "q": "wayne gretzky o-pee-chee", "cle_joueur": "wayne gretzky", "raw": 20.0, "psa10": 2500.0, "c10": 1, "c9": 9, "c8": 30, "c7": 9}] * 5
 M = ag.motifs(C)
 assert set(M) == {"young guns"} and M["young guns"]["m"] == 14.0 and M["young guns"]["n"] == 5 and M["young guns"]["p10"] == 0.6, M
@@ -58,4 +58,22 @@ ag._TYPES_VUS.clear()
 t = ag.type_de("2024-25 Upper Deck Young Guns Clear Cut Cutter Gauthier #212", "Cutter Gauthier")
 assert t and t["parent"] and t["m"] == 14.0, t
 assert ag.top_types(n_min=5)[0]["sorte"] == "young guns"
+# 5 dec 2026 (Mathieu : « c'est quoi les tuiles ? x45, c'est intense ») : l'app montre le rendement FRAIS COMPRIS du type (« r »),
+# pas le rapport des deux prix (« m ») ; les types sont classes par « r » ; un type sans « r » n'est pas montre ; une liste calculee
+# avant ce changement prend « r » dans son index
+assert M["young guns"]["r"] == 1.4 and ag.top_types(n_min=5)[0]["r"] == 1.4
+M2 = {"cher sans frais": {"m": 45.6, "n": 9, "p10": 0.5, "nom": "A"}, "petit mais payant": {"m": 3.5, "n": 9, "p10": 0.6, "nom": "B", "r": 1.9},
+      "moyen": {"m": 9.0, "n": 9, "p10": 0.5, "nom": "C", "r": 1.2}}
+with open(ag._chemin(), "w", encoding="utf-8") as f:
+    json.dump({"version": ag.VERSION, "types": M2, "cartes": [], "index": []}, f)
+assert [t["sorte"] for t in ag.top_types()] == ["petit mais payant", "moyen"], ag.top_types()
+idx = [{"j": f"j{i}", "q": f"j{i} cher sans frais", "an": 2024, "raw": 3.0, "p10": 137.0, "r": 1.5 + i / 100} for i in range(6)]
+with open(ag._chemin(), "w", encoding="utf-8") as f:
+    json.dump({"version": ag.VERSION, "types": M2, "cartes": [], "index": idx}, f)
+T3 = ag.top_types()
+assert [t["sorte"] for t in T3] == ["petit mais payant", "cher sans frais", "moyen"] and T3[1]["r"] == 1.52, T3
+# la tuile de l'app : « r », une phrase qui dit ce que c'est, jamais « m »
+_src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "source", "src_app.html"), encoding="utf-8").read()
+assert "decFr(String(t.m))" not in _src and "(AG.types || []).filter(t => t.r != null)" in _src
+assert "'Les types qui rapportent le plus gradés', 'Card types that pay off most when graded'" in _src and "ag-types-n" in _src
 print("TYPES OK")

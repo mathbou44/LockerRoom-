@@ -234,5 +234,16 @@ def construire(source=None, forcer=False):
             "mesures": {k: len(v) for k, v in mesures.items()}}
 
 
+def passe_enfant():
+    """5 dec 2026 (la memoire du serveur) : la mise a jour du jour lit toutes nos ventes (pic mesure : 870 Mo). Le serveur
+    l'appelle ici : elle roule dans un processus a part qui rend sa memoire en finissant (enfant.py)."""
+    import enfant
+
+    def tache():
+        r = construire(None)
+        print("Valeur des joueurs :", {k: r.get(k) for k in ("ok", "joueurs", "ventes")}, flush=True)
+    return enfant.fil(tache, "valeurs", __name__, "passe_enfant")
+
+
 if __name__ == "__main__":
     print(json.dumps(construire(forcer="--forcer" in sys.argv), ensure_ascii=False, indent=1))

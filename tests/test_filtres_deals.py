@@ -17,12 +17,15 @@ iso = lambda h: (m + timedelta(hours=h)).isoformat().replace("+00:00", "Z")
 vu = m.isoformat(timespec="seconds")
 S = lambda i, t, tot, val=None, mises=1: {"item_id": i, "titre": t, "total": tot, "valeur": val, "encan": True, "fin": iso(3), "vu_le": vu,
                                           "vendeur": "savage.cards", "suivi": True, "mises": mises, "sport": "hockey", "port": 0}
+# 5 dec 2026 : la saison des recrues « de l'annee » suit le calendrier (deals.saison_recrues) : ecrite en dur (2025-26), ce test
+# cassait tout seul le 1er juillet 2027 (trouve en rejouant les tests 400 jours dans le futur)
+_a = deals.saison_recrues(); SAISON = f"{_a}-{str(_a + 1)[2:]}"
 d = deals.lire()
 d["deals"], d["pres"] = [], []
 d["suivis"] = [S("s1", "2020-21 Upper Deck Tim Hortons NHL Signatures Brady Tkachuk Auto", 16),          # sans valeur
                S("s2", "2005-06 UD Ultimate Collection Jersey Patch Joe Sakic", 42, val=120),            # -65 %
                S("s3", "2005-06 UD Ultimate Collection Jersey Patch Luc Robitaille", 30, val=40),        # -25 %
-               S("s4", "2025-26 Upper Deck Young Guns Ivan Demidov", 20, val=60, mises=0)]               # recrue, sans mise
+               S("s4", SAISON + " Upper Deck Young Guns Ivan Demidov", 20, val=60, mises=0)]               # recrue, sans mise
 deals._ecrire(d)
 a = lockerroom.Api(os.path.join(tempfile.mkdtemp(), "a.db"))
 a._valeur_en_cache = lambda x, calculer=True: None

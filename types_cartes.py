@@ -347,7 +347,9 @@ def passe_si_besoin():
             print("Types de cartes : " + repr(e), flush=True)
         finally:
             _ETAT["en_cours"] = False
-    threading.Thread(target=tache, daemon=True, name="types-cartes").start()
+    # 5 dec 2026 (la memoire du serveur) : le calcul roule dans un processus a part qui rend toute sa memoire en finissant (enfant.py)
+    import enfant
+    enfant.fil(tache, "types-cartes", __name__, "passe_si_besoin", fin=lambda: _ETAT.update(en_cours=False))
     return True
 
 

@@ -10,11 +10,14 @@ import forfaits  # noqa: E402
 import lockerroom  # noqa: E402
 
 a = lockerroom.Api(os.path.join(tempfile.mkdtemp(), "a.db"))
-D = [{"item_id": "1", "titre": "2025-26 Upper Deck Young Guns Ivan Demidov #451", "total": 40},
+# 5 dec 2026 : la saison des recrues « de l'annee » suit le calendrier (deals.saison_recrues) : ecrite en dur (2025-26), ce test
+# cassait tout seul le 1er juillet 2027 (trouve en rejouant les tests 400 jours dans le futur)
+_a = deals.saison_recrues(); SAISON = f"{_a}-{str(_a + 1)[2:]}"
+D = [{"item_id": "1", "titre": SAISON + " Upper Deck Young Guns Ivan Demidov #451", "total": 40},
      {"item_id": "2", "titre": "1979-80 O-Pee-Chee Wayne Gretzky #18 PSA 7", "total": 900},
      {"item_id": "3", "titre": "2023-24 The Cup Sidney Crosby Auto Patch /25", "total": 300},
      {"item_id": "4", "titre": "2021-22 Upper Deck Nick Suzuki Montreal Canadiens Exclusives /100", "total": 25},
-     {"item_id": "5", "titre": "2025-26 SP Authentic Future Watch Auto Demidov /999", "total": 120}]
+     {"item_id": "5", "titre": SAISON + " SP Authentic Future Watch Auto Demidov /999", "total": 120}]
 ids = lambda l: [x["item_id"] for x in l]
 assert a._appliquer_profil(D, a._profil_deals()) == D                       # rien de regle : tout
 r = a.deals_profil_regler({"collectionne": ["veterans", "legendes"]})

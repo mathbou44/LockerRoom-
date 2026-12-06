@@ -28,6 +28,10 @@ assert "guide_app" in lockerroom.REGLAGES_DEFAUT and lockerroom.REGLAGES_DEFAUT[
 auto = s[j:s.index("document.addEventListener('click'", j)]
 assert "guide_app" in auto and "sc_guide_app" in auto and "$('#pop-fond')" in auto and "S.questionOuvert" in auto and "surAccueil()" in auto
 assert "questionnaireProfil(() => { chargerConseils(true); setTimeout(guideAppAuto, 500); })" in s
+# 5 dec 2026 (Mathieu, audit du parcours d'un nouveau : quatre fenetres avant de voir l'app) : le guide ne S'OUVRE plus tout seul ;
+# une fois par compte, le « ? » s'allume et une ligne dit a quoi il sert
+assert "guideApp(true)" not in auto and "aide-neuf" in auto and "toast(" in auto and "reglages_sauver({guide_app: 1})" in auto
+assert "@keyframes aideNeuf" in s and "prefers-reduced-motion: reduce){ html body .aide-neuf{animation:none}" in s
 # toujours a un toucher : le « ? » du haut (cell), celui de la barre de cote (ordi), Profil › Le tour de l'app
 # 23 nov 2026 (Mathieu : « tout semble trop decale vers le haut ») : le « ? » garde la case de 44 px de l'ancienne place vide ; avec la
 # classe « rond » (36 px dans la barre), la barre du haut perdait 8 px et tout l'ecran montait

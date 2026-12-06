@@ -10,6 +10,9 @@ os.environ.setdefault("LOCKERROOM_DONNEES", tempfile.mkdtemp())
 os.environ.setdefault("LR_POIDS_JOURS", "jeu:1")              # 3 nov 2026 : budgets egaux tous les jours (le test compte en dur)
 import deals  # noqa: E402
 import vendues  # noqa: E402
+# 5 dec 2026 : la saison des recrues « de l'annee » suit le calendrier (deals.saison_recrues) : ecrite en dur (2025-26), ce test
+# cassait tout seul le 1er juillet 2027 (trouve en rejouant les tests 400 jours dans le futur)
+_a = deals.saison_recrues(); SAISON = f"{_a}-{str(_a + 1)[2:]}"; SUIVANTE = f"{_a + 1}-{str(_a + 2)[2:]}"
 
 
 class TestVedettes(unittest.TestCase):
@@ -40,7 +43,7 @@ class TestVedettes(unittest.TestCase):
             finally:
                 deals._jour_mtl = vrai_j
             yg = [f({"texte": f"joueur{i} young guns", "mots": [f"joueur{i}"], "joueur": f"joueur{i}", "auto": False, "patch": False,
-                     "serie": None, "annee": 2025, "num": None, "grade": None, "rc": True, "paralleles": set(), "exclu": False,
+                     "serie": None, "annee": _a, "num": None, "grade": None, "rc": True, "paralleles": set(), "exclu": False,
                      "veut_grade": False, "brute": False, "veut_serie": False, "base": False, "produits": set()}) for i in range(8)]
             hits = [f({"texte": f"legende{i} auto patch /25", "mots": [f"legende{i}"], "joueur": f"legende{i}", "auto": True, "patch": True,
                        "serie": 25, "annee": 2020, "num": None, "grade": None, "rc": False, "paralleles": set(), "exclu": False,
@@ -53,8 +56,8 @@ class TestVedettes(unittest.TestCase):
 
     def test_filtres_veteran_et_hit(self):
         import lockerroom
-        L = [{"titre": "2026-27 Upper Deck Young Guns Anton Frondell"}, {"titre": "2019-20 The Cup Wayne Gretzky Auto Patch /25"},
-             {"titre": "2020-21 SP Authentic Sidney Crosby Sign of the Times Auto"}, {"titre": "2025-26 SP Authentic Demidov Future Watch Auto /999"}]
+        L = [{"titre": SUIVANTE + " Upper Deck Young Guns Anton Frondell"}, {"titre": "2019-20 The Cup Wayne Gretzky Auto Patch /25"},
+             {"titre": "2020-21 SP Authentic Sidney Crosby Sign of the Times Auto"}, {"titre": SAISON + " SP Authentic Demidov Future Watch Auto /999"}]
         f = lockerroom.Api._deals_filtrer
         self.assertEqual([x["titre"][:12] for x in f(L, {"sortes": ["veteran"]})], ["2019-20 The ", "2020-21 SP A"])
         self.assertEqual(len(f(L, {"sortes": ["hit"]})), 3)
@@ -113,7 +116,7 @@ class TestVedettes(unittest.TestCase):
         self.assertIn("s1", ids, r)                              # 60 $ pour une auto qui se vend ~240 $
 
     def test_ecran_melange_pas_un_mur_de_young_guns(self):
-        L = [{"titre": f"2025-26 Upper Deck Young Guns Joueur{i}"} for i in range(6)] + [{"titre": "2019-20 The Cup Gretzky Auto Patch /25"},
+        L = [{"titre": SAISON + f" Upper Deck Young Guns Joueur{i}"} for i in range(6)] + [{"titre": "2019-20 The Cup Gretzky Auto Patch /25"},
              {"titre": "2020-21 SP Authentic Sidney Crosby"}]
         m = deals.melanger(L)
         self.assertEqual([deals.sorte(x["titre"]) for x in m[:3]], ["hits", "veterans", "young_guns"])
@@ -187,7 +190,7 @@ class TestVedettes(unittest.TestCase):
         try:
             st = {}
             f = deals._verificateur({}, st, deals.Bassin(charger=False))
-            base = {"mots": [], "auto": True, "patch": False, "serie": 999, "annee": 2025, "num": None, "grade": None, "paralleles": set(),
+            base = {"mots": [], "auto": True, "patch": False, "serie": 999, "annee": _a, "num": None, "grade": None, "paralleles": set(),
                     "exclu": False, "veut_grade": False, "brute": False, "veut_serie": False, "base": False, "produits": set()}
             rec = [f(dict(base, texte=f"joueur{i} future watch auto", joueur=f"joueur{i}", mots=[f"joueur{i}", "future", "watch"], rc=True))
                    for i in range(12)]

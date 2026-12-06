@@ -124,7 +124,7 @@ def charger(chemin):
 
 
 # ---------------------------------------------------------------- etape 2 : les lettres (dans un processus a part)
-def _annoter_sous(rows_pkl, donnees, sortie, apprendre_avant=None, mesurer_des=None):
+def _annoter_sous(rows_pkl, donnees, sortie, apprendre_avant=None, mesurer_des=None, seul_info=False):
     """Lance ce fichier en mode « annoter » avec ses propres donnees (LOCKERROOM_DONNEES)."""
     env = dict(os.environ, LOCKERROOM_DONNEES=donnees)
     a = [sys.executable, os.path.abspath(__file__), "--annoter", rows_pkl, sortie]
@@ -133,7 +133,9 @@ def _annoter_sous(rows_pkl, donnees, sortie, apprendre_avant=None, mesurer_des=N
     if mesurer_des:
         a += ["--mesurer", mesurer_des]
     subprocess.run(a, check=True, env=env, cwd=LR)
-    return _lire(sortie)
+    # 5 dec 2026 (la memoire : le test doit tenir sur le serveur de 4 Go) : seul_info -> seulement le resume de la passe
+    # (la passe « avant » ne sert qu'a ses mesures : ses 690 000 lignes annotees restaient en memoire pendant toute la 2e passe)
+    return {"info": _lire(sortie + ".info")} if seul_info else _lire(sortie)
 
 
 def _annoter_ici(rows_pkl, sortie, apprendre=None, mesurer=None):
@@ -195,6 +197,7 @@ def _annoter_ici(rows_pkl, sortie, apprendre=None, mesurer=None):
                         t=t[:120], fin=bq.lettre(s_), s=s_, connu=connu))
     info["joueurs"] = len({x["nom"] for x in out if x["connu"]})
     _ecrire({"A": out, "info": info}, sortie)
+    _ecrire(info, sortie + ".info")
 
 
 # ---------------------------------------------------------------- etape 3 : les mesures
@@ -445,6 +448,17 @@ def defi(A, par, C0, C, radar, n_marche=80):
 
 
 # ---------------------------------------------------------------- tout
+def _rendre_memoire():
+    """5 dec 2026 : Python garde la memoire qu'il a liberee ; on la rend au systeme avant de lancer les passes (Linux seulement)."""
+    import gc
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
+
+
 def lancer(chemin, ecrire=False):
     rows = charger(chemin)
     js = sorted(r[2] for r in rows)
@@ -458,13 +472,16 @@ def lancer(chemin, ecrire=False):
     print(f"{len(rows)} ventes de hockey, {js[0]} -> {js[-1]} ; lettres fixees avant {C0}, reventes apres {C}", flush=True)
     rp = os.path.join(TRAV, "rows_courant.json.gz")
     _ecrire(rows, rp)
+    n_rows, fin_ventes = len(rows), js[-1]
+    del rows, js                                # 5 dec 2026 : les ventes sont sur le disque (rp) ; elles ne restent pas ici pendant les passes
+    _rendre_memoire()
     R = regles()
     res = {}
     for nom, apprendre in (("avant", None), ("maintenant", C0)):
         dd = os.path.join(TRAV, "donnees_" + nom)
         shutil.rmtree(dd, ignore_errors=True)
         shutil.copytree(BASE_DONNEES, dd)
-        res[nom] = _annoter_sous(rp, dd, os.path.join(TRAV, f"A_{nom}.json.gz"), apprendre, C0)
+        res[nom] = _annoter_sous(rp, dd, os.path.join(TRAV, f"A_{nom}.json.gz"), apprendre, C0, seul_info=(nom == "avant"))
         print(nom, res[nom]["info"], flush=True)
     A = res["maintenant"]["A"]
     m, fin, par, radar = mesures(A, C0, C, R)
@@ -479,8 +496,8 @@ def lancer(chemin, ecrire=False):
     else:
         df = defi(A, par, C0, C, radar)
     L = m["lettres"]
-    out = dict(le=dt.date.today().isoformat(), empreinte=empreinte(), regles=R, doublons=DOUBLONS[0], coupe=C0, revente_des=C, revente_fin=js[-1],
-               ventes=res["maintenant"]["info"]["mesure"]["ventes"], ventes_total=len(rows), joueurs=res["maintenant"]["info"]["joueurs"],
+    out = dict(le=dt.date.today().isoformat(), empreinte=empreinte(), regles=R, doublons=DOUBLONS[0], coupe=C0, revente_des=C, revente_fin=fin_ventes,
+               ventes=res["maintenant"]["info"]["mesure"]["ventes"], ventes_total=n_rows, joueurs=res["maintenant"]["info"]["joueurs"],
                accord=res["maintenant"]["info"]["mesure"]["accord_global"], accord_avant=res["avant"]["info"]["mesure"]["accord_global"],
                rho=res["maintenant"]["info"]["mesure"]["rho"], inversions=res["maintenant"]["info"]["mesure"]["inversions"],
                corrections=res["maintenant"]["info"]["appris"]["auto"], **m, defi=df["stats"])
