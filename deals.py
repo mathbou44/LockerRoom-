@@ -2246,7 +2246,7 @@ def _juger0(a, r, brut_v, actives, maint, deals, st, ventes_requete=None, comps=
             if patchs.est_patch(a.get("titre")):
                 rp, n_cp, ventes_a = patchs.ajuster(a.get("titre"), a.get("photo"), ventes_a)
                 if n_cp and abs(rp - 1) >= 0.03:
-                    med_a = round(med_a * rp, 2)
+                    med_a = patchs.valeur_ajustee(med_a, rp, n_cp, ventes_a)[0]      # 7 dec 2026 : avec le plancher d'une patch pauvre
         except Exception as e:
             print("Patchs (chasseur) : " + repr(e)[:200], flush=True)
     if t > prix_max(med_a, taxe=taxe_de(a, valeur=med_a)):

@@ -2594,3 +2594,18 @@ Tests : `tests/test_parcours_nouveau.py` (parties 3 et 4), `tests/test_guide_app
 - L'app : titre « Les types qui rapportent le plus gradés », `×r` à une décimale (orange sous 1), et une phrase dessous qui dit ce que le chiffre veut dire, avec le chiffre du premier type en exemple. Aucun prix (règle des comps : le Pro ne voit que des rapports).
 - À savoir aussi (pas touché) : pour ces cartes à 3 $, les PSA 10 sont peu nombreuses et plusieurs sont au même prix fixe chez le même vendeur ; le garde-fou de confiance de la liste « À grader » s'en occupe carte par carte, pas la tuile du type.
 - Tests : `tests/test_a_grader_confiance.py` (partie 5).
+
+## p206 (7 déc. 2026) — le push du 5 déc. vérifié ; le concours programmé ; une patch pauvre ne descend plus sous la vente la moins chère
+
+**Après le push (commit f81a8cb, en ligne le 5 déc. à 23 h 17)**
+- Mémoire : le serveur tourne à ~1,65 Go (2,7 à 4 Go avant), ~2,4 Go libres, aucun redémarrage en 10 h, aucun « Enfant … » en échec dans le journal.
+- Le test du site s'est lancé seul le 6 déc. à 10 h 21 UTC (1re fois), mais `slabiq_tests.json` montre encore les chiffres du 1er déc. : PAS publié (garde-fou, ou test pas fini : le journal ne le dit pas, la sortie de l'enfant n'est pas journalisée). Le réentraînement du score : mémoire à 3,5 Go vers 7 h 30 UTC, résultat inconnu. **À LIRE dans Admin › Données vivantes (capture demandée à Mathieu, pas encore reçue).**
+- Concours (son « go ») : carrousel publié le 6 déc. à 18 h et story à 18 h 15 par Buffer (Instagram). Le « Game day pick » est en BROUILLON dans Buffer (Mathieu : « c'est pour le monde intéressé à SlabCoach », on le ressort avec plus d'abonnés). Boost : lui, dans Instagram (10 $/jour, 7 jours, visites du profil) ; Facebook Ads toujours pas connecté dans Supermetrics.
+
+**Patchs : le plancher (`patchs.plancher`, `patchs.valeur_ajustee`)** — Mathieu, une Frank Nazar The Cup Rookie Patch Auto /249 une couleur à 54 $ : « 25 ?? »
+- Ce qui se passait : neuf ventes, la patch lue sur UNE seule ; les huit autres comptées comme des 3 couleurs (règle du 19 nov) et coupées de 56 % → « se vend 62 $ », mise max 25 $, deal retiré. Deux de ces ventes (136 $ et 141 $) étaient pourtant des une couleur. En plus, la valeur de départ était déjà prise en bas des ventes (« −10 % sous la plus basse ») : double pénalité.
+- La règle (son « oui ») : une patch pauvre (1 ou 2 couleurs) n'est pas estimée sous la vente la moins chère de la même carte, moins 10 %. Elle joue SEULEMENT quand les ventes le montrent : au moins 4 ventes, et une vente de patch inconnue à 70 % ou moins du prix médian. Ces ventes basses ne sont plus coupées (`patch_proche`). Deux ventes collées (la Perreault du 19 nov, 270 $ et 280 $) ne montrent rien : la règle des 3 couleurs reste entière. Jamais au-dessus de la valeur de départ. La Nazar : 122 $ au lieu de 62 $.
+- Branché aux deux endroits : le chasseur (`deals.py`) et la fenêtre de l'annonce (`lockerroom.py`, `patch_info.plancher` et le `ratio` réellement appliqué).
+- L'app : la ligne de la patch dit aussi « pas sous la vente la moins chère » et « patch lue sur X ventes sur Y ».
+- POURQUOI huit photos sur neuf n'ont pas été lues : pas trouvé (aucune erreur au journal). Deux traces ajoutées dans `patchs.compter` : « Patchs (photos) : N photos -> x lues, y incertaines, z sans réponse » à chaque lecture, et « budget du jour atteint » une fois par jour (c'était silencieux). **À relire dans le journal de Render après le prochain push.** À savoir : le compteur du budget (400/jour) vit dans chaque processus (maître et travailleur), et une photo déclarée « incertaine » reste `None` dans le cache pour toujours.
+- Tests : `tests/test_patchs.py`.

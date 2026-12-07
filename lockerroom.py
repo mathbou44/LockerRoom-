@@ -14156,7 +14156,12 @@ class Api:
                         patch_info = {"couleurs": n_cp, "ratio": rp,
                                       "lues": sum(1 for v in ventes_p if v.get("couleurs")), "ventes": len(ventes_p)}
                         if abs(rp - 1) >= 0.03:
-                            valeur = round(valeur * rp, 2)
+                            # 7 dec 2026 (la Nazar The Cup /249, « 25 ?? ») : une patch pauvre ne descend pas sous la vente la moins
+                            # chere de la meme carte (patchs.plancher) ; le « ratio » montre devient celui qui a vraiment servi
+                            v0_ = valeur
+                            valeur, pl_ = patchs.valeur_ajustee(valeur, rp, n_cp, ventes_p)
+                            if pl_ and v0_:
+                                patch_info.update(plancher=pl_, ratio=round(valeur / v0_, 3))
                             if saison_v:
                                 saison_v = (valeur,) + tuple(saison_v[1:])
             except Exception as e:

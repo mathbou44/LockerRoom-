@@ -71,6 +71,54 @@ def facteur(n_carte, n_vente):
     return BAREME[max(1, min(5, int(n_carte)))] / BAREME[max(1, min(5, int(n_vente)))]
 
 
+# -- le plancher (7 dec 2026) ---------------------------------------------------------------------------------------
+# Mathieu, devant une Frank Nazar The Cup Rookie Patch Auto /249 a une couleur (« 25 ?? ») : neuf ventes, la patch lue sur une
+# seule ; les huit autres comptees comme des 3 couleurs (regle du 19 nov) et coupees de 56 % : « se vend 62 $ », mise max 25 $,
+# le deal retire. Or deux de ces ventes (136 $ et 141 $) etaient des patchs blanches une couleur, comme la carte. Garde-fou
+# (son « oui ») : une patch pauvre (1 ou 2 couleurs) n'est pas estimee sous la vente la moins chere de la meme carte, moins 10 % :
+# cette vente est, au pire, une patch pauvre elle aussi. Seulement quand les ventes le montrent : au moins PLANCHER_MIN_VENTES
+# ventes et une vente de patch inconnue a PLANCHER_ECART (70 %) ou moins du prix median. Deux ventes inconnues collees (la
+# Perreault du 19 nov : 270 $ et 280 $) ne montrent rien : la regle des 3 couleurs reste entiere.
+PLANCHER_MIN_VENTES = 4
+PLANCHER_ECART = 0.70
+PLANCHER_MARGE = 0.90
+
+
+def _prix(v):
+    try:
+        return float(v.get("prix") or v.get("total") or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _seuil_pauvre(n_c, ventes):
+    """Le prix sous lequel une vente de patch inconnue est prise pour une patch pauvre (None : rien ne le montre)."""
+    if not n_c or n_c >= N_TYPIQUE:
+        return None
+    P = [p for p in (_prix(v) for v in ventes or []) if p > 0]
+    if len(P) < PLANCHER_MIN_VENTES:
+        return None
+    return statistics.median(P) * PLANCHER_ECART
+
+
+def plancher(n_c, ventes):
+    """Le prix sous lequel la valeur d'une patch pauvre ne descend pas, ou None. `ventes` : celles qu'`ajuster` a annotees."""
+    seuil = _seuil_pauvre(n_c, ventes)
+    if not seuil:
+        return None
+    bas = [_prix(v) for v in ventes if _prix(v) > 0 and not v.get("couleurs") and du_titre(v.get("titre")) is None and _prix(v) <= seuil]
+    return round(min(bas) * PLANCHER_MARGE, 2) if bas else None
+
+
+def valeur_ajustee(valeur, ratio, n_c, ventes):
+    """La valeur ramenee a la patch de la carte -> (valeur, plancher applique ou None). Jamais au-dessus de la valeur de depart."""
+    v = float(valeur) * float(ratio)
+    pl = plancher(n_c, ventes)
+    if pl and v < pl:
+        return round(min(float(valeur), pl), 2), pl
+    return round(v, 2), None
+
+
 # -- la photo -----------------------------------------------------------------------------------------------------
 OUTIL = {
     "name": "patchs",
@@ -117,7 +165,14 @@ def compter(urls):
     c = _cache()
     out = {u: c[_cle(u)] for u in urls if _cle(u) in c}
     neuves = [u for u in urls if u not in out][:MAX_PHOTOS]
-    if neuves and _budget_ok():
+    if neuves and not _budget_ok():
+        # 7 dec 2026 : jusqu'ici le budget du jour epuise ne laissait AUCUNE trace (les ventes restaient « inconnues » sans raison visible)
+        with _verrou:
+            dit, _JOUR["dit"] = _JOUR.get("dit") == _JOUR["j"], _JOUR["j"]
+        if not dit:
+            print(f"Patchs (photos) : budget du jour atteint ({APPELS_JOUR} lectures), {len(neuves)} photos pas lues", flush=True)
+        return out
+    if neuves:
         try:
             import vision
             if not vision.disponible():
@@ -147,6 +202,10 @@ def compter(urls):
                         lu[neuves[k]] = None
                     else:
                         lu[neuves[k]] = 5 if x.get("special") else max(1, min(5, n))
+            # 7 dec 2026 (la Nazar The Cup /249 : 8 ventes sur 9 restees « inconnues ») : une ligne par lecture, pour savoir si l'IA lit
+            # les photos ou les declare « incertaines »
+            print(f"Patchs (photos) : {len(neuves)} photos -> {sum(1 for u in neuves if lu.get(u))} lues, "
+                  f"{sum(1 for u in neuves if u in lu and not lu[u])} incertaines, {sum(1 for u in neuves if u not in lu)} sans reponse", flush=True)
             with _verrou:
                 c = _cache()
                 for u in neuves:
@@ -177,13 +236,16 @@ def ajuster(titre, photo, ventes, photos=True):
     if n_c is None and photo:
         n_c = lus.get(str(photo))
     out, brut, adj = [], [], []
+    seuil = _seuil_pauvre(n_c, ventes)
     for v in ventes:
         n_v = du_titre(v.get("titre"))
         if n_v is None and v.get("photo"):
             n_v = lus.get(str(v.get("photo")))
         p = v.get("prix") or v.get("total")
-        f = facteur(n_c, n_v if n_v else (N_TYPIQUE if n_c and n_c < N_TYPIQUE else None))
-        out.append(dict(v, couleurs=n_v, prix_patch=round(p * f, 2) if p else None))
+        # 7 dec 2026 : une vente de patch inconnue, bien moins chere que les autres, est deja une patch pauvre : elle n'est pas coupee
+        proche = bool(seuil and not n_v and p and float(p) <= seuil)
+        f = 1.0 if proche else facteur(n_c, n_v if n_v else (N_TYPIQUE if n_c and n_c < N_TYPIQUE else None))
+        out.append(dict(v, couleurs=n_v, prix_patch=round(p * f, 2) if p else None, **({"patch_proche": True} if proche else {})))
         if p:
             brut.append(p)
             adj.append(p * f)
