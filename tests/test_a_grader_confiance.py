@@ -76,4 +76,10 @@ assert [t["sorte"] for t in T3] == ["petit mais payant", "cher sans frais", "moy
 _src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "source", "src_app.html"), encoding="utf-8").read()
 assert "decFr(String(t.m))" not in _src and "(AG.types || []).filter(t => t.r != null)" in _src
 assert "'Les types qui rapportent le plus gradés', 'Card types that pay off most when graded'" in _src and "ag-types-n" in _src
+# 8 dec 2026 (Mathieu, capture de Trending) : un seul bandeau (le titre des types n'est plus un `.am-t`) ; une tuile = un type qui
+# rapporte (x1,15 et plus), les autres en une ligne ; les rangees encadrees gardent leurs marges quand l'ecran se serre
+assert '<div class="ag-types"><div class="ag-types-t">' in _src and '<div class="ag-types"><div class="am-t">' not in _src
+assert "TT.filter(t => t.r >= 1.15).slice(0, innerWidth < 700 ? 4 : 6)" in _src and "PLAT = TT.filter(t => t.r < 1.15)" in _src
+assert "'Ne rapportent pas, même en 10 : ', 'No gain, even at a 10: '" in _src
+assert "html body .tiq-serre .tiq-lm .tiq-m.tiq-mg{padding:8px 14px 8px 10px}" in _src
 print("TYPES OK")

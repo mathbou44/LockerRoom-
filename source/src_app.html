@@ -7409,6 +7409,8 @@ html body .sd-ph .sd-cs > .sd-b, html body .sd-ph .sd-cs > .sd-est{position:rela
    place manque, seules les listes cedent (des rangees en moins, plus serrees, la note). Les tout petits ecrans (700 px de
    haut et moins : iPhone SE) ont l'en-tete serre, mais dans les 3 onglets pareil : c'est l'ecran qui decide, plus l'onglet. */
 .tiq-serre .tiq-ps{display:none} .tiq-serre .tiq-lm .tiq-m{padding:8px 0}
+/* 8 dec 2026 (Mathieu, capture : « le 1 de Celebrini est sur son encadre ») : les rangees ENCADREES (« A grader ») gardent leurs marges quand l'ecran se serre */
+html body .tiq-serre .tiq-lm .tiq-m.tiq-mg{padding:8px 14px 8px 10px}
 .fso-2{color:var(--doux)}
 .tiq-vide{padding:14px 0} .tiq-ltt .tiq-m{padding:10px 0}
 @media (max-width:1099px){ .tiq-mode{display:flex; align-self:stretch; margin-bottom:10px} .tiq-mode button{flex:1; padding:8px 6px}
@@ -7677,9 +7679,10 @@ html body .bx-pct{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px} h
 /* 27 nov 2026, 21 h 50 : le fait du type (fiche) et les types qui prennent le plus de valeur gradés (Trends) */
 html body .ag-type{display:flex; gap:8px; align-items:flex-start; padding:9px 12px; border-radius:12px; background:rgba(48,209,88,.08); border:1px solid rgba(48,209,88,.28); font-size:13px; line-height:1.35; color:rgba(255,255,255,.85)}
 html body .ag-type svg{flex:none; width:15px; height:15px; margin-top:1px; color:#30D158; fill:currentColor}
-html body .ag-types{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin:6px 0 12px} html body .ag-types .am-t{grid-column:1 / -1}
+html body .ag-types{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin:6px 0 12px} 
 html body .ag-types > span{display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:14px; border:1.5px solid transparent; background:linear-gradient(160deg, #272631, #15151B) padding-box, var(--holo) border-box}
-html body .ag-types .ag-types-n{grid-column:1 / -1; margin:2px 2px 0; font-size:12.5px; line-height:1.4} html body .ag-types em.ag-perd{color:#FF9F0A}
+html body .ag-types .ag-types-n{grid-column:1 / -1; margin:2px 2px 0; font-size:12.5px; line-height:1.4} html body .ag-types .ag-types-p{margin-top:0; color:#FF9F0A}
+html body .ag-types .ag-types-t{grid-column:1 / -1; margin:2px 2px 0; font:700 13px var(--f-cond); letter-spacing:.1em; text-transform:uppercase; color:var(--doux)}
 html body .ag-types b{font-size:13.5px; color:#fff} html body .ag-types em{font-style:normal; font:800 22px/1 var(--f-cond); color:#30D158} html body .ag-types small{font-size:11.5px; color:rgba(255,255,255,.55)}
 /* 27 nov 2026, 21 h 51 : l'ecran photo en deux tuiles (Comp rapide / Inventaire · Collection) et la vitrine */
 html body .cam-2{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr; gap:14px; margin-top:18px}
@@ -16786,10 +16789,17 @@ async function vueTendancesIQ(arg){
             // 5 dec 2026 (Mathieu, capture : « c'est quoi les tuiles ? x45, c'est intense ») : la tuile montrait le PRIX de la PSA 10 divise par
             // le prix de la raw (x45 pour une carte de 3 $), sans ce que la gradation coute. Elle montre maintenant le rendement frais
             // compris (t.r, le meme chiffre que chaque carte de la liste), classe par lui, avec une ligne qui dit ce que c'est.
-            const TY = (AG.types || []).filter(t => t.r != null).slice(0, 6); if (!TY.length) return '';
-            const ex = TY[0].r, d2 = (v) => decFr((Math.round(v * 100) / 100).toFixed(2));
-            return `<div class="ag-types"><div class="am-t">${tt('Les types qui rapportent le plus gradés', 'Card types that pay off most when graded')}</div>${TY.map(t => `<span><b>${esc(t.nom)}</b><em class="${t.r < 1 ? 'ag-perd' : ''}">×${decFr((Math.round(t.r * 10) / 10).toFixed(1))}</em><small>${t.n} ${tt('cartes', 'cards')}</small></span>`).join('')}
-              <p class="sous ag-types-n">${tt(`×${decFr((Math.round(ex * 10) / 10).toFixed(1))} : pour 1 $ mis (la carte et les frais de PSA), il revient ${d2(ex)} $ si elle sort PSA 10. C’est la médiane du type, frais de vente enlevés. En 9, c’est souvent une perte.`, `×${decFr((Math.round(ex * 10) / 10).toFixed(1))}: for every $1 put in (the card plus PSA fees), $${d2(ex)} comes back if it grades PSA 10. It is the type’s median, after selling fees. At a 9, it is often a loss.`)}</p></div>`; })()}
+            // 8 dec 2026 (Mathieu, capture : « deux titres un par-dessus l'autre », « x1, ca ne fait aucun sens ») : 1) le titre des types
+            // n'est plus un bandeau (`.am-t` devient un bandeau dans ce panneau : il y en avait deux colles) ; 2) une tuile = un type qui
+            // RAPPORTE (x1,15 et plus) ; ceux qui ne rapportent pas, meme en 10, sont dits en une ligne, pas en tuile verte ; 3) quatre
+            // tuiles et une phrase courte : le bloc trop haut faisait serrer les cartes du dessous (pastille sur le bord).
+            const TT = (AG.types || []).filter(t => t.r != null), x1 = (v) => decFr((Math.round(v * 10) / 10).toFixed(1)), d2 = (v) => decFr((Math.round(v * 100) / 100).toFixed(2));
+            const TY = TT.filter(t => t.r >= 1.15).slice(0, innerWidth < 700 ? 4 : 6), PLAT = TT.filter(t => t.r < 1.15).slice(0, 3);
+            if (!TY.length && !PLAT.length) return '';
+            const ex = TY.length ? TY[0].r : null;
+            return `<div class="ag-types"><div class="ag-types-t">${tt('Les types qui rapportent le plus gradés', 'Card types that pay off most when graded')}</div>${TY.map(t => `<span><b>${esc(t.nom)}</b><em>×${x1(t.r)}</em><small>${t.n} ${tt('cartes', 'cards')}</small></span>`).join('')}
+              ${ex ? `<p class="sous ag-types-n">${tt(`×${x1(ex)} : ${d2(ex)} $ reviennent pour 1 $ mis (la carte et PSA), si elle sort PSA 10.`, `×${x1(ex)}: $${d2(ex)} back for every $1 in (the card plus PSA), if it grades PSA 10.`)}</p>` : ''}
+              ${PLAT.length ? `<p class="sous ag-types-n ag-types-p">${tt('Ne rapportent pas, même en 10 : ', 'No gain, even at a 10: ')}${PLAT.map(t => `${esc(t.nom)} ×${x1(t.r)}`).join(' · ')}</p>` : ''}</div>`; })()}
           <div class="tiq-lm">${C.map(ligneG).join('')}</div>
           <div class="tiq-pf">${C.length > 3 ? `<button class="tiq-pl2 tiq-tous" id="tiq-gtous">${tt(`Voir les ${C.length}`, `See all ${C.length}`)} ›</button>` : ''}</div></div></div>
           <div class="sous tiq-note">${tt(`${nb(AG.n_grader != null ? AG.n_grader : C.length)} cartes à grader sur ${nb(AG.n)} mesurées (raw, PSA 10, 9 et 8 de la même carte). Refait chaque semaine.`, `${nb(AG.n_grader != null ? AG.n_grader : C.length)} cards worth grading out of ${nb(AG.n)} measured (raw, PSA 10, 9 and 8 of the same card). Redone every week.`)}${AG.le ? ' · ' + tt('mis à jour ', 'updated ') + esc(ilYa(AG.le)) : ''}</div>`;

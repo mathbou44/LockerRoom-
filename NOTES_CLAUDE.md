@@ -2609,3 +2609,16 @@ Tests : `tests/test_parcours_nouveau.py` (parties 3 et 4), `tests/test_guide_app
 - L'app : la ligne de la patch dit aussi « pas sous la vente la moins chère » et « patch lue sur X ventes sur Y ».
 - POURQUOI huit photos sur neuf n'ont pas été lues : pas trouvé (aucune erreur au journal). Deux traces ajoutées dans `patchs.compter` : « Patchs (photos) : N photos -> x lues, y incertaines, z sans réponse » à chaque lecture, et « budget du jour atteint » une fois par jour (c'était silencieux). **À relire dans le journal de Render après le prochain push.** À savoir : le compteur du budget (400/jour) vit dans chaque processus (maître et travailleur), et une photo déclarée « incertaine » reste `None` dans le cache pour toujours.
 - Tests : `tests/test_patchs.py`.
+
+## p207 (8 déc. 2026) — Trending « À grader » : trois défauts vus par Mathieu sur son téléphone ; les vidéos et carrousels
+
+**Trending, « À grader » (capture de Mathieu)**
+- « Deux titres un par-dessus l'autre » : dans ce panneau (`.tiq-g`), tout `.am-t` devient un bandeau à marges négatives ; le titre des types en était un deuxième, collé sous « À grader ». Il a maintenant sa classe (`.ag-types-t`, petit titre simple).
+- « Le 1 de Celebrini est sur son encadré » : quand l'écran déborde, `ajusterTiq` pose `tiq-serre`, et `.tiq-serre .tiq-lm .tiq-m{padding:8px 0}` (fait pour les rangées plates) gagnait sur les rangées ENCADRÉES (`.tiq-mg`) : pastille sur le bord gauche, « ×3,6 » sur le bord droit. Règle ajoutée pour `.tiq-mg`. C'est le bloc des types, devenu plus haut en p205 (la phrase d'explication), qui faisait déborder.
+- « ×1, ça ne fait aucun sens » : ×1,0 veut dire « on récupère sa mise, sans gain, même en PSA 10 » ; vrai, mais absurde sous le titre « les types qui rapportent le plus ». Une tuile = un type qui rapporte (×1,15 et plus), quatre au plus sur téléphone (six à l'ordi) ; les types plats ou perdants sont dits en UNE ligne orange (« Ne rapportent pas, même en 10 : Young Guns ×1,0 · … »). La phrase d'explication tient en une ligne.
+- Test : `tests/test_a_grader_confiance.py`.
+
+**Contenu (rien de publié)** — Mathieu veut des publications drôles qui montrent le besoin sans vendre, et l'interface de l'app à l'écran.
+- Carrousel pilote « 2026 Collecting Wrapped » (7 images, la dernière = vraie capture du Bilan d'un compte de démonstration) : remis à Mathieu, pas programmé.
+- Vidéos « une par option du menu ? » (Find a good card, Check a card, Track my collection, Sell from one photo, See who's rising, Evaluate a break, Get timely alerts, The card icons) : scénario en texte au-dessus du téléphone, puis chaque geste et pourquoi. Pilote fait avec un compte de démonstration (capture automatique) : Mathieu le veut « vraiment plus fluide et avec photos » → il enregistre l'écran de SON iPhone (app en anglais), je monte le texte et je floute les valeurs tirées d'eBay. En attente de son premier enregistrement.
+- Règle rappelée : aucune valeur tirée d'eBay dans une vidéo publique (Radar, valeur estimée) ; les prix payés et profits du compte, oui.
