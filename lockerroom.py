@@ -3564,7 +3564,7 @@ class Api:
             self._noter_place(pl, demandes.get(pl["cle"]), stats.get(pl["cle"]), barre)
         self._scores_relatifs(res["places"])
         # 25 oct 2026 (Mathieu : acheteur = « des scores », joueurs ET equipes) : la meme chose, place par joueur
-        joueurs = None
+        joueurs = joueurs_autres = None
         if p.get("acheteur"):
             rj = calcul.prix_catalogue(prod, mode="joueurs", garder_dist=True, **args)
             sj = self._stats_checklist(prod, "joueurs", sport)
@@ -3576,6 +3576,11 @@ class Api:
                 pl["equipe"] = (sj.get(pl["cle"]) or {}).get("equipe")
             self._scores_relatifs(joueurs)
             joueurs.sort(key=lambda x: -x["score"])
+            # 10 dec 2026 (Mathieu, 2025-26 The Cup, 630 joueurs : « pas une super idee d'aller jusqu'au 800e ; on a juste besoin de
+            # leur dire qu'ils sont en dessous : X % ou moins de chance de les avoir ») : l'ecran garde les 400 premiers ; pour les
+            # autres, UN chiffre : la plus haute chance d'avoir une carte de l'un d'eux (le vrai maximum, donc « X % ou moins »)
+            reste_j = joueurs[400:]
+            joueurs_autres = {"n": len(reste_j), "p_max": max((x.get("p_carte") or 0) for x in reste_j)} if reste_j else None
             joueurs = joueurs[:400]          # 29 oct : tous (recherche d'un joueur dans l'ecran) ; l'ecran en montre 60
         # 12 nov 2026 (Mathieu : « SlabIQ devient l'IA mere, en arriere de toute l'app ; il sert aussi a analyser les breaks
         # avec les joueurs ») : chaque place recoit le Score SlabIQ de ses meilleures cartes (la demande : jamais un prix) et
@@ -3611,7 +3616,7 @@ class Api:
         return {**res, "ok": True, "hits": self._hits_produit(prod, boites), "boites": boites, "mode": mode, "vague": vague,
                 "iq_places": sorted([{"cle": pl["cle"], "nom": pl.get("nom"), "iq": pl["iq"], "chaud": pl.get("iq_chaud")} for pl in res["places"] if pl.get("iq") is not None],
                                     key=lambda x: -x["iq"])[:5],
-                "joueurs": joueurs, "prix_boite_marche": boite_marche, "cout_boite": args["cout_boite"], "cout_estime": cout_estime,
+                "joueurs": joueurs, "joueurs_autres": joueurs_autres, "prix_boite_marche": boite_marche, "cout_boite": args["cout_boite"], "cout_estime": cout_estime,
                 "ventes_actives": vendues.actif() and not public, "public": public,
                 "valeurs_mesurees": bool(mes.get("sous")), "valeurs_maj": mes.get("maj"),
                 "produit": {"id": prod["id"], "nom": prod["nom"], "saison": prod.get("saison"), "marque": prod.get("marque"),
@@ -13298,6 +13303,8 @@ class Api:
             print("A grader (pastille) : " + repr(e)[:160], flush=True)
             return {}
 
+    _ENT_LE = [0.0]
+
     def deals_liste(self, f=None):
         def _ts(v):
             try:
@@ -13313,21 +13320,31 @@ class Api:
         import deals as _dl
         # 27 oct 2026 (revue) : verifie AUSSI a la lecture (meme si le chasseur est en panne) : vu il y a 6 h au plus, encan pas fini
         lim_l = (datetime.now(timezone.utc) - timedelta(hours=6)).isoformat()
-        tout = [x for x in self._deals_fusion() if _dl.encore_ouvert(x) and (x.get("source") != "marche" or str(x.get("vu_le") or "") >= lim_l)]
+        # 10 dec 2026 (Mathieu, capture du Radar : « juste 6 deals ? », alors que le serveur en garde 344 en stock) : l'entonnoir. A
+        # chaque etape, combien il en reste ; ecrit au journal pour l'admin (une fois par 5 minutes) : on sait OU les deals partent
+        ent_ = []
+        tout = self._deals_fusion()
+        ent_.append(("en stock", len(tout)))
+        tout = [x for x in tout if _dl.encore_ouvert(x) and (x.get("source") != "marche" or str(x.get("vu_le") or "") >= lim_l)]
+        ent_.append(("ouverts, vus < 6 h", len(tout)))
         # 6 nov 2026 (Mathieu : « mettre a jour les max bid au plus vite ») : la mise max de chaque deal refaite a la lecture
         # avec la regle d'aujourd'hui (30 % de profit net) ; un prix fixe qui ne laisse plus ce profit n'est plus un deal
         tout = [_dl.a_jour(x) for x in tout if _dl.encan_admis(x)]        # 7 nov : 24 h et une mise (sauf Savage, Remi, CF31)
+        ent_.append(("encans admis", len(tout)))
         prov_ = self._provenance()                                        # 11 nov 2026 : les pays d'expedition choisis
         if not set(prov_) >= {"CA", "US"}:
             tout = [x for x in tout if not str(x.get("lieu") or "").strip() or str(x.get("lieu")).upper()[:2] in prov_]
         rg = self.reglages_lire()
         pays = str(rg.get("pays") or "CA").upper()
         pays = pays if pays in _dl.PAYS else "CA"
+        ent_.append(("pays choisis", len(tout)))
         tout = [x for x in tout if x.get("encan") or not (x.get("valeur") and x.get("total") and x["total"] > _dl.prix_max(x["valeur"], taxe=_dl.taxe_de(x, valeur=x["valeur"])))]
+        ent_.append(("prix fixe sous le prix max", len(tout)))
         # 2 nov 2026 (Mathieu : « quand le prix suggere est depasse par le bid actuel, ce n'est plus un deal, il ne devrait plus
         # etre la ») : la mise du moment (hors port) au-dessus de la mise max -> hors des deals, tout de suite a la lecture
         tout = [x for x in tout if not (x.get("encan") and x.get("mise_max") is not None and x.get("total")
                                         and float(x["total"]) - float(x.get("port") or 0) > float(x["mise_max"]) + 0.5)]
+        ent_.append(("mise sous la mise max", len(tout)))
         fp_, ff_ = (rg["frais_ebay_pct"] or 0) / 100, rg["frais_ebay_fixe"] or 0
         # 4 nov 2026 (Mathieu : « pourquoi je vois encore les cartes en bas du montant du filtre ») : le profit minimum d'un
         # encan se compare au profit AFFICHE (a la mise max), pas a celui de la mise du moment (1 $ : toujours enorme)
@@ -13358,11 +13375,14 @@ class Api:
         elif f.get("type") == "encan":
             lst = [x for x in lst if x.get("encan")]
         # 25 oct 2026 (Mathieu : « une option de tri/filtre pour que l'utilisateur puisse customizer ses deals »)
+        ent_.append(("sport et type", len(lst)))
         lst = self._deals_filtrer(lst, f)
+        ent_.append(("filtres de l'ecran", len(lst)))
         # 11 nov 2026 (Mathieu : « ou sont tous mes deals ?! dans admin ») : l'admin voit TOUT (la chance reste dans la fiche)
         adm_ = self._est_admin()
         n_caches = [0]
         lst = self._avec_chances(lst, cacher=not adm_, compte=n_caches)
+        ent_.append(("chance de gagner", len(lst)))
         if f.get("vendeurs"):                     # 29 oct 2026 : « tous les deals des gros vendeurs »
             lst = [x for x in lst if x.get("flux") == "vendeurs"]
         tri = f.get("tri") or "rabais"
@@ -13418,9 +13438,11 @@ class Api:
         if adm_ and prof:                                # 11 nov 2026 (« ou sont tous mes deals ? dans admin ») : l'admin voit
             prof = {"favoris": prof.get("favoris")} if prof.get("favoris") else None     # tout ; ses favoris restent devant
         lst = self._appliquer_profil(lst, prof)
+        ent_.append(("profil", len(lst)))
         if tri == "rabais":
             lst = self._varier_deals(lst)                # 9 nov 2026 : chacun son ordre (et ses joueurs a lui d'abord)
         lst = self._objectif_deals(lst, f)
+        ent_.append(("objectif", len(lst)))
         # 15 nov 2026 (Mathieu : « SlabIQ doit aider a choisir quelle carte acheter, a quel moment et pourquoi » ; « itere
         # jusqu'a ce que le gain soit reel ») : le MOMENT du joueur lu sur sa Young Guns (banque YG, ventes = admin) croise
         # avec le rabais : Feu vert (rabais fort + creux), Bon moment, Attendre (apres une flambee). En tri par defaut, les
@@ -13554,6 +13576,11 @@ class Api:
             lst, pres = self._deals_qualite(lst), self._deals_qualite(pres)
         except Exception as e:
             print("Deals (qualite) : " + repr(e)[:120], flush=True)
+        ent_.append(("qualite (SlabIQ, vraies ventes)", len(lst)))
+        if adm_ and time.time() - Api._ENT_LE[0] > 300:
+            Api._ENT_LE[0] = time.time()
+            fl_ = {k: v for k, v in (f or {}).items() if v and not str(k).startswith("_")}
+            print("Radar (entonnoir) : " + " > ".join(f"{k} {v}" for k, v in ent_) + f" · presque {len(pres)} · filtres {json.dumps(fl_, ensure_ascii=False)[:200]}", flush=True)
         if adm_:
             # 15 nov 2026 (Mathieu : « meme si c'est un deal et que je fais beaucoup de profit, le profit va des fois vers le bas
             # parce que le joueur est mauvais ; SlabIQ doit m'aider a choisir ») : le Score SlabIQ de chaque deal porte le

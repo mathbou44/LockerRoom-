@@ -2622,3 +2622,33 @@ Tests : `tests/test_parcours_nouveau.py` (parties 3 et 4), `tests/test_guide_app
 - Carrousel pilote « 2026 Collecting Wrapped » (7 images, la dernière = vraie capture du Bilan d'un compte de démonstration) : remis à Mathieu, pas programmé.
 - Vidéos « une par option du menu ? » (Find a good card, Check a card, Track my collection, Sell from one photo, See who's rising, Evaluate a break, Get timely alerts, The card icons) : scénario en texte au-dessus du téléphone, puis chaque geste et pourquoi. Pilote fait avec un compte de démonstration (capture automatique) : Mathieu le veut « vraiment plus fluide et avec photos » → il enregistre l'écran de SON iPhone (app en anglais), je monte le texte et je floute les valeurs tirées d'eBay. En attente de son premier enregistrement.
 - Règle rappelée : aucune valeur tirée d'eBay dans une vidéo publique (Radar, valeur estimée) ; les prix payés et profits du compte, oui.
+
+## p208 (10 déc. 2026) — 2025-26 Upper Deck The Cup au catalogue ; les cotes « par boîte » (Tins) enfin lues
+
+Mathieu envoie l'Excel de Checklist Insider : « Ajouter le nouveau produit si pas déjà fait ». Il n'y était pas (ni dans `catalogue/`, ni trace d'un import dans les journaux de Render).
+
+**Le produit** — `catalogue/2025-26-upper-deck-the-cup.json` : 4 463 cartes, 359 sous-ensembles, sortie 2026-12-09, tin de 1 paquet de 6 cartes, 6 par caisse (Checklist Insider, Checklist Center, Break Ninja). Fait avec le même chemin que l'import de l'app (`checklist_import.lire`, `cotes_modele`, `par_boite_depuis_cotes`), puis complété à la main :
+- **Lignes de la boîte** (composition officielle 2025-26 : 1 Base Rookie Auto Patch ; 1 Auto Relic, Booklet ou Printing Plate numéroté ; 1 Auto, Auto Relic ou Auto Booklet additionnel ; 1 base /249 ; 2 cartes additionnelles). Les deux lignes signées sont RÉUNIES (2 par boîte : rien ne dit dans quelle ligne tombe une auto-relique) ; chaque sous-ensemble est rangé d'après les colonnes Auto / Mem du fichier ; sa part suit son tirage imprimé (règle des lignes combinées de `catalogue.taux_par_boite`). C'est une ESTIMATION, écrite dans les notes du produit.
+- **Vérification** : les tirages imprimés (24 900 bases, 21 012 RPA, 45 561 signées numérotées, 36 264 non signées) donnent 6 cartes par boîte pour 21 000 à 25 000 boîtes. Le total calculé fait 6,0.
+- Les groupes de 2024-25 recopiés tels quels donnaient 16,8 cartes par boîte (19 noms sur 67 existent encore) : ne JAMAIS garder les `groupes_boite` du modèle sans vérifier que les noms existent.
+- Équipes disparues ramenées à la franchise actuelle (Whalers -> CAR, Nordiques -> COL, St. Patricks -> TOR) ; équipes nationales (4 Nations) et All-Star laissées comme dans le fichier.
+- `catalogue/2024-25-the-cup.json` : la note « 2025-26 pas encore publié » est corrigée.
+
+**Le défaut trouvé en chemin (`checklist_import.py`)**
+- Le fichier écrit « 1:9 Tins », « 1:8 Tins »… `cote_hobby` ne lit que les cotes par paquet : rien n'était lu, et `cotes_modele` posait à la place les cotes de l'AN DERNIER (Signature Renditions 1:15 au lieu de 1:8, Retirement 1:60 au lieu de 1:160).
+- `cote_boite(txt)` : « 1:9 Tins », « 1:12 Boxes » -> 9 (par boîte, indépendant du nombre de paquets) ; `lire` la garde (`cote_boite`), `par_boite_depuis_cotes` en fait 1 / cote, `fusionner` la conserve.
+- `cotes_modele` : une cote écrite dans le fichier de cette année (`cote_hobby` ou `cote_boite`) passe AVANT celle du modèle ; le nom suit toujours le modèle. La note ne compte que les cotes vraiment reprises.
+- Test : `tests/test_cup_2025_26.py`.
+
+- `cotes_modele` ne reprend une ligne combinée du modèle (`groupes_boite`) que si 80 % de ses sous-ensembles existent dans le nouveau produit (`GROUPE_MODELE_PART`) ; les noms disparus sont retirés. Sinon les cartes restent « cote non publiée » plutôt que fausses.
+
+**À savoir** : un import fait dans l'app (Admin) écrit dans `/data/catalogue_ajouts` et remplace le fichier livré du même nom. Réimporter cet Excel garde les lignes de boîte et les cotes (`fusionner`), mais remet les équipes telles qu'écrites dans le fichier (Hartford Whalers, etc.).
+
+**Break : les joueurs sous les 400 premiers (même jour)** — 2025-26 The Cup donne 630 joueurs dans un break ; l'écran en garde 400 (60 affichés, les autres par la recherche). J'ai proposé 800 ; Mathieu : « pas une super idée d'aller jusqu'au 800e ; on a juste besoin de leur dire qu'ils sont en dessous : X % ou moins de chance de les avoir ».
+- `analyse_break` renvoie `joueurs_autres` = `{n, p_max}` : le nombre de joueurs sous les 400 premiers et la PLUS HAUTE chance (`p_carte`) d'avoir une carte de l'un d'eux. Le classement suit le score, pas la chance : on prend donc le vrai maximum du reste, pas la chance du 401e, pour que « X % ou moins » soit toujours vrai. `None` quand tout le monde est à l'écran, et dans la vue du breaker.
+- Écran : une ligne sous la liste (« 230 autres joueurs sont sous les 400 premiers : 8,7 % de chance ou moins, chacun… »), cachée pendant une recherche ; une recherche sans résultat dit « Pas dans les 400 premiers… » au lieu de « Aucun joueur de ce produit ne correspond » (qui serait faux).
+- `tests/test_break_ordre.py` prenait le 1er produit du catalogue et comparait les 10 premiers : avec plus de 400 joueurs, ceux qui sont gardés changent avec le nombre de boîtes ; l'ordre se compare maintenant sur les joueurs présents à chaque fois. `tests/test_calcul.py` exige 32 places pour le produit le plus récent : une équipe hors LNH dans `cartes` (New York Americans) en faisait une 33e.
+
+**Radar : « juste 6 deals ? » (même jour, 14 h 04)** — Capture de Mathieu (admin) : une poignée de deals, presque tous des Sennecke aux encans de ce soir. Dans les journaux : le serveur est sain (« Radar chaud : 344 deals jugés, 354 encans suivis valorisés », liste servie au téléphone en 80 Ko), mais RIEN ne dit à quelle étape de `deals_liste` les autres tombent (ouverts et vus depuis moins de 6 h, encans admis = 24 h et une mise sauf les vendeurs prioritaires, mise du moment sous la mise max, filtres de l'écran, profil, qualité = SlabIQ 35 et vraies ventes de la même carte).
+- Ajout : l'ENTONNOIR. `deals_liste` compte ce qui reste après chaque étape (`ent_`) et l'écrit pour l'admin, une fois par 5 minutes : « Radar (entonnoir) : en stock 344 > ouverts, vus < 6 h … > qualite (SlabIQ, vraies ventes) 6 · presque N · filtres {…} ». Aucune règle changée. À lire dans Render après le push pour répondre à la question.
+- Test : `tests/test_filtres_deals.py`.

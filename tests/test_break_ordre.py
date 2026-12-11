@@ -28,10 +28,15 @@ ordres = []
 for b in (1, 3, 6, 16, 32):
     r = a.analyse_break({"produit_id": pid, "boites": b, "acheteur": True})
     assert r["ok"], r
-    j = sorted(r["joueurs"], key=lambda x: -argent(x))
-    ordres.append([x["nom"] for x in j[:10]])
+    j = sorted(r["joueurs"], key=lambda x: (-argent(x), x["nom"]))
+    ordres.append([x["nom"] for x in j])
     best = max(r["joueurs"], key=lambda x: x["p_carte_prix"])
     assert max(x["score"] for x in r["joueurs"]) == 100 and best["score"] == 100
     assert all(0 <= x["p_carte_prix"] <= 1 for x in r["joueurs"])
+# 10 dec 2026 (2025-26 The Cup, 630 joueurs) : l'ecran garde 400 joueurs, et lesquels depend du nombre de boites (le score
+# « Vaut ta place » bouge, c'est voulu). L'ordre « pour ton argent » se compare donc sur les joueurs presents a chaque fois.
+communs = set(ordres[0]).intersection(*ordres[1:])
+assert len(communs) >= 100, len(communs)
+ordres = [[n for n in o if n in communs][:10] for o in ordres]
 assert all(o == ordres[0] for o in ordres), ordres
 print("BREAK ORDRE OK")

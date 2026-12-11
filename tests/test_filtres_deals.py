@@ -104,3 +104,11 @@ def test_profit_min_encan():
 
 if __name__ == "__main__":
     test_profit_min_encan()
+
+# 10 dec 2026 (Mathieu : « juste 6 deals ? ») : l'entonnoir du Radar est ecrit au journal pour l'admin, une fois par 5 minutes
+import io as _io, contextlib as _ctx, lockerroom as _lr
+_src = open(_lr.__file__, encoding="utf-8").read()
+for _etape in ("en stock", "ouverts, vus < 6 h", "encans admis", "mise sous la mise max", "filtres de l'ecran", "profil", "qualite (SlabIQ, vraies ventes)"):
+    assert f'ent_.append(("{_etape}"' in _src, _etape
+assert "if adm_ and time.time() - Api._ENT_LE[0] > 300:" in _src and _lr.Api._ENT_LE and 'print("Radar (entonnoir) : "' in _src
+print("ok : entonnoir du Radar")

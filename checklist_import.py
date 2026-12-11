@@ -227,6 +227,9 @@ def lire(brut, nom_fichier="checklist.xlsx", sport=None):
         ch = cote_hobby(txt)
         if ch:
             s["cote_hobby"] = ch
+        cb = cote_boite(txt)
+        if cb:
+            s["cote_boite"] = cb
         sous.append(s)
     _paralleles(sous, cartes)
     _paralleles_famille(sous, cartes)
@@ -335,6 +338,19 @@ def cote_hobby(txt):
     return round(b / a, 4) if a > 0 and b > 0 else None
 
 
+def cote_boite(txt):
+    """10 dec 2026 (2025-26 The Cup, fichier Checklist Insider) : « 1:9 Tins », « 1:12 Boxes » -> 9 (1 carte toutes les 9 boites).
+    La cote est PAR BOITE, pas par paquet : elle ne depend pas du nombre de paquets. None sinon (ou cote « Overall » d'un groupe)."""
+    t = str(txt or "")
+    if re.search(r"overall", t, re.I):
+        return None
+    m = re.search(r"(\d[\d,]*)\s*:\s*(\d[\d,]*(?:\.\d+)?)\s*(?:tins?|box(?:es)?)\b", t, re.I)
+    if not m:
+        return None
+    a, b = float(m.group(1).replace(",", "")), float(m.group(2).replace(",", ""))
+    return round(b / a, 4) if a > 0 and b > 0 else None
+
+
 _COULEURS = r"green|red|orange|blue|gold|purple|black|silver|pink|yellow|white|bronze|copper|teal|aqua|emerald|ruby|sapphire|platinum"
 
 
@@ -423,8 +439,12 @@ def par_boite_depuis_cotes(prod):
     """Cotes hobby de la checklist -> cartes par boite (paquets de la boite hobby / cote), sans ecraser une valeur connue."""
     paquets = next((f.get("paquets") for f in prod.get("formats") or [] if f.get("paquets") and "hobby" in _n(f.get("format"))), None)
     n = 0
+    for s in prod.get("sous_ensembles") or []:          # 10 dec 2026 : « 1:9 Tins » = 1 carte toutes les 9 boites, quel que soit le format
+        if s.get("par_boite") is None and s.get("cote_boite"):
+            s["par_boite"] = round(1 / s["cote_boite"], 4)
+            n += 1
     if not paquets:
-        return 0
+        return n
     for s in prod.get("sous_ensembles") or []:
         if s.get("par_boite") is None and s.get("cote_hobby"):
             s["par_boite"] = round(paquets / s["cote_hobby"], 3)
@@ -482,6 +502,8 @@ def fusionner(existant, lu):
                      parallele_de=o.get("parallele_de") or (par_cle.get(cle(s["parallele_de"]), s["parallele_de"]) if s.get("parallele_de") else None))
             if s.get("cote_hobby") and not o.get("cote_hobby"):
                 o["cote_hobby"] = s["cote_hobby"]
+            if s.get("cote_boite") and not o.get("cote_boite"):
+                o["cote_boite"] = s["cote_boite"]
         else:
             sous.append(s)
     out = {k: v for k, v in existant.items() if not k.startswith("_")}
@@ -522,6 +544,9 @@ def _mots_ligne(nom):
     return [w for w in re.sub(r"(19|20)\d{2}(-\d{2})?", " ", t).split() if w]
 
 
+GROUPE_MODELE_PART = 0.80         # part des sous-ensembles d'une ligne du modele qui doivent exister dans le nouveau produit
+
+
 def cotes_modele(prod, autres):
     """Copie formats et cotes par boite du produit le plus proche (meme marque et ligne, saison la plus proche).
     Renvoie (produit, nom_du_modele | None)."""
@@ -545,14 +570,18 @@ def cotes_modele(prod, autres):
         return prod, None
     cle = cle_sous
     ref = {cle(s["nom"]): s for s in meilleur.get("sous_ensembles") or []}
-    copie = 0
+    copie = touche = 0
     for s in prod.get("sous_ensembles") or []:
         r = ref.get(cle(s["nom"]))
         if r and r.get("par_boite") is not None and s.get("par_boite") is None:
-            s["par_boite"] = r["par_boite"]
+            # 10 dec 2026 (2025-26 The Cup : « Signature Renditions 1:8 Tins » prenait le 1:15 de l'an dernier) : la cote ecrite
+            # dans le fichier de CETTE annee passe avant celle du modele ; le nom, lui, suit toujours le modele
+            if not (s.get("cote_hobby") or s.get("cote_boite")):
+                s["par_boite"] = r["par_boite"]
+                copie += 1
             s["nom"] = r["nom"]
-            copie += 1
-    if not copie:
+            touche += 1
+    if not touche:
         return prod, None
     noms = {s["nom"] for s in prod["sous_ensembles"]}
     for c in prod.get("cartes") or []:          # memes noms que le modele (Base Set -> Base)
@@ -561,10 +590,20 @@ def cotes_modele(prod, autres):
             c["sous_ensemble"] = k["nom"]
     if meilleur.get("formats"):
         prod["formats"] = [dict(f) for f in meilleur["formats"]]
-    if meilleur.get("groupes_boite"):
-        prod["groupes_boite"] = [dict(g) for g in meilleur["groupes_boite"]]
+    # 10 dec 2026 (2025-26 The Cup : les lignes de 2024-25, dont 19 noms sur 67 existaient encore, donnaient 16,8 cartes pour une
+    # boite de 6) : une ligne combinee du modele n'est reprise que si presque tous ses sous-ensembles existent cette annee (80 %) ;
+    # sinon ses cartes restent « cote non publiee » (inconnu) plutot que fausses. Les noms disparus sont retires de la ligne.
+    groupes = []
+    for g in meilleur.get("groupes_boite") or []:
+        membres = [m for m in g.get("sous_ensembles") or []]
+        presents = [m for m in membres if m in noms]
+        if membres and len(presents) >= GROUPE_MODELE_PART * len(membres):
+            groupes.append({**g, "sous_ensembles": presents})
+    if groupes:
+        prod["groupes_boite"] = groupes
     prod["notes"] = [x for x in prod.get("notes") or [] if "à compléter" not in x] + \
-        [f"Cotes par boîte reprises de {meilleur.get('nom')} ({copie} sous-ensembles) : à confirmer"]
+        ([f"Cotes par boîte reprises de {meilleur.get('nom')} ({copie} sous-ensembles) : à confirmer"] if copie
+         else [f"Format de boîte repris de {meilleur.get('nom')} : à confirmer"])
     return prod, meilleur.get("nom")
 
 
