@@ -2652,3 +2652,55 @@ Mathieu envoie l'Excel de Checklist Insider : « Ajouter le nouveau produit si p
 **Radar : « juste 6 deals ? » (même jour, 14 h 04)** — Capture de Mathieu (admin) : une poignée de deals, presque tous des Sennecke aux encans de ce soir. Dans les journaux : le serveur est sain (« Radar chaud : 344 deals jugés, 354 encans suivis valorisés », liste servie au téléphone en 80 Ko), mais RIEN ne dit à quelle étape de `deals_liste` les autres tombent (ouverts et vus depuis moins de 6 h, encans admis = 24 h et une mise sauf les vendeurs prioritaires, mise du moment sous la mise max, filtres de l'écran, profil, qualité = SlabIQ 35 et vraies ventes de la même carte).
 - Ajout : l'ENTONNOIR. `deals_liste` compte ce qui reste après chaque étape (`ent_`) et l'écrit pour l'admin, une fois par 5 minutes : « Radar (entonnoir) : en stock 344 > ouverts, vus < 6 h … > qualite (SlabIQ, vraies ventes) 6 · presque N · filtres {…} ». Aucune règle changée. À lire dans Render après le push pour répondre à la question.
 - Test : `tests/test_filtres_deals.py`.
+
+## p209 (12 déc. 2026) — Serveur plein (4,0 Go sur 4,1) : le Radar mettait des minutes ; plus aucun processus ne garde sa mémoire pour toujours
+
+**Le symptôme (Mathieu, 13 h 20)** : « Looking for deals on eBay… 94 % » pendant des minutes, l'inventaire et eBay aussi lents. « Ça fait aucun bon sens. »
+
+**La mesure (Render)** : mémoire du service 2,6 Go le 11 déc. à 11 h (après le déploiement), 3,3 Go à 19 h, 3,8 Go à 21 h, 4,1 à 4,2 Go le 12 dès 5 h. Journal « Memoire : 3992 / 4096 Mo … cache 100 » : plus de place pour le cache de fichiers, donc chaque lecture du disque rame. `/api/deals_liste` restait 69 s et plus dans `vendues._archives0` (2 s d'habitude) ; « Radar chaud … en 596 s » (0 à 50 s d'habitude). Les enfants ne partent plus non plus (il leur faut 1 100 Mo libres).
+
+**Qui garde la mémoire (lignes « +N Mo d'un coup »)**
+- Le serveur (pid 77) : 611 Mo au départ, puis +193 (1 375), +233 (1 651), +140 (1 877), chaque fois dans `[tendances] base_ventes.cartes_toutes < marche.tendances < lockerroom refaire` : les tendances du marché, recalculées une fois l'heure dans un FIL du serveur.
+- Les tâches de fond (pid 66) : 297 Mo au départ, 1 065 Mo une heure après, 1 808 Mo à 1 h 07 avec `[a-grader] a_grader.confiance` (+173 Mo) : la liste « À grader », dans un fil aussi, refaite une fois l'heure pendant une collecte PSA.
+
+**Le correctif (même remède que p200 : un processus enfant qui meurt à la fin et rend tout)**
+- `enfant.tendances_passe()` / `enfant.tendances_enfant()` : l'enfant calcule `marche.tendances()` et écrit `tendances_cache.json` ; `lockerroom.Api.tendances` lance l'enfant (`enfant.fil(..., mo_min=enfant.TENDANCES_MO)`, 500 Mo libres suffisent) et RELIT le fichier quand il a fini. Un essai raté n'est pas retenté avant 10 minutes ; la dernière version reste servie.
+- `enfant.fil(..., mo_min=…)` : le seuil de mémoire libre propre à une passe.
+- `a_grader.lancer()` : `enfant.fil(tache, "a-grader", "a_grader", "lancer", …)` ; dans l'enfant, le calcul se fait sur place et écrit son fichier, que `lire()` relit. Le texte d'avancement reste « Démarrage » pendant le calcul.
+- Test : `tests/test_memoire_enfants.py`. Vérifié à la main avec un vrai processus enfant (tendances et « À grader »).
+
+**Le filet, pour de bon (Mathieu : « Il ne faut absolument pas que ça arrive quand l'application est sortie. C'est capital. ») — `recyclage.py`, `taches_fond.py`**
+Sortir un calcul dans un enfant règle CE calcul ; le prochain qu'on n'a pas vu remplirait la mémoire pareil. La cause de fond : deux processus vivaient aussi longtemps que le serveur (le maître de gunicorn, où roulaient les tâches de fond, et le worker) et Python ne rend presque rien au système. Maintenant, plus aucun processus qui grossit n'est éternel :
+- **Les tâches de fond ont leur propre processus.** Le maître de gunicorn ne lance plus `demarrer_taches()` : `recyclage.superviser()` lance `python taches_fond.py` (mêmes boucles, même code ; les tâches et le worker se parlaient déjà seulement par le disque) et le relance dès qu'il sort. Le maître ne fait plus rien : ~50 Mo, constant. Priorité un peu plus basse (nice 5 : les clients passent avant) et `oom_score_adj` 500 (si la mémoire manquait malgré tout, le système arrête ce processus-là, relancé tout de suite, avant le worker).
+- **Le processus des tâches se remplace lui-même** au-dessus de son plafond (`recyclage.boucle_taches`) : il sort, le maître en lance un neuf. Aucun client ne le voit.
+- **Le worker se remplace** au-dessus du sien (`recyclage.surveiller_worker`, lancé par `server._worker_assurer`) : SIGTERM à lui-même, gunicorn lui laisse finir les requêtes en cours puis démarre un worker neuf (copie du maître, petit et sans fils). Les requêtes qui arrivent pendant ce temps attendent dans la file, aucune n'est refusée. Vérifié avec un vrai gunicorn 27 : une requête de 3 s en cours est servie au complet, le worker suivant répond 2,6 s après.
+- **Les plafonds** (`recyclage.SEUILS`) : tâches : doux 1 300 Mo, dur 1 700 ; worker : doux 1 400, dur 1 750. Doux = on attend un moment calme, au plus un remplacement aux 2 h par processus ; dur = tout de suite (le worker laisse au plus 60 s aux requêtes en cours). Urgence : serveur à 92 % et plus sans enfant en cours → le processus de plus de 900 Mo se remplace. Jamais dans les 10 premières minutes de vie. Au pire : 50 + 1 700 + 1 750 = 3 500 Mo sur 4 096.
+- « Moment calme » : tâches = aucun fil dans un module de l'app (les boucles dorment dans server.py) deux vérifications de suite et aucun enfant en cours ; worker = aucune requête de l'app depuis 3 minutes, et aucun fil de fond au travail (sinon on attend au plus 10 min).
+- **Replis** : `LR_TACHES_SEPAREES=0` = tout comme avant. Si `taches_fond.py` s'arrête 3 fois de suite en moins de 2 minutes, le maître reprend les tâches lui-même (comme avant), le dit dans le journal, et le worker ne se remplace plus (on ne copie pas un maître qui travaille : voir sorties_fork.py).
+- **Dans le journal Render** : « Taches de fond : processus a part (pid N) » au démarrage ; « Memoire : le processus des taches de fond / qui repond aux clients se remplace (1350 Mo, plafond doux 1300 ; moment calme) » à chaque remplacement ; le carnet est dans `/data/recyclages.json` (40 derniers).
+- Effet de bord utile : le worker n'est plus jamais la copie d'un maître dont les fils travaillent (le risque de verrou hérité de p-26 nov disparaît au démarrage aussi).
+- Tests : `tests/test_recyclage.py` (règles, superviseur, repli, et un vrai gunicorn). Essai à la main : server.py complet sous gunicorn `--preload`, plafonds abaissés : tâches et worker remplacés, le site répond, le processus des tâches sort quand le maître sort.
+
+**À surveiller après le déploiement (ce qui n'est pas encore MESURÉ en production)**
+- La courbe de mémoire sur 24-48 h : elle doit plafonner (≈ 2,3 Go au repos, pointes à ≈ 3,3 Go quand un enfant passe) au lieu de monter à 4 Go.
+- Les lignes « se remplace » : si un processus se remplace toutes les 2 h pile, son plafond doux est sous son régime normal → monter `SEUILS` (dans le code, pas dans Render), pas l'inverse.
+- Un worker neuf met ≈ 1 minute à se réchauffer (« Radar chaud : … en 64 s ») : c'est pour ça qu'il attend un moment où personne n'est dans l'app.
+- `deals_liste` recharge les archives des ventes DANS la requête sur un worker froid : toujours vrai (première minute après un déploiement). À sortir de la requête si ça se voit.
+
+## p210 (12 déc. 2026) — Membres fondateurs : les 100 premiers comptes ont un numéro et 6 mois de Pro
+
+**La demande (Mathieu)** : « j'aime beaucoup les 100 premiers […] des bêta testeurs pour rendre l'application impeccable » ; puis « oui, on doit faire ça, puis on doit le publier ». But : que les gens se sentent attachés à l'app (appartenance), sans qu'il ait à écrire à 100 personnes.
+
+**Ce qui est fait**
+- `forfaits.accueillir_fondateur(cid)` : à la première activité d'un compte (`server.py`, juste après `comptes.vu(cid)`, donc pour Apple, Google et eBay), le compte reçoit un numéro de 1 à 100 (`fondateur`, `fondateur_le`) et son essai Pro passe de 14 à 180 jours par le champ qui existait déjà (`essai_bonus_jours` + 166). Jamais deux fois. Après le 100e : `fondateur = 0` (noté, on ne recompte pas) et l'essai normal de 14 jours.
+- Pas membre fondateur : le compte démo (l'équipe d'Apple), le bac à sable, les comptes créés avant `FONDATEURS_DEPUIS` (30 nov. 2026 : Mathieu et ses essais). Un compte créé depuis la sortie, avant ce changement, le devient à sa prochaine visite ; ses 6 mois comptent depuis sa création.
+- Un numéro n'est jamais redonné : le dernier numéro donné est aussi écrit dans `/data/fondateurs.json`.
+- `forfaits.etat()` rend `fondateur` et `fondateurs_max` ; `forfaits.fondateurs_places()` = les places qui restent.
+- L'écran (`texteEssai`) : insigne « Founder #17 » à la place du compte à rebours ; fenêtre Pro et Réglages « Founding member #17 of 100: Pro for 172 more days » ; un mot de bienvenue à la première arrivée ; l'admin voit « Membre fondateur n° 17 / 100 » dans la fiche du compte. Rien ne change pour les autres comptes.
+- Journal Render : « Fondateur : le compte n° N sur 100 vient d'arriver ».
+- Test : `tests/test_fondateurs.py`. Vérifié à l'écran sur un compte neuf (insigne et fenêtre Pro).
+
+**À faire ensuite**
+- L'annonce publique (carrousel « The first 100 », 4 images) : à publier seulement APRÈS le déploiement, sinon la promesse est fausse.
+- Le site (slabcoach.com) dit encore « 14 jours de Pro offerts » : vrai pour le 101e compte, mais à compléter par une ligne « membres fondateurs : N places » tant qu'il en reste.
+

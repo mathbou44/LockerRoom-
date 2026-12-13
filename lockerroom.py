@@ -11071,25 +11071,33 @@ class Api:
         # lourd ; aux 60 min (une tendance sur 14 jours ne bouge pas en 15 min), et jamais dans les 3 minutes apres un
         # demarrage si une version est deja gardee
         calme = T["v"] is not None and _t.time() - Api._DEMARRE < deals.CALME_S
-        if (T["v"] is None or _t.time() - T["le"] > 3600) and not T.get("calcul") and not calme:
+        # 12 dec 2026 (serveur plein a 4,0 Go : le Radar mettait des minutes) : le calcul roule dans un processus enfant
+        # (enfant.tendances_passe) qui ecrit le fichier ; ici on le RELIT quand l'enfant a fini. Un essai rate (pas assez de
+        # memoire libre, erreur) n'est pas retente avant 10 minutes : la derniere version reste servie.
+        if (T["v"] is None or _t.time() - T["le"] > 3600) and not T.get("calcul") and not calme and _t.time() - T.get("essai_le", 0) > 600:
             T["calcul"] = True
+            import enfant as _enf
+            tache = _enf.tendances_passe()
 
-            def refaire():
+            def fini():
                 try:
-                    v = marche.tendances()
-                    T["v"], T["le"] = v, _t.time()
-                    try:
-                        tmp = ch + ".tmp"
-                        with open(tmp, "w", encoding="utf-8") as f:
-                            json.dump({"le": T["le"], "v": v}, f, ensure_ascii=False)
-                        os.replace(tmp, ch)
-                    except (OSError, TypeError, ValueError):
-                        pass
+                    with open(ch, encoding="utf-8") as f:
+                        g = json.load(f)
+                    if float(g.get("le") or 0) > T["le"]:
+                        T["v"], T["le"] = g["v"], float(g["le"])
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass
+                T["essai_le"] = _t.time()
+                T["calcul"] = False
+
+            def refaire():                   # sans enfant (tests, Windows) : le meme calcul dans un fil, puis la relecture
+                try:
+                    tache()
                 except Exception as e:
                     print("Tendances : " + repr(e), flush=True)
                 finally:
-                    T["calcul"] = False
-            _th.Thread(target=refaire, daemon=True, name="tendances").start()
+                    fini()
+            _enf.fil(refaire, "tendances", "enfant", "tendances_enfant", fin=fini, mo_min=_enf.TENDANCES_MO)
         if T["v"] is None:                                   # le tout premier calcul : l'ecran dit d'attendre un peu
             return {"ok": False, "hausses": [], "baisses": [], "plus_vendues": [], "records": [], "calcul": True}
         return T["v"]

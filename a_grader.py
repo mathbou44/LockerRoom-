@@ -942,7 +942,14 @@ def lancer():
             print("A grader : " + repr(e)[:200], flush=True)
         finally:
             ETAT.update(en_cours=False, texte=None)
-    threading.Thread(target=tache, daemon=True, name="a-grader").start()
+    # 12 dec 2026 (serveur plein a 4,0 Go) : ce calcul roulait dans un fil du processus des taches de fond (journal du 12 dec,
+    # 1 h 07 : « +173 Mo d'un coup (processus 1808 Mo) · [a-grader] a_grader.py confiance »), une fois l'heure pendant une
+    # collecte PSA, et sa memoire n'etait jamais rendue. Dans un enfant : il ecrit son fichier, que `lire()` relit.
+    import enfant
+    if enfant.dans_enfant():                 # nous SOMMES l'enfant : le calcul, ici
+        tache()
+        return {"ok": True, "lancee": True}
+    enfant.fil(tache, "a-grader", __name__, "lancer", fin=lambda: ETAT.update(en_cours=False, texte=None))
     return {"ok": True, "lancee": True}
 
 

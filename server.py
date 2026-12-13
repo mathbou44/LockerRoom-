@@ -383,6 +383,7 @@ except ValueError:
 #  - un gardien note, au plus une fois par 20 s, la pile d'appels (fichier:ligne, jamais une donnee) d'une requete qui dure
 #    depuis plus de LR_PILE_S secondes (8 par defaut) : « Pile lente : ... ».
 _EN_VOL = {}                      # id du fil -> (debut, chemin)
+_DERNIERE_API = [time.time()]     # 12 dec 2026 : l'heure de la derniere requete de l'app (recyclage : « personne depuis 3 min »)
 _TACHES_ICI = HEBERGE and os.environ.get("LOCKERROOM_TACHES", "1") == "1"
 _EN_VOL_VERROU = threading.Lock()
 try:
@@ -531,6 +532,7 @@ def _chrono_debut():
     if request.path.startswith("/api/"):
         with _EN_VOL_VERROU:
             _EN_VOL[threading.get_ident()] = (g._t0, request.path)
+        _DERNIERE_API[0] = time.time()
         if HEBERGE:
             _gardien_assurer()
     if _TACHES_ICI and _CHAUD["pid"] != os.getpid():
@@ -581,7 +583,9 @@ def _garde():
             comptes.activer(cid)                                     # cette requete ne voit que ce compte
             if request.path.startswith("/api/"):
                 try:
-                    comptes.vu(cid)                                  # 13 nov 2026 : « vu » = la derniere activite
+                    if comptes.vu(cid):                              # 13 nov 2026 : « vu » = la derniere activite
+                        import forfaits as _ff                       # 12 dec 2026 : les 100 premiers comptes = membres fondateurs
+                        _ff.accueillir_fondateur(cid)
                 except Exception:
                     pass
         elif request.path == "/" and not CODE_ACCES:
@@ -2895,6 +2899,11 @@ def _worker_assurer():
             return
         _CHAUD["pid"] = os.getpid()
     threading.Thread(target=_rechauffer_worker, daemon=True, name="rechauffer-worker").start()
+    try:                                      # 12 dec 2026 : ce processus se remplace avant de remplir la memoire (recyclage.py)
+        import recyclage
+        recyclage.surveiller_worker(lambda: len(_EN_VOL), lambda: _DERNIERE_API[0])
+    except Exception as e:
+        print("Memoire (worker) : " + repr(e)[:200], flush=True)
 
 
 def _attendre_calme(maxi=90):
@@ -2978,10 +2987,18 @@ def _revalider_deals():
         print("Revalidation des deals : " + repr(e), flush=True)
 
 
-if _TACHES_ICI:
+# 12 dec 2026 (Mathieu : « Il ne faut absolument pas que ca arrive quand l'application est sortie ») : les taches de fond ne
+# roulent plus dans le processus qui importe ce fichier (le maitre de gunicorn, qui gardait leur memoire pour toujours : 297 Mo
+# au depart, 1 808 Mo apres une journee). Il lance `python taches_fond.py`, un processus a part qui se remplace quand il
+# grossit, et le relance s'il s'arrete. Voir recyclage.py. LR_TACHES_SEPAREES=0, Windows : comme avant.
+import recyclage as _recyclage
+_TACHES_A_PART = _TACHES_ICI and _recyclage.separe() and not _recyclage.dans_taches()
+if _TACHES_A_PART:
+    _recyclage.superviser(demarrer_taches)
+elif _TACHES_ICI and not _recyclage.dans_taches():
     demarrer_taches()          # gunicorn importe ce fichier : 1 seul worker (voir render.yaml)
-if HEBERGE:
-    _gardien_assurer()
+if HEBERGE and not _TACHES_A_PART and not _recyclage.dans_taches():
+    _gardien_assurer()         # (taches a part : taches_fond.py lance les taches et le gardien ; le worker, a sa 1re requete)
 
 
 if __name__ == "__main__":

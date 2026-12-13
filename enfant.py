@@ -59,8 +59,9 @@ def _noter(e):
     del JOURNAL[:-30]
 
 
-def fil(tache, nom, module, fonction, fin=None, kwargs=None):
-    """Remplace `threading.Thread(target=tache, daemon=True, name=nom).start()`. -> "enfant", "fil", "ici" ou "deja"."""
+def fil(tache, nom, module, fonction, fin=None, kwargs=None, mo_min=None):
+    """Remplace `threading.Thread(target=tache, daemon=True, name=nom).start()`. -> "enfant", "fil", "ici" ou "deja".
+    `mo_min` : la memoire libre qu'il faut a CETTE passe pour partir (MO_LIBRES_MIN sinon, le pic des plus grosses)."""
     if dans_enfant():                       # nous SOMMES l'enfant : le travail se fait ici, maintenant
         tache()
         return "ici"
@@ -90,7 +91,7 @@ def fil(tache, nom, module, fonction, fin=None, kwargs=None):
                 t0 = time.time()
                 while True:                 # assez de memoire libre pour partir ?
                     libre = _mo_libres()
-                    if libre is None or libre >= MO_LIBRES_MIN:
+                    if libre is None or libre >= (MO_LIBRES_MIN if mo_min is None else mo_min):
                         break
                     if time.time() - t0 > ATTENTE_MAX_S:
                         e["raison"] = f"memoire libre insuffisante ({int(libre)} Mo)"
@@ -144,6 +145,31 @@ def sets_cultes_si_besoin():
         return False
     fil(sets_cultes.recalculer, "sets-cultes", "enfant", "sets_cultes_si_besoin")
     return True
+
+
+TENDANCES_MO = float(os.environ.get("LR_TENDANCES_MO", "500"))
+
+
+def tendances_passe():
+    """12 dec 2026 (Mathieu : « 5 minutes de 92 a 100 %... ca fait aucun bon sens » ; serveur a 4,0 Go sur 4,1) : les tendances
+    du marche lisent toute la base des ventes une fois l'heure, dans un fil du serveur. Journaux du 11-12 dec : +193, +233 puis
+    +140 Mo « d'un coup » a ce calcul, jamais rendus ; le serveur passe de 611 Mo a 1,9 Go en un jour. Le calcul roule
+    maintenant dans un enfant, ecrit tendances_cache.json, et le serveur relit ce fichier (lockerroom.Api.tendances)."""
+    def tache():
+        import comptes
+        import marche
+        v = marche.tendances()
+        ch = os.path.join(comptes.DONNEES, "tendances_cache.json")
+        tmp = ch + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"le": time.time(), "v": v}, f, ensure_ascii=False)
+        os.replace(tmp, ch)
+    return tache
+
+
+def tendances_enfant():
+    """L'entree de l'enfant (`python enfant.py enfant tendances_enfant`) : le calcul, ici, puis le fichier."""
+    tendances_passe()()
 
 
 def _avant():

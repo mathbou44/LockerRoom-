@@ -107,7 +107,7 @@ def abonnes():
                     "cree_le": info.get("cree_le"), "vu_le": info.get("vu_le"),
                     "actif_7j": bool(vu and maint - vu < timedelta(days=7)), "actif_30j": bool(vu and maint - vu < timedelta(days=30)),
                     "jours_essai": e.get("jours_restants") if e.get("essai") else None, "essai_fin": e.get("essai_fin"),
-                    "pro_offert": info.get("pro_offert"),
+                    "pro_offert": info.get("pro_offert"), "fondateur": int(info.get("fondateur") or 0) or None,
                     "source": source, "plan": (info.get("forfait_plan") or "mensuel") if source else None,
                     "abonne_le": abonne_le, "forfait_fin": _quand(info.get("forfait_fin")),
                     "annule": bool(info.get("forfait_annule")) and payant, "forfait_statut": st_src or None,

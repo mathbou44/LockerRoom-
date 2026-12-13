@@ -20,6 +20,12 @@ import time
 from datetime import datetime, timedelta
 
 ESSAI_JOURS = 14
+# 12 dec 2026 (Mathieu : « j'aime beaucoup les 100 premiers [...] des beta testeurs pour rendre l'application impeccable » ;
+# « oui, on doit faire ca, puis on doit le publier ») : les 100 premiers comptes sont « membres fondateurs » : un numero (1 a
+# 100, jamais redonne) et 6 mois de Pro au lieu de 14 jours, tout seul, sans rien demander. Voir accueillir_fondateur().
+FONDATEURS_MAX = 100
+FONDATEURS_JOURS = 180
+FONDATEURS_DEPUIS = "2026-11-30"          # les comptes crees depuis la sortie de l'app (ceux d'avant : Mathieu et ses essais)
 # 24 nov 2026 (Mathieu : « 8,99 serait deja mieux ; pour l'annuel, un rabais de 20 % ») : LE prix annonce, ecrit ici une seule
 # fois. Le site, les conditions et la description des pages doivent dire ces chiffres (tests/test_audit_coherence.py). Le
 # prix FACTURE vit dans Stripe (STRIPE_PRIX_PRO, STRIPE_PRIX_PRO_ANNUEL) et chez Apple : les changer la aussi, le meme jour.
@@ -83,6 +89,65 @@ def offert(info):
         return False
 
 
+def accueillir_fondateur(cid):
+    """Ce compte devient-il membre fondateur ? -> son numero s'il vient de le devenir, sinon None. Appele a la premiere
+    activite d'un compte (server : apres comptes.vu), donc pour toutes les facons de creer un compte (Apple, Google, eBay),
+    et pour les comptes crees depuis la sortie qui reviennent. Jamais deux fois : le champ « fondateur » reste (0 = arrive
+    apres les 100). L'essai est allonge par le champ qui existait deja (essai_bonus_jours) : rien d'autre ne change."""
+    import comptes
+    if not cid:
+        return None
+    info = comptes.info(cid) or {}
+    if (info.get("fondateur") is not None or info.get("env") in ("demo", "sandbox") or info.get("demo") or info.get("renvoi")
+            or str(info.get("cree_le") or "") < FONDATEURS_DEPUIS):
+        return None
+    with comptes._verrou:
+        ix = comptes._index(True)
+        e = ix.get(cid)
+        if not e or e.get("fondateur") is not None:
+            return None
+        dernier = max(max([int(x.get("fondateur") or 0) for x in ix.values()], default=0), _fondateurs_dernier())
+        if dernier >= FONDATEURS_MAX:
+            e["fondateur"] = 0                           # arrive apres les 100 : note, pour ne pas recompter a chaque visite
+            comptes._ecrire_index(ix)
+            return None
+        n = dernier + 1
+        e["fondateur"] = n
+        e["fondateur_le"] = datetime.now().isoformat(timespec="seconds")
+        e["essai_bonus_jours"] = int(e.get("essai_bonus_jours") or 0) + FONDATEURS_JOURS - ESSAI_JOURS
+        comptes._ecrire_index(ix)
+        try:                                             # le dernier numero donne, a part : un compte supprime ne le rend pas
+            with open(_chemin_fondateurs(), "w", encoding="utf-8") as f:
+                json.dump({"dernier": n}, f)
+        except OSError:
+            pass
+    print(f"Fondateur : le compte n° {n} sur {FONDATEURS_MAX} vient d'arriver", flush=True)
+    return n
+
+
+def _chemin_fondateurs():
+    import comptes
+    return os.path.join(comptes.DONNEES, "fondateurs.json")
+
+
+def _fondateurs_dernier():
+    try:
+        with open(_chemin_fondateurs(), encoding="utf-8") as f:
+            return int((json.load(f) or {}).get("dernier") or 0)
+    except (OSError, ValueError, TypeError):
+        return 0
+
+
+def fondateurs_places():
+    """Les places de membre fondateur qui restent (0 a 100)."""
+    import comptes
+    try:
+        dernier = max(max([int((comptes.info(c) or {}).get("fondateur") or 0) for c in comptes.lister()], default=0), _fondateurs_dernier())
+    except Exception:
+        return 0
+    return max(0, FONDATEURS_MAX - dernier)
+
+
 def etat(cid=None):
     """{pro, essai, jours_restants, payant, offert} du compte courant (ou du compte cid, pour l'admin)."""
     import comptes
@@ -121,7 +186,8 @@ def etat(cid=None):
     reste = max(0, (fin - datetime.now()).days + 1) if essai else 0
     return {"pro": payant or essai or don or platine, "platine": bool(platine), "essai": essai, "payant": payant, "offert": don, "jours_restants": reste,
             "source": info.get("forfait_source") if payant else None, "annule": bool(info.get("forfait_annule")),
-            "essai_fin": fin.isoformat(timespec="minutes") if fin else None}
+            "essai_fin": fin.isoformat(timespec="minutes") if fin else None,
+            "fondateur": int(info.get("fondateur") or 0) or None, "fondateurs_max": FONDATEURS_MAX}
 
 
 def est_pro():

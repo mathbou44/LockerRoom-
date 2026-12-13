@@ -12255,10 +12255,18 @@ async function suivrePG(){
 // thème doré en Pro, essai Pro de 14 jours, et la fonction Pro montrée (verrouillée) au moment où on en a besoin.
 // ============================================================
 S.forfait = null;
+// 12 dec 2026 : « Membre fondateur n° 17 sur 100 : Pro encore 172 jours » (sinon : la phrase de l'essai, inchangee)
+function texteEssai(f, fr, en){
+  if (!f.fondateur) return tt(fr, en);
+  const j = f.jours_restants;
+  return tt(`Membre fondateur n° ${f.fondateur} sur ${f.fondateurs_max || 100} : Pro encore ${j} jour${j > 1 ? 's' : ''}`, `Founding member #${f.fondateur} of ${f.fondateurs_max || 100}: Pro for ${j} more day${j > 1 ? 's' : ''}`);
+}
 function htmlBadge(compact){
   const f = S.forfait; if (!f || f.local) return '';
   if (NATIF && !(f.payant || f.offert || f.essai) && !NP()) return '';   // app iPhone sans l'achat integre (ancienne version)
   if (f.payant || f.offert) return `<button class="badge-f pro" data-pro-ouvrir aria-label="Pro">${compact ? '✦' : '✦ PRO'}</button>`;
+  // 12 dec 2026 : les 100 premiers comptes sont membres fondateurs (6 mois de Pro) : leur numero a la place du compte a rebours
+  if (f.essai && f.fondateur) return `<button class="badge-f essai" data-pro-ouvrir>${compact ? '✦ #' + f.fondateur : tt('Fondateur', 'Founder') + ' #' + f.fondateur}</button>`;
   if (f.essai) return `<button class="badge-f essai" data-pro-ouvrir>${compact ? '✦ ' + f.jours_restants + tt(' j', ' d') : tt('Essai Pro', 'Pro trial') + ' · ' + f.jours_restants + ' ' + tt('j', 'd')}</button>`;
   const niv = (f.niveau || 'bronze') === 'silver' ? 'Silver' : 'Bronze';
   return `<button class="badge-f gratuit" data-pro-ouvrir>${compact ? 'Pro' : `<span class="niv">${niv}</span> <b>${tt('Passer Pro', 'Go Pro')}</b>`}</button>`;
@@ -12415,11 +12423,11 @@ async function feuilleProIOS(f, raison){
     return;
   }
   if (!NP()) {                                            // ancienne version de l'app (avant l'achat integre)
-    ouvrirFeuille(tete(f.essai ? tt(`Essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Forfait Pro', 'Pro plan'))
+    ouvrirFeuille(tete(f.essai ? texteEssai(f, `Essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Forfait Pro', 'Pro plan'))
       + `${proAccroche(f, raison)}${lim}<div class="sous" style="text-align:center">${tt('Mets l’app à jour dans l’App Store pour prendre le Pro.', 'Update the app in the App Store to get Pro.')}</div><button class="btn ghost" data-act="fermer">OK</button>`);
     return;
   }
-  ouvrirFeuille(tete(f.essai ? tt(`Ton essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Your Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Passe au Pro', 'Go Pro'))
+  ouvrirFeuille(tete(f.essai ? texteEssai(f, `Ton essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Your Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Passe au Pro', 'Go Pro'))
     + `${proAccroche(f, raison)}${lim}<div id="fp-apple">${roue}</div>`);
   let prod = null;
   try { const r = await NP().getProducts({productIdentifiers:[info.produit], productType:'subs'}); prod = (r.products || [])[0] || null; } catch (e) {}
@@ -12470,7 +12478,7 @@ async function feuillePro(raison){
     tendances: tt('Les plus gros mouvements de chaque liste sont dans le Pro. En Gratuit : les 5 derniers.', 'The biggest moves in each list are in Pro. Free: the last 5.'),
     radar: tt('Les meilleures cartes de ton Radar t’attendent : débloque-les toutes avec le Pro.', 'The best cards in your Radar are waiting: unlock them all with Pro.'), offres_jour: tt('Tes offres gratuites du jour sont envoyées. En Pro, c’est illimité.', 'Your free offers for today are sent. Pro is unlimited.'), prix_auto: tt('Le mode Auto des prix fait partie de Pro.', 'Auto pricing is part of Pro.'), breaks: tt('L’analyse de tous les produits est dans le Pro.', 'Analysis of every product is in Pro.'), comps: tt('Les dernières ventes et la médiane de chaque carte scannée sont dans le Pro.', 'The latest sales and median of every card you scan are in Pro.')}[raison] || '';
   ouvrirFeuille(`<div class="pro-tete"><span class="badge-f pro grand">✦ PRO</span>
-      <h3>${f.payant ? tt('Tu es Pro', 'You’re Pro') : f.essai ? tt(`Ton essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Your Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Passe au Pro', 'Go Pro')}</h3>
+      <h3>${f.payant ? tt('Tu es Pro', 'You’re Pro') : f.essai ? texteEssai(f, `Ton essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Your Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Passe au Pro', 'Go Pro')}</h3>
       ${motif ? `<div class="sous" style="font-size:15px">${esc(motif)}</div>` : ''}</div>
     ${proAccroche(f, raison)}${proCorpsHtml()}
     ${f.payant ? `<button class="btn ghost" id="fp-gerer">${tt('Gérer mon abonnement', 'Manage my subscription')}</button>${f.engage ? `<div class="sous" style="text-align:center">${tt(`Forfait annuel : engagé jusqu’au ${esc(f.engagement_fin || '')}.`, `Yearly plan: committed until ${esc(f.engagement_fin || '')}.`)} ${f.annulation_demandee ? tt('Annulation demandée.', 'Cancellation requested.') : `<button class="lien-t" id="fp-annuler">${tt('Demander l’annulation', 'Request cancellation')}</button>`}</div>` : ''}`
@@ -17117,6 +17125,8 @@ async function vueAccueil(arg){
     const msgEbay = tt('Bienvenue ! On importe tout ton eBay : tes annonces, tes ventes des 2 dernières années et tes achats des 90 derniers jours. La première fois, ça peut prendre quelques minutes.', 'Welcome! We’re importing your whole eBay: your listings, your sales from the last 2 years and your purchases from the last 90 days. The first time can take a few minutes.');
     if (arg === 'bienvenue') API.ebay_statut().then(st => { if (st && st.connecte) { toast(msgEbay, 7000); suivrePremiereSynchro(); } }).catch(() => {});
     else toast(tt('Re-bonjour !', 'Welcome back!'), 7000);
+    // 12 dec 2026 : un des 100 premiers comptes : on le lui dit une fois, a sa premiere arrivee
+    if (arg === 'bienvenue') setTimeout(() => { const f = S.forfait; if (f && f.fondateur && f.essai) toast(tt(`Tu es le membre fondateur n° ${f.fondateur} sur ${f.fondateurs_max || 100} : 6 mois de Pro offerts. Dis-nous quoi améliorer, on t’écoute.`, `You’re founding member #${f.fondateur} of ${f.fondateurs_max || 100}: 6 months of Pro, on us. Tell us what to fix. We’re listening.`), 9000); }, 3500);
   }
   arreterAccueilLive();
   // 29 oct 2026 (Mathieu : « straight to the point, le moins de fla-fla : les deals, est-ce que son inventaire va bien ;
@@ -23561,6 +23571,7 @@ function feuilleAbonne(c){
       ${lig(tt('Abonnement', 'Subscription'), c.source ? [PLAN_AB(c.plan), SRC_AB(c.source)].filter(Boolean).join(' · ') : tt('Aucun', 'None'))}
       ${lig(tt('Abonné depuis', 'Subscribed since'), c.abonne_le ? DATE_AB(c.abonne_le) : '')}
       ${lig(c.statut === 'pro' ? (c.annule ? tt('Finit le', 'Ends') : tt('Renouvelle le', 'Renews')) : tt('Fin de la période', 'Period end'), c.forfait_fin ? DATE_AB(c.forfait_fin) : '')}
+      ${lig(tt('Membre fondateur', 'Founding member'), c.fondateur ? 'n° ' + c.fondateur + ' / 100' : '')}
       ${lig(tt('Essai', 'Trial'), c.statut === 'essai' ? c.jours_essai + ' ' + tt('jours restants', 'days left') : c.essai_fin ? tt('fini le ', 'ended ') + DATE_AB(c.essai_fin) : '')}
       ${lig(tt('Statut Stripe ou Apple', 'Stripe or Apple status'), c.forfait_statut ? esc(c.forfait_statut) : '')}
     </div>
@@ -26276,7 +26287,7 @@ async function rendreForfait(retourPaiement){
   z.hidden = false;
   if (NATIF) {                                   // app iPhone : l'état du forfait seulement (il se gère sur le site)
     z.innerHTML = `<div class="r-titre" style="display:flex;justify-content:space-between;align-items:center">${tt('Mon forfait', 'My plan')} ${htmlBadge()}</div>
-      <div class="r-note">${f.forfait === 'pro' || f.offert ? tt('Forfait Pro actif', 'Pro plan active') : f.essai ? tt(`Essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Forfait gratuit', 'Free plan')}</div>
+      <div class="r-note">${f.forfait === 'pro' || f.offert ? tt('Forfait Pro actif', 'Pro plan active') : f.essai ? texteEssai(f, `Essai Pro : encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}`, `Pro trial: ${f.jours_restants} day${f.jours_restants > 1 ? 's' : ''} left`) : tt('Forfait gratuit', 'Free plan')}</div>
       ${NP() ? (f.payant && f.source === 'apple' ? `<button class="btn ghost petit" id="f-gerer-apple">${tt('Gérer mon abonnement', 'Manage my subscription')}</button>`
         : !f.payant && !f.offert ? `<button class="btn btn-or petit" id="f-pro-apple">${tt('Voir le Pro', 'See Pro')}</button>` : '') : ''}`;
     brancherBadge(z);
@@ -26294,7 +26305,7 @@ async function rendreForfait(retourPaiement){
   const photos = f.photos_limite != null ? tt(`${nph} photo${nph > 1 ? 's' : ''} sur ${f.photos_limite} ce mois`, `${nph} photo${nph === 1 ? '' : 's'} of ${f.photos_limite} this month`) : tt('Photos illimitées', 'Unlimited photos');
   z.innerHTML = `<div class="r-titre" style="display:flex;justify-content:space-between;align-items:center">${tt('Mon forfait', 'My plan')}
       ${htmlBadge()}</div>
-    ${!pro && f.essai ? `<div class="r-note"><span class="capsule or">${tt('Essai Pro', 'Pro trial')}</span> ${tt(`tout le Pro encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}, sans carte`, `all of Pro for ${f.jours_restants} more day${f.jours_restants > 1 ? 's' : ''}, no card`)}</div>` : ''}
+    ${!pro && f.essai ? `<div class="r-note"><span class="capsule or">${f.fondateur ? tt('Membre fondateur n° ', 'Founding member #') + f.fondateur : tt('Essai Pro', 'Pro trial')}</span> ${tt(`tout le Pro encore ${f.jours_restants} jour${f.jours_restants > 1 ? 's' : ''}, sans carte`, `all of Pro for ${f.jours_restants} more day${f.jours_restants > 1 ? 's' : ''}, no card`)}</div>` : ''}
     ${f.mode_paiement === 'test' ? `<div class="r-note"><span class="capsule or">${tt('Mode test', 'Test mode')}</span> ${tt('aucun vrai paiement : carte', 'no real payment: card')} 4242 4242 4242 4242</div>` : ''}
     ${pro ? `<div class="r-note">${esc(photos)}${fin ? (f.annule ? tt(' · se termine le ', ' · ends ') + fin : tt(' · renouvelé le ', ' · renews ') + fin) : ''}${f.statut === 'past_due' ? tt(' · paiement refusé : mets ta carte à jour', ' · payment declined: update your card') : ''}</div>
       ${f.client ? `<button class="btn ghost petit" id="g-gerer">${tt('Gérer mon abonnement', 'Manage my subscription')}</button>` : ''}`
