@@ -95,6 +95,7 @@ assert "Paid $40<" in r["p1"] and 'class="pg-paye"' in r["p1"] and 'data-c="40"'
 assert "Paid $40.50<" in r["p2"] and 'class="pg-paye sous"' in r["p2"] and r["p3"] == "" and 'class="pg-paye"' in r["p4"]
 # ... l'ecran d'envoi : plus jamais « Listings scheduled » quand rien n'est parti, plus de « refused by eBay » pour notre limite
 re_ = fn("rendreEnvoiPG")
+assert "Photos · ${o.fait}" not in re_ and "of your ${o.total} cards still need their blurred background" in re_   # 14 dec : « /7 ??? »
 assert "Nothing was sent" in re_ and "scheduled · ${b.ko} not sent" in re_ and "pg-tuiles" in re_ and "pg-encore" in re_
 assert "refused by eBay" not in re_ and "refusée(s) par eBay :" not in h and "Blurring photo backgrounds" not in h
 sp = fn("suivrePG")

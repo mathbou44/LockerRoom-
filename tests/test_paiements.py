@@ -96,6 +96,9 @@ SCRIPT = textwrap.dedent('''
     ABO.update(cancel_at_period_end=True)
     envoyer({"id": "evt_2", "type": "customer.subscription.updated", "data": {"object": {"id": "sub_1", "customer": "cus_1", "metadata": {"compte": cid}}}})
     assert comptes.info(cid)["forfait"] == "pro" and comptes.info(cid)["forfait_annule"] is True
+    # 14 dec 2026 : annulee dans le portail Stripe = une DATE de fin (cancel_at), cancel_at_period_end reste faux
+    assert paiements._depuis_abonnement({"status": "active", "cancel_at_period_end": False, "cancel_at": 1798162202})["forfait_annule"] is True
+    assert paiements._depuis_abonnement({"status": "active", "cancel_at_period_end": False, "cancel_at": None})["forfait_annule"] is False
     ABO.update(status="canceled")
     envoyer({"id": "evt_3", "type": "customer.subscription.deleted", "data": {"object": {"id": "sub_1", "customer": "cus_1", "metadata": {}}}})
     assert comptes.info(cid)["forfait"] == "gratuit"

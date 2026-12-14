@@ -2750,3 +2750,23 @@ Sortir un calcul dans un enfant règle CE calcul ; le prochain qu'on n'a pas vu 
 
 **Pas fait** : envoyer 2 cartes à la fois ; les messages d'erreur du serveur restent en français dans l'app en anglais ; le fond « en damier » des captures d'iPhone.
 
+## p213 (14 déc. 2026) — Photo studio : 2 mm nets autour de la carte (au lieu de 4)
+
+**Mathieu** (8 photos de ses cartes, tapis noir) : « c'est moi ou les photos ne semblent plus être corrigées ? Surtout les horizontales », puis : « le but est que la photo soit à niveau et bien centrée, avec 2 mm max de contour non flouté et le reste flou ».
+
+**Vérifié avec ses 8 photos dans le code de l'app** : la correction tourne (carte trouvée sur 7 ; le slab PSA n'a pas de contour sûr et garde sa photo) ; le push p211/p212 n'y a pas touché. Mais elle ne se VOYAIT pas : ses photos sont déjà droites et centrées, le fond est noir, et la bande nette faisait 4 mm (18 nov, la Demidov holo). Sur une carte qui remplit la photo, 4 mm = presque tout le fond.
+
+**Ce qui change** : `contourSur(G, coins)` regarde, juste dehors du contour (0,6 à 2,8 mm de chaque côté), si c'est du fond uni (écart-type ≤ 25). Oui → bande nette de **2 mm** ; non (fond à motif, contour lu DANS la carte) → les 4 mm restent, pour ne jamais flouter un bout de carte. Mesuré sur ses photos : vrai contour 0,5 à 22 ; contour déplacé de 1 à 3 mm dans la carte : 50 et plus sur au moins un côté. `STUDIO_V` 3 → 4 (app et `lockerroom.py`) : les cartes déjà en inventaire sont refaites à partir des originales quand on les programme sur eBay. Test : `tests/test_studio_2mm.py`.
+
+**Pas changé** : le format de la photo. Une carte horizontale prise le téléphone debout reste une photo en hauteur (carte au centre, 2 mm nets, le reste flou). Proposé à Mathieu : la recadrer en largeur ; pas de réponse, donc pas fait. Le slab PSA : pas de correction (comme avant).
+
+**p213b (14 déc., 8 h 11, sa capture « Photos · 3 / 7 » au-dessus de 18 cases : « /7 ??? »)** : le 7 comptait seulement les cartes qui n'avaient pas encore leur fond flou (11 l'avaient déjà) ; même confusion que « 19/19 » la veille. Le titre devient « Preparing photos… » et la phrase dit de quoi on compte : « 7 of your 18 cards still need their blurred background: 3 of 7 done. The others are ready. Stay in the app during this step ». « Reste dans l'app » : cette étape se fait dans le téléphone, iOS la met en pause si on change d'app (piste pour le bouton figé du 13 déc., pas prouvée).
+
+## p214 (14 déc. 2026) — Admin › Abonnés : chaque tuile ouvre sa liste ; une annulation faite dans le portail Stripe est enfin vue
+
+**Mathieu** (capture de la page Abonnés, filtre « Cancelling · 0 ») : « enlever la section en bas où tu sélectionnes cancelling, trial… ça sert à rien. Tu peux garder l'export CSV. On devrait juste avoir une fenêtre qui pop quand on clique sur une tuile : je vois Paying, je clique sur Paying, ça me sort une tuile que je peux scroller pour voir tous les noms. »
+
+- **L'écran** (`adminAbonnes`, `listesAbonnes`, `feuilleListeAbonnes`, `rangeeAbonne`) : les 8 tuiles sont des boutons ; chacune ouvre une fenêtre avec SA liste (défilement, recherche seulement au-delà de 12 comptes) ; toucher un compte ouvre sa fiche, avec « ‹ retour à la liste ». La recherche, le tri et la rangée de filtres sous les tuiles sont partis. Restent, en petits liens : « Mes comptes et tests » (pour s'offrir le Pro, supprimer un compte test) et « Exporter (CSV) » (tous les comptes). Les listes suivent les mêmes règles que les chiffres de `admin.abonnes` (`essai_jours` voyage avec les données). Vaut aussi pour la vue du tableau de bord du CEO.
+- **Trouvé en vérifiant sa capture avec Stripe** : la page disait « Paying 1 · Cancellations 0 », alors que le seul abonnement actif (8,99 $, créé le 24 nov., commentaire « testing ») est annulé et finit le 24 déc. Cause : annulé dans le portail, Stripe met une DATE (`cancel_at`) et laisse `cancel_at_period_end` à faux ; `paiements._depuis_abonnement` ne lisait que le second. Corrigé (`cancel_at_period_end or cancel_at`). **Ce compte-là ne se corrige pas tout seul** : l'app relit un abonnement seulement quand Stripe envoie un avis ; le prochain sera la fin, le 24 déc. (il passera « parti »). Pas de relecture forcée ajoutée.
+- Tests : `tests/test_abonnes_tuiles.py`, `tests/test_paiements.py`. Écran vérifié (430 × 932, 15 comptes inventés).
+

@@ -255,7 +255,9 @@ def _depuis_abonnement(abo):
             "forfait_plan": "annuel" if meta.get("plan") == "annuel" else "mensuel", "engagement_fin": meta.get("engagement_fin"),
             "forfait_debut": abo.get("start_date"),
             "stripe_client": abo.get("customer"), "stripe_abonnement": abo.get("id"),
-            "forfait_fin": _fin_periode(abo), "forfait_annule": bool(abo.get("cancel_at_period_end"))}
+            # 14 dec 2026 (Admin › Abonnes : « Paying 1, Cancelling 0 » alors que l'abonnement etait annule chez Stripe) : une
+            # annulation faite dans le portail Stripe arrive maintenant comme une DATE (cancel_at), cancel_at_period_end reste faux
+            "forfait_fin": _fin_periode(abo), "forfait_annule": bool(abo.get("cancel_at_period_end") or abo.get("cancel_at"))}
 
 
 def traiter(ev, relire=True):

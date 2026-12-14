@@ -549,7 +549,7 @@ def _niveau(resume, info):
 
 LIER = {}          # 28 oct 2026 : jetons a usage unique pour relier eBay depuis l'app iPhone (jeton -> (compte, le))
 
-STUDIO_V = 3                         # 18 nov 2026 : le recadrage garde plus d'air (meme nombre que l'app)
+STUDIO_V = 4                         # 14 dec 2026 : 2 mm nets autour de la carte (18 nov : plus d'air) ; meme nombre que l'app
 # 3 nov 2026 (Mathieu : « COSMIC » et « BEAM » affiches comme joueurs) : des mots de sets et d'inserts qui ne sont jamais un nom
 _MOTS_INSERTS = set("""cosmic planetary pursuit sun moon chrome refractor prizm mosaic select optic sapphire update heritage stadium club
 team beam finest bowman draft topps panini donruss contenders certified spectra immaculate national treasures flawless obsidian

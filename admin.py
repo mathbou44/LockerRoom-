@@ -151,6 +151,7 @@ def abonnes():
     return {"comptes": out, "total": len(out), "pro": n("pro"), "offert": n("offert"), "essai": n("essai"),
             "gratuit": n("gratuit"), "parti": n("parti"), "actifs_7j": sum(1 for x in out if x["actif_7j"]), "nouveaux_7j": nouveaux,
             "revenu_mensuel": mensuel, "devise": (prix or {}).get("devise") or "CAD", "prix": prix,
+            "essai_jours": forfaits.ESSAI_JOURS,        # 14 dec 2026 : la liste de la tuile « Conversion » suit la meme regle que son chiffre
             "stripe_mode": paiements.mode() or None, "stats": stats}
 
 

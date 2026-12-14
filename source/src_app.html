@@ -2296,6 +2296,11 @@ html body .ab-kpis .kpi{padding:10px 12px; min-width:0; gap:2px}
 html body .ab-kpis .kpi > .lib:first-child{margin:-10px -12px 4px; padding:5px 12px; font-size:12px}
 html body .ab-kpis .kpi .v{font-size:26px}
 html body .ab-kpis .kpi .s{font-size:12.5px}
+/* 14 dec 2026 : chaque tuile des abonnes est un bouton qui ouvre sa liste */
+button.ab-t{font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s; width:100%}
+button.ab-t:active{transform:scale(.97)}
+.ab-bas{display:flex; gap:18px; flex-wrap:wrap; align-items:center}
+.ab-pop .liste{max-height:58vh; overflow-y:auto; -webkit-overflow-scrolling:touch}
 html body .ab-kpis .kpi.rouge .v{color:var(--rouge)}
 html body .ab-outils{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
 html body .ab-outils #ab-q{flex:1 1 220px; min-width:0}
@@ -9920,7 +9925,7 @@ function heureCourte(d){
 // vrais bords de la photo. Tout se fait dans le telephone ; l'originale reste disponible d'un tap.
 // ============================================================
 const STUDIO = {cote: 1600, qualite: 0.92};
-const STUDIO_V = 3;                  // 31 oct 2026 : version du recadrage (2 : cartes couchees, carte centree ; 3, 18 nov : plus d'air, jamais coupee) ; meme nombre que lockerroom.STUDIO_V
+const STUDIO_V = 4;                  // 31 oct 2026 : version du recadrage (2 : cartes couchees, carte centree ; 3, 18 nov : plus d'air, jamais coupee ; 4, 14 dec : 2 mm nets autour de la carte) ; meme nombre que lockerroom.STUDIO_V
 function chargerImage(src){
   return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
 }
@@ -10118,7 +10123,11 @@ function poserFlou(img, q, o){
   const cote = Math.min(_dist(q[0], q[1]), _dist(q[1], q[2]), _dist(q[2], q[3]), _dist(q[3], q[0]));
   // 18 nov 2026 (Mathieu : « pourquoi la photo est croppee et decentree ? », la Demidov holo : ses reflets ont fait lire un
   // contour DANS la carte) : 4 mm nets autour du contour lu (au lieu de 1) : un contour un peu trop serre ne coupe plus la carte
-  const m = Math.max(6, 4 * cote / 63.5) * ((o && o.marge) || 1), c = [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
+  // 14 dec 2026 (Mathieu : « le but : la photo a niveau, bien centree, 2 mm max de contour non floute et le reste flou ») :
+  // 2 mm quand le contour est SUR (o.mm = 2 : tout autour, juste dehors, c'est du fond uni : voir contourSur) ; sinon les 4 mm
+  // du 18 nov restent, pour ne jamais flouter un bout de carte
+  const mm = (o && o.mm) || 4;
+  const m = Math.max(mm < 4 ? 3 : 6, mm * cote / 63.5) * ((o && o.marge) || 1), c = [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
   // 18 nov (nuit) : chaque COTE recule de m (avant : les coins reculaient le long de la diagonale -> 3,3 mm sur les cotes
   // longs d'une carte debout au lieu de 4 ; un contour 4 mm trop serre floutait encore 1 mm de carte)
   const nrm = (a, b) => { let nx = b[1] - a[1], ny = a[0] - b[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
@@ -10262,6 +10271,28 @@ function rectifierCoins(q){
 // trouvait la carte dans le telephone ; dans un boitier noir sur fond noir, elle prenait la carte blanche + un bout du boitier
 // (et l'etiquette holographique) et recadrait de travers. Pour la photo studio, on ne recadre plus que si c'est sur : juste
 // a l'exterieur de chaque bord, ce doit etre du fond (uni) ; sinon on garde la photo telle quelle (pas de recadrage croche).
+// 14 dec 2026 : le contour lu est-il SUR ? Juste dehors (de 0,6 a 2,8 mm de chaque cote), c'est du fond uni : pas de dessin
+// ni de bord de carte. Un contour lu DANS la carte (reflets d'une holo, 18 nov) a de la carte dans cette bande : pas sur.
+// G : grisLisse ; P : les 4 coins dans G. Un cote qui touche le bord de la photo n'est pas juge.
+function contourSur(G, P){
+  const w = G.w, h = G.h, c = [P.reduce((a, p) => a + p[0], 0) / 4, P.reduce((a, p) => a + p[1], 0) / 4];
+  const cote = Math.min(_dist(P[0], P[1]), _dist(P[1], P[2]), _dist(P[2], P[3]), _dist(P[3], P[0])), mm = cote / 63.5;
+  if (!(mm > 0.5)) return false;
+  for (let k = 0; k < 4; k++) {
+    const a = P[k], b = P[(k + 1) % 4], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    let nx = b[1] - a[1], ny = a[0] - b[0]; const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
+    if (nx * (mx - c[0]) + ny * (my - c[1]) < 0) { nx = -nx; ny = -ny; }                       // vers l'exterieur
+    const v = [];
+    for (let t = 0.08; t <= 0.92; t += 0.03) for (let d = 0.6 * mm; d <= 2.8 * mm; d += Math.max(1, 0.4 * mm)) {
+      const x = Math.round(a[0] + (b[0] - a[0]) * t + nx * d), y = Math.round(a[1] + (b[1] - a[1]) * t + ny * d);
+      if (x >= 0 && y >= 0 && x < w && y < h) v.push(G.g[y * w + x]);
+    }
+    if (v.length < 30) continue;
+    const moy = v.reduce((a_, x) => a_ + x, 0) / v.length, et = Math.sqrt(v.reduce((a_, x) => a_ + (x - moy) ** 2, 0) / v.length);
+    if (et > 25) return false;        // mesure sur 6 photos de Mathieu (tapis noir) : vrai contour 0,5 a 22 ; contour 1 a 3 mm DANS la carte : 50 et plus
+  }
+  return true;
+}
 function coinsLocauxSurs(img){
   const q = coinsLocaux(img); if (!q) return null;
   const G = grisLisse(img, 360), w = G.w, h = G.h, P = q.map(([x, y]) => [x / 1000 * w, y / 1000 * h]);
@@ -10532,6 +10563,7 @@ async function photoStudio(src, coins1000, opts){
     const format_ok = FORMATS.some(x => Math.abs(f.ar / x - 1) < 0.12);
     if (!(opts && opts.manuel) && (!format_ok || aire < 0.18 * G.w * G.h)) throw new Error('coins douteux : photo originale gardee');
   }
+  const sur = contourSur(G, r.coins);                         // 14 dec 2026 : contour sur -> 2 mm nets autour de la carte (sinon 4)
   const q = r.coins.map(([x, y]) => [x / G.k, y / G.k]);
   // 7 nov 2026 (Mathieu : « est-ce que l'app remet les photos a niveau ? rotate jusqu'a ce que le bord du bas soit
   // completement parallele au frame, ensuite brouille legerement le fond, toujours ») : la photo est tournee autour de la
@@ -10543,11 +10575,11 @@ async function photoStudio(src, coins1000, opts){
   if (W * H > 12e6) { const k = Math.sqrt(12e6 / (W * H)), cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
     const g_ = cv.getContext('2d'); g_.imageSmoothingQuality = 'high'; g_.drawImage(img, 0, 0, cv.width, cv.height); src_ = cv; q_ = q.map(([x, y]) => [x * k, y * k]); }
   const n = niveler(src_, q_);
-  const photo = poserFlou(n.img, n.q, opts);
+  const photo = poserFlou(n.img, n.q, {...(opts || {}), mm: sur ? 2 : 4});
   // 13 nov 2026 : iOS garde la memoire d'un canevas tant qu'il a une taille ; un lot de 20 cartes faisait redemarrer l'app
   if (n.img !== img && n.img.width) { n.img.width = n.img.height = 0; } if (src_ !== img && src_.width) { src_.width = src_.height = 0; }
   return {photo, coins: r.coins.map(([x, y]) => [Math.round(x / G.w * 1000), Math.round(y / G.h * 1000)]), affine: r.affine, W, H,
-          angle: n.angle};
+          angle: n.angle, mm: sur ? 2 : 4};
 }
 // le bord du bas de la carte (les 2 coins les plus bas) -> son angle ; la photo tournee de -angle autour du centre de la
 // carte, agrandie juste assez pour que les coins de la photo restent pleins. -> {img (canvas), q (coins tournes), angle}
@@ -12391,9 +12423,9 @@ function rendreEnvoiPG(o){
   const vides = (n) => Array.from({length: n}, () => 'attente');
   if (o.phase === 'photos' || o.phase === 'depart') {
     const ph = o.phase === 'photos' && o.n;
-    V().innerHTML = `<section class="ecran vendre pg pg-envoi"><div class="titre">${ph ? tt(`Photos · ${o.fait} / ${o.n}`, `Photos · ${o.fait} / ${o.n}`) : tt('Envoi à eBay…', 'Sending to eBay…')}</div>
+    V().innerHTML = `<section class="ecran vendre pg pg-envoi"><div class="titre">${ph ? tt('On prépare les photos…', 'Preparing photos…') : tt('Envoi à eBay…', 'Sending to eBay…')}</div>
       <div class="barre${ph ? '' : ' va'}"><i style="width:${ph ? Math.round(100 * o.fait / Math.max(1, o.n)) : 100}%"></i></div>
-      <div class="sous">${ph ? tt('Le fond flou des cartes qui ne l’ont pas encore (une carte gradée garde sa photo). Ensuite, l’envoi à eBay.', 'The blurred background for cards that don’t have it yet (a graded card keeps its photo). Then they go to eBay.') : tt('On prépare l’envoi…', 'Getting the send ready…')}</div>
+      <div class="sous">${ph ? tt(`${o.n} de tes ${o.total} cartes n’ont pas encore leur fond flou : ${o.fait} sur ${o.n} ${o.fait > 1 ? 'faites' : 'faite'}. Les autres sont déjà prêtes. Reste dans l’app pendant cette étape ; ensuite, l’envoi à eBay.`, `${o.n} of your ${o.total} cards still need their blurred background: ${o.fait} of ${o.n} done. The others are ready. Stay in the app during this step; then they go to eBay.`) : tt('On prépare l’envoi…', 'Getting the send ready…')}</div>
       ${grille(vides(o.total))}</section>`;
     return;
   }
@@ -23693,69 +23725,82 @@ async function adminDonnees(zone){
       si.en_cours ? tt('en cours…', 'running…') : siB ? (si.bloque_memoire ? tt('en attente de mémoire', 'waiting for memory') : tt('bloqué', 'blocked')) : `${jr(si.le)} · ${ceoNb(pb.ventes_total)} ${tt('ventes', 'sales')}`, siB ? siTon : '', (si.essais || []).slice().reverse().map(x => essai(x, 'ok')).join(''))}
     <p class="dn-n">${tt('Le site annonce moins de ventes que l’archive : il compte chaque vente une seule fois, hockey seulement.', 'The site shows fewer sales than the archive: it counts each sale once, hockey only.')}</p>`;
 }
+// 14 dec 2026 (Mathieu : « enlever la section en bas ou tu selectionnes cancelling, trial… ca sert a rien. Je vois Paying, je
+// clique sur Paying, ca me sort une fenetre que je peux scroller pour voir tous les noms. C'est bien plus intuitif ») : chaque
+// tuile ouvre SA liste ; plus de recherche, de tri ni de filtres sous les tuiles. Les listes comptent les memes comptes que
+// les chiffres (memes regles que admin.abonnes). -> [cle, titre, comptes, tri]
+function listesAbonnes(d, maintenant){
+  const C = d.comptes || [], V = C.filter(c => !c.test), t0 = maintenant || Date.now();
+  const apres = (c, k, j) => { const t = Date.parse(c[k] || ''); return isFinite(t) && t > t0 - j * 864e5; };
+  const parti30 = c => c.statut === 'parti' && (c.journal || []).some(x => (x.a === 'gratuit' || x.a == null) && (x.de === 'pro' || x.de === 'platine') && apres(x, 'le', 30));
+  const fini = c => c.statut === 'pro' || c.statut === 'parti' || ((c.statut === 'gratuit' || c.statut === 'offert') && isFinite(Date.parse(c.cree_le || '')) && !apres(c, 'cree_le', d.essai_jours || 14));
+  return {
+    payants: [tt('Payants', 'Paying'), V.filter(c => c.statut === 'pro'), 'abonne_le'],
+    nouveaux: [tt('Nouveaux payants, 30 jours', 'New paying, 30 days'), V.filter(c => c.statut === 'pro' && apres(c, 'abonne_le', 30)), 'abonne_le'],
+    essais: [tt('Essais en cours', 'Active trials'), V.filter(c => c.statut === 'essai'), 'cree_le'],
+    conversion: [tt('Essai fini : ont-ils payé ?', 'Trial over: did they pay?'), V.filter(fini), 'cree_le'],
+    annulations: [tt('Annulations prévues et départs (30 jours)', 'Scheduled cancellations and churn (30 days)'), V.filter(c => c.annule || parti30(c)), 'vu_le'],
+    inscrits: [tt('Inscriptions', 'Sign-ups'), V, 'cree_le'],
+    actifs: [tt('Actifs, 30 jours', 'Active, 30 days'), V.filter(c => c.actif_30j), 'vu_le'],
+    moi: [tt('Mes comptes et tests', 'My accounts and tests'), C.filter(c => c.test), 'vu_le'],
+  };
+}
+function rangeeAbonne(c){
+  const ST = ST_AB2(), st = ST[c.statut] || ST.gratuit;
+  const quand = c.statut === 'pro' ? (c.annule ? tt('Finit le ', 'Ends ') : tt('Renouvelle le ', 'Renews ')) + DATE_AB(c.forfait_fin) : c.statut === 'essai' ? c.jours_essai + ' ' + tt('j d’essai restants', 'trial days left') : '';
+  return `<button class="rangee" data-c="${esc(c.id)}">
+      <span class="ecusson">${esc(String(c.username).slice(0, 2).toUpperCase())}</span>
+      <span class="milieu"><span class="nom">${esc(c.username)}${c.courriel ? ` <small class="ab-mail">${esc(c.courriel)}</small>` : ''}</span>
+        <span class="pastilles">${tag(st[0], st[1])}${c.source ? tag([PLAN_AB(c.plan), SRC_AB(c.source)].filter(Boolean).join(' · ')) : ''}${c.abonne_le ? tag(tt('Abonné le ', 'Since ') + DATE_AB(c.abonne_le)) : ''}${quand ? tag(quand, c.annule ? 'rouge' : '') : ''}${c.test ? tag(c.admin ? 'Admin' : c.relie_a ? tt('Relié à ', 'Linked to ') + c.relie_a : tt('Test', 'Test')) : ''}</span></span>
+      <span class="droite"><span class="sous">${c.vu_le ? ilYa(c.vu_le) : '—'}</span></span></button>`;
+}
+function feuilleListeAbonnes(d, cle){
+  const L = listesAbonnes(d)[cle]; if (!L) return;
+  const [titre, l0, tri] = L, l = l0.slice().sort((a, b) => String(b[tri] || '').localeCompare(String(a[tri] || '')));
+  ouvrirFeuille(`<h3>${esc(titre)} · ${l.length}</h3>
+    ${l.length > 12 ? `<input class="champ" id="ab-q" type="search" placeholder="${esc(tt('Chercher un nom ou un courriel', 'Search a name or email'))}" autocomplete="off" style="margin-bottom:10px">` : ''}
+    ${l.length ? `<div class="bloc ab-pop"><div class="liste">${l.map(rangeeAbonne).join('')}</div></div>` : `<div class="vide">${tt('Aucun compte ici', 'No account here')}</div>`}`);
+  const f = $('#feuille');
+  $$('[data-c]', f).forEach(b => b.onclick = () => feuilleAbonne(d.comptes.find(c => c.id === b.dataset.c), () => feuilleListeAbonnes(d, cle), titre));
+  const ch = $('#ab-q', f);
+  if (ch) ch.oninput = () => { const q = ch.value.trim().toLowerCase(); $$('[data-c]', f).forEach(b => { b.hidden = !!q && !b.textContent.toLowerCase().includes(q); }); };
+}
 async function adminAbonnes(relire = true, zone = null){
   const z = zone || $('#adm-z') || $('#ceo-ab-z'), ceo = !!z && z.id === 'ceo-ab-z'; const d = (!relire && S.abD) || await API.admin_abonnes().catch(e => ({ok:false, erreur:e.message}));
   if (d && d.ok) S.abD = d;
   if (!z) return;
   if (!d.ok) { z.innerHTML = `<div class="vide">${esc(d.erreur)}</div>`; return; }
-  const k = d.stats || {}, ST = ST_AB2(), dev = d.devise || 'CAD';
-  const filtre = S.filtreAb || 'payants', tri = S.triAb || 'vu', q = (S.chercheAb || '').trim().toLowerCase();
-  // 4 dec 2026 (Mathieu : « je suis la 3 fois ») : ses propres comptes (admin), la demo, le sandbox et les anciens comptes relies
-  // ne sont dans aucune liste ni aucun compte des filtres : ils ont leur filtre a part, « Mes comptes ».
-  const FILTRES = [['payants', tt('Payants', 'Paying'), c => !c.test && c.statut === 'pro'], ['essai', tt('Essai', 'Trial'), c => !c.test && c.statut === 'essai'],
-    ['annule', tt('Annulation prévue', 'Cancelling'), c => !c.test && c.annule], ['parti', tt('Partis', 'Churned'), c => !c.test && c.statut === 'parti'],
-    ['offert', tt('Offerts', 'Gifted'), c => !c.test && c.statut === 'offert'], ['gratuit', tt('Gratuit', 'Free'), c => !c.test && c.statut === 'gratuit'],
-    ['tous', tt('Tous', 'All'), c => !c.test], ['moi', tt('Mes comptes et tests', 'My accounts and tests'), c => c.test]]
-    .map(([k_, t, f]) => [k_, t + ' · ' + d.comptes.filter(f).length, f]);
-  const fx = (FILTRES.find(x => x[0] === filtre) || FILTRES[0])[2];
-  const cle = {vu: c => c.vu_le || '', abonne: c => c.abonne_le || '', inscrit: c => c.cree_le || ''}[tri] || (c => c.vu_le || '');
-  const l = d.comptes.filter(fx).filter(c => !q || [c.username, c.courriel].some(v => String(v || '').toLowerCase().includes(q)))
-    .sort((a, b) => String(cle(b)).localeCompare(String(cle(a))));
-  const kpi = (lib, v, sous, ton) => ceo ? `<div class="ceo-k ${ton === 'or' ? 'vert' : ton === 'rouge' ? 'or' : ''}"><span>${lib}</span><b>${v}</b>${sous ? `<small>${sous}</small>` : ''}</div>`
-    : `<div class="kpi ${ton || ''}"><span class="lib">${lib}</span><span class="v">${v}</span><span class="s">${sous || ''}</span></div>`;
+  const k = d.stats || {}, dev = d.devise || 'CAD', LS = listesAbonnes(d);
+  const kpi = (cle, lib, v, sous, ton) => ceo ? `<button class="ceo-k ab-t ${ton === 'or' ? 'vert' : ton === 'rouge' ? 'or' : ''}" data-ab="${cle}"><span>${lib}</span><b>${v}</b>${sous ? `<small>${sous}</small>` : ''}</button>`
+    : `<button class="kpi kpi-b ab-t ${ton || ''}" data-ab="${cle}"><span class="lib">${lib}</span><span class="v">${v}</span><span class="s">${sous || ''}</span></button>`;
   const pct = v => v == null ? '—' : v + ' %';
   z.innerHTML = `<div class="${ceo ? 'ceo-kpis p' : 'ab-kpis'}">
-      ${kpi(tt('Payants', 'Paying'), String(k.payants || 0), `${k.payants_apple || 0} Apple · ${k.payants_site || 0} ${tt('site', 'web')}`, 'or')}
-      ${kpi(tt('Revenu / mois', 'Revenue / mo'), k.revenu_mensuel != null ? Number(k.revenu_mensuel).toFixed(0) + ' $' : '—', tt('estimé, ', 'estimated, ') + esc(dev))}
-      ${kpi(tt('Nouveaux payants', 'New paying'), String(k.nouveaux_payants_30j || 0), `${k.nouveaux_payants_7j || 0} ${tt('cette semaine · 30 j', 'this week · 30 d')}`)}
-      ${kpi(tt('Essais en cours', 'Active trials'), String(k.essais || 0), `${k.essais_finissent_3j || 0} ${tt('finissent dans 3 j', 'end within 3 d')}`, k.essais_finissent_3j ? 'acc' : '')}
-      ${kpi(tt('Conversion', 'Conversion'), pct(k.conversion_pct), tt(`essai → payant, sur ${k.conversion_base || 0}`, `trial → paying, of ${k.conversion_base || 0}`))}
-      ${kpi(tt('Annulations', 'Cancellations'), String(k.annulations_prevues || 0), `${tt('prévues', 'scheduled')} · ${k.partis_30j || 0} ${tt('parties en 30 j', 'churned in 30 d')}`, k.annulations_prevues ? 'rouge' : '')}
-      ${kpi(tt('Inscriptions', 'Sign-ups'), String(k.inscrits_7j || 0), `${tt('cette semaine', 'this week')} · ${k.inscrits_30j || 0} ${tt('en 30 j', 'in 30 d')} · ${k.inscrits || 0} ${tt('au total', 'total')}`)}
-      ${kpi(tt('Actifs', 'Active'), String(k.actifs_7j || 0), `${tt('sur 7 j', 'over 7 d')} · ${k.actifs_30j || 0} ${tt('sur 30 j', 'over 30 d')}`)}
+      ${kpi('payants', tt('Payants', 'Paying'), String(k.payants || 0), `${k.payants_apple || 0} Apple · ${k.payants_site || 0} ${tt('site', 'web')}`, 'or')}
+      ${kpi('payants', tt('Revenu / mois', 'Revenue / mo'), k.revenu_mensuel != null ? Number(k.revenu_mensuel).toFixed(0) + ' $' : '—', tt('estimé, ', 'estimated, ') + esc(dev))}
+      ${kpi('nouveaux', tt('Nouveaux payants', 'New paying'), String(k.nouveaux_payants_30j || 0), `${k.nouveaux_payants_7j || 0} ${tt('cette semaine · 30 j', 'this week · 30 d')}`)}
+      ${kpi('essais', tt('Essais en cours', 'Active trials'), String(k.essais || 0), `${k.essais_finissent_3j || 0} ${tt('finissent dans 3 j', 'end within 3 d')}`, k.essais_finissent_3j ? 'acc' : '')}
+      ${kpi('conversion', tt('Conversion', 'Conversion'), pct(k.conversion_pct), tt(`essai → payant, sur ${k.conversion_base || 0}`, `trial → paying, of ${k.conversion_base || 0}`))}
+      ${kpi('annulations', tt('Annulations', 'Cancellations'), String(k.annulations_prevues || 0), `${tt('prévues', 'scheduled')} · ${k.partis_30j || 0} ${tt('parties en 30 j', 'churned in 30 d')}`, k.annulations_prevues ? 'rouge' : '')}
+      ${kpi('inscrits', tt('Inscriptions', 'Sign-ups'), String(k.inscrits_7j || 0), `${tt('cette semaine', 'this week')} · ${k.inscrits_30j || 0} ${tt('en 30 j', 'in 30 d')} · ${k.inscrits || 0} ${tt('au total', 'total')}`)}
+      ${kpi('actifs', tt('Actifs', 'Active'), String(k.actifs_7j || 0), `${tt('sur 7 j', 'over 7 d')} · ${k.actifs_30j || 0} ${tt('sur 30 j', 'over 30 d')}`)}
     </div>
-    <div class="sous" style="margin:8px 0 10px">${tt('Chiffres sur les vrais comptes seulement (sans admin, démo ni sandbox).', 'Real accounts only (no admin, demo or sandbox).')}
+    <div class="sous" style="margin:8px 0 10px">${tt('Touche une tuile pour voir les comptes. Vrais comptes seulement (sans admin, démo ni sandbox).', 'Tap a tile to see the accounts. Real accounts only (no admin, demo or sandbox).')}
       ${d.stripe_mode === 'test' ? tag('Stripe test', 'rouge') : ''}${d.prix ? tag(tt('Prix Pro ', 'Pro price ') + Number(d.prix.montant).toFixed(2) + ' ' + esc(d.prix.devise) + '/' + (d.prix.intervalle === 'year' ? tt('an', 'yr') : tt('mois', 'mo'))) : ''}</div>
-    <div class="ab-outils"><input class="champ" id="ab-q" type="search" placeholder="${esc(tt('Chercher un nom ou un courriel', 'Search a name or email'))}" value="${esc(S.chercheAb || '')}" autocomplete="off">
-      <select class="champ" id="ab-tri" aria-label="${esc(tt('Trier', 'Sort'))}">${[['vu', tt('Dernière visite', 'Last seen')], ['abonne', tt('Date d’abonnement', 'Subscribed date')], ['inscrit', tt('Date d’inscription', 'Sign-up date')]].map(([v, t]) => `<option value="${v}" ${tri === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
-      <button class="pilule" id="ab-csv">${tt('Exporter (CSV)', 'Export (CSV)')}</button></div>
-    <div class="pastilles defile" style="margin:10px 0">${FILTRES.map(([v, t]) => `<button class="chip ${filtre === v ? 'on' : ''}" data-f="${v}">${t}</button>`).join('')}</div>
-    ${l.length ? `<div class="bloc"><div class="liste">${l.map(c => { const st = ST[c.statut] || ST.gratuit;
-      const quand = c.statut === 'pro' ? (c.annule ? tt('Finit le ', 'Ends ') : tt('Renouvelle le ', 'Renews ')) + DATE_AB(c.forfait_fin) : c.statut === 'essai' ? c.jours_essai + ' ' + tt('j d’essai restants', 'trial days left') : '';
-      return `<button class="rangee" data-c="${esc(c.id)}">
-      <span class="ecusson">${esc(String(c.username).slice(0, 2).toUpperCase())}</span>
-      <span class="milieu"><span class="nom">${esc(c.username)}${c.courriel ? ` <small class="ab-mail">${esc(c.courriel)}</small>` : ''}</span>
-        <span class="pastilles">${tag(st[0], st[1])}${c.source ? tag([PLAN_AB(c.plan), SRC_AB(c.source)].filter(Boolean).join(' · ')) : ''}${c.abonne_le ? tag(tt('Abonné le ', 'Since ') + DATE_AB(c.abonne_le)) : ''}${quand ? tag(quand, c.annule ? 'rouge' : '') : ''}${c.test ? tag(c.admin ? 'Admin' : c.relie_a ? tt('Relié à ', 'Linked to ') + c.relie_a : tt('Test', 'Test')) : ''}</span></span>
-      <span class="droite"><span class="sous">${c.vu_le ? ilYa(c.vu_le) : '—'}</span></span></button>`; }).join('')}</div></div>`
-      : `<div class="vide">${q ? tt('Personne ne correspond', 'No match') : tt('Aucun compte ici', 'No account here')}</div>`}`;
-  $$('[data-f]', z).forEach(b => b.onclick = () => { S.filtreAb = b.dataset.f; adminAbonnes(false, z); });
-  $$('[data-c]', z).forEach(b => b.onclick = () => feuilleAbonne(d.comptes.find(c => c.id === b.dataset.c)));
-  $('#ab-tri').onchange = (e) => { S.triAb = e.target.value; adminAbonnes(false, z); };
-  let minu = null; const ch = $('#ab-q');
-  ch.oninput = () => { clearTimeout(minu); minu = setTimeout(() => { S.chercheAb = ch.value; adminAbonnes(false, z).then(() => { const n = $('#ab-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
-  $('#ab-csv').onclick = () => {
+    <div class="ab-bas"><button class="lien-doux" data-ab="moi">${tt('Mes comptes et tests', 'My accounts and tests')} · ${LS.moi[1].length}</button><button class="lien-doux" id="ab-csv">${tt('Exporter (CSV)', 'Export (CSV)')}</button></div>`;
+  $$('[data-ab]', z).forEach(b => b.onclick = () => { vibrer(); feuilleListeAbonnes(d, b.dataset.ab); });
+  $('#ab-csv', z).onclick = () => {
     const col = ['username', 'courriel', 'statut', 'plan', 'source', 'abonne_le', 'forfait_fin', 'annule', 'jours_essai', 'cree_le', 'vu_le', 'test'];
     const cel = v => { const t = String(v == null ? '' : v); return /[",;\n]/.test(t) || /^[=+\-@]/.test(t) ? '"' + t.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : t; };
-    telecharger('slabcoach_abonnes_' + new Date().toISOString().slice(0, 10) + '.csv', [col.join(',')].concat(l.map(c => col.map(x => cel(c[x])).join(','))).join('\n'));
+    telecharger('slabcoach_abonnes_' + new Date().toISOString().slice(0, 10) + '.csv', [col.join(',')].concat(d.comptes.map(c => col.map(x => cel(c[x])).join(','))).join('\n'));
   };
 }
-function feuilleAbonne(c){
+function feuilleAbonne(c, retour, titreRetour){
   if (!c) return;
   const st = ST_AB2()[c.statut] || ST_AB2().gratuit;
   const lig = (lib, v) => v ? `<div class="ab-l"><span>${lib}</span><b>${v}</b></div>` : '';
   const EVT = {pro: 'Pro', platine: 'Platine', gratuit: tt('Gratuit', 'Free'), annulation_prevue: tt('Annulation demandée', 'Cancellation requested')};
   const hist = (c.journal || []).slice().reverse().map(j => `<div class="ab-l"><span>${DATE_AB(j.le)}</span><b>${j.de ? esc(EVT[j.de] || j.de) + ' → ' : ''}${esc(EVT[j.a] || j.a || '')}${j.source ? ' · ' + esc(SRC_AB(j.source)) : ''}</b></div>`).join('');
-  ouvrirFeuille(`<h3>${esc(c.username)}</h3>
+  ouvrirFeuille(`${retour ? `<button class="lien-doux" id="ab-retour" style="margin:0 0 6px">‹ ${esc(titreRetour || tt('Retour', 'Back'))}</button>` : ''}<h3>${esc(c.username)}</h3>
     <div class="pastilles">${tag(st[0], st[1])}${c.test ? tag(c.admin ? 'Admin' : tt('Compte test', 'Test account')) : ''}${c.pro_offert ? tag(tt('Offert : ', 'Gifted: ') + (c.pro_offert === 'toujours' ? tt('à vie', 'lifetime') : dateCourte(c.pro_offert)), 'or') : ''}</div>
     <div class="ab-fiche">
       ${lig(tt('Courriel', 'Email'), c.courriel ? esc(c.courriel) : '')}
@@ -23774,6 +23819,7 @@ function feuilleAbonne(c){
     ${c.statut !== 'pro' ? `<div class="r-titre" style="margin-top:14px">${tt('Prolonger l’essai', 'Extend the trial')}</div>
     <div class="pastilles"><button class="pilule" data-es="7">+7 ${tt('jours', 'days')}</button><button class="pilule" data-es="14">+14 ${tt('jours', 'days')}</button></div>` : ''}
     ${c.stripe_url ? `<a class="btn ghost" href="${esc(c.stripe_url)}" target="_blank" rel="noopener" style="margin-top:14px">${tt('Ouvrir dans Stripe (remboursement, annulation)', 'Open in Stripe (refund, cancel)')} ${EXT}</a>` : ''}`);
+  if (retour && $('#ab-retour')) $('#ab-retour').onclick = retour;
   $$('[data-of]').forEach(b => b.onclick = async () => { const v = b.dataset.of; if (await essai(API.admin_offrir_pro(c.id, v === 'vie' ? null : +v), tt('C’est fait', 'Done'))) { fermerFeuille(); adminAbonnes(); } });
   $$('[data-es]').forEach(b => b.onclick = async () => { if (await essai(API.admin_prolonger_essai(c.id, +b.dataset.es), tt('Essai prolongé', 'Trial extended'))) { fermerFeuille(); adminAbonnes(); } });
   // 13 nov 2026 (Mathieu : « supprimer un de mes comptes ») : supprimer un compte, pour de bon (jamais un compte admin ni
