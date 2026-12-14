@@ -754,6 +754,26 @@ body.fetes .mot-ic{color:var(--h4,#F1D58E)}
   background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.12); cursor:pointer}
 .isl-sc b{display:block; font:700 22px/1 var(--f-cond) !important; color:#F4F2F8} .isl-sc small{display:block; margin:0 !important; font:700 8.5px/1 var(--f-cond) !important; letter-spacing:.12em; color:#A9A6B4; text-transform:uppercase}
 .isl-sc.vert b{color:var(--vert)} .isl-sc.or b{color:var(--or)} .isl-sc.acc b{color:var(--acc)} .isl-sc.rouge b{color:var(--rouge)} .isl-sc.vide b{color:#6E6B78}
+/* 14 dec 2026 : « Mes cartes » : les 4 filtres de la meme liste (un controle segmente, comme iOS) et le tri */
+.i-sous{display:flex; align-items:center; gap:8px; margin:0} .i-tab.vide{display:none !important} .i-sous[hidden]{display:none}
+.i-sous .i-seg{flex:1; min-width:0; padding:3px; border-radius:11px} .i-sous .i-seg button{height:32px; font-size:13px; border-radius:8px; letter-spacing:0; text-transform:none}
+.i-sous .i-tri{flex:none; position:relative; overflow:hidden; cursor:pointer; width:38px; height:38px; padding:0; border-radius:50%; display:grid; place-items:center}
+.i-sous .i-tri svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.i-sous .i-tri select{position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; cursor:pointer; -webkit-appearance:none; appearance:none; border:0}
+.i-sous .i-tri select option{background:#1B1B22; color:#F4F2EE}
+.i-sous .i-tri.actif{color:var(--acc); border-color:color-mix(in srgb, var(--acc) 60%, transparent)}
+.inv-dbl{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; margin:0 0 12px; padding:12px 14px; border-radius:16px; border:1px solid rgba(240,190,90,.35);
+  background:rgba(240,190,90,.10); color:var(--texte); text-align:left; font:inherit} .inv-dbl b{display:block; font-size:14.5px} .inv-dbl small{display:block; margin-top:2px; font-size:12.5px; color:var(--doux)}
+.inv-dbl i{font-style:normal; font-weight:700; font-size:14px; color:#F0BE5A; white-space:nowrap}
+.dbl-2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px} .dbl-c{display:flex; flex-direction:column; gap:3px; min-width:0}
+.dbl-ph{position:relative; display:grid; place-items:center; aspect-ratio:3/4; border-radius:14px; background:var(--carte); overflow:hidden; margin-bottom:6px} .dbl-ph img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain}
+.dbl-ph svg{width:34px; height:34px; opacity:.35} .dbl-c small{font:700 11px var(--f-cond); letter-spacing:.08em; text-transform:uppercase; color:var(--doux)} .dbl-c b{font-size:14px; line-height:1.25} .dbl-c span{font-size:12.5px; color:var(--doux)}
+.isl-cs{position:absolute; right:6px; bottom:6px; z-index:2; display:flex} .isl-cs .capsule{backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+.capsule.holo{background:rgba(200,182,255,.16); color:#D9CCFF; box-shadow:inset 0 0 0 1px rgba(200,182,255,.28)}
+@media (min-width:1100px) and (min-height:640px){
+  html:not(.tel-large) .tete-fixe:has(#i-tab){grid-template-areas:"t c . r a" "s s s s s" "k k k k k" !important}
+  html:not(.tel-large) .tete-fixe:has(#i-tab) > #i-sous{grid-area:s; margin:0; max-width:560px}
+}
 .isl-et{position:absolute; left:6px; top:6px; z-index:2} .isl-et .capsule{backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 .isl-mk{position:absolute; right:6px; bottom:6px; z-index:2}
 /* 14 nov 2026 : l'onglet Achetees */
@@ -6576,6 +6596,19 @@ html.tel-large .fen.fa .fen-img{max-height:calc(46vh / 1.12) !important}
 .ceo-h small{display:block; margin-top:2px}
 .ceo-h small::first-letter{text-transform:uppercase}
 .ceo-k6{grid-template-columns:repeat(2, minmax(0,1fr))}
+/* 14 dec 2026 (Mathieu : « beaucoup trop lourd sur un cell, la section admin ») : la page « Aujourd'hui » tient en 2 ecrans sur un cell */
+.ceo-plus, .ceo-pli-r{display:none}
+@media (max-width:699px){
+  .ceo-todo .ceo-al:not(.tout) > :nth-child(n+5){display:none !important}
+  .ceo-plus{display:block; width:100%; margin-top:8px; padding:11px 0; border-radius:12px; border:1px solid var(--ligne); background:transparent; color:var(--acc); font:700 14px var(--f-cond); letter-spacing:.04em; text-transform:uppercase}
+  .ceo-pli > .ceo-c-t{display:flex; align-items:center; gap:8px; margin:0; cursor:pointer}
+  .ceo-pli-r{display:block; margin-left:auto; font:700 15px var(--f-cond); letter-spacing:.01em; color:var(--texte)} .ceo-pli-r.rouge{color:var(--rouge)} .ceo-pli-r.vert{color:var(--vert)} .ceo-pli-r.or{color:var(--or)}
+  .ceo-pli > .ceo-c-t > b{margin-left:6px} .ceo-pli > .ceo-c-t > .ceo-pli-r + b{margin-left:6px}
+  .ceo-pli:not(.ouvert) > :not(.ceo-c-t){display:none !important}
+  .ceo-pli.ouvert > .ceo-c-t{margin-bottom:10px}
+  .ceo-pli{padding-top:13px !important; padding-bottom:13px !important; min-height:0 !important}
+  .ceo-pli:not(.ouvert) > .ceo-c-t{margin:0 !important; padding-top:0 !important; padding-bottom:0 !important; border:0 !important}
+}
 .ceo-k6 .ceo-k{padding:10px 12px} .ceo-k6 .ceo-k b{font-size:24px}
 .ceo-home{display:grid; grid-template-columns:1fr; gap:10px; margin-top:10px}
 .ceo-home-d{display:grid; grid-template-columns:1fr; gap:10px; align-content:start}
@@ -7890,7 +7923,7 @@ const LECTURES = new Set(['consig_details', 'achetees_tableau', 'accueil_tendanc
 // 28 nov 2026 (nuit, vitesse) : a l'ouverture, accueil_progres, slabiq_questions et quoi_de_neuf passaient pour des ecritures : chacun
 // videait la memoire des lectures et l'accueil, le Radar et l'inventaire etaient redemandes 2 ou 3 fois (journal du serveur, 23 h 34).
 // Ils ne changent rien de ce que les autres ecrans montrent ; Comp rapide et la mediane 3 mois non plus.
-const SANS_EFFET = new Set(['photo_identifier', 'accueil_progres', 'slabiq_questions', 'quoi_de_neuf', 'comp_rapide', 'mediane_3mois', 'a_grader_annonces', 'consig_fichier', 'break_fichier', 'joueurs_en_main', 'carte_histoire', 'carte_valeur', 'activite_page', 'deals_etat', 'accueil_live', 'annonce_detail', 'carte_comps', 'valeur_carte', 'joueur_fiche', 'checklist',
+const SANS_EFFET = new Set(['achats_rapprocher', 'photo_identifier', 'accueil_progres', 'slabiq_questions', 'quoi_de_neuf', 'comp_rapide', 'mediane_3mois', 'a_grader_annonces', 'consig_fichier', 'break_fichier', 'joueurs_en_main', 'carte_histoire', 'carte_valeur', 'activite_page', 'deals_etat', 'accueil_live', 'annonce_detail', 'carte_comps', 'valeur_carte', 'joueur_fiche', 'checklist',
   'catalogue_checklist', 'break_detail', 'photo_statut', 'demandes_reponses', 'demandes_mes', 'ebay_environnement', 'logo_lire', 'prix_auto_lire',
   // 28 oct 2026 (vitesse) : ces appels ne changent rien a ce que les ecrans affichent : ils ne vident plus la memoire
   'push_enregistrer', 'calculer_prix', 'calculer_catalogue', 'carte_lire', 'rachat_calculer', 'clients_liste', 'break_ventes_joueur',
@@ -8721,7 +8754,7 @@ const coche = (id) => { const e = $('#' + id); return e ? e.checked : false; };
 // Etat
 // ============================================================
 const S = { reglages:null, equipes:null, produits:null, ongletBreaks:'calc', ongletBreak:'places', ongletComptoir:'vente',
-  filtreInv:'achetees', rechInv:'', calc:{}, panier:[], rachat:[], clients:null, mois:null };
+  filtreInv:'tous', rechInv:'', calc:{}, panier:[], rachat:[], clients:null, mois:null };
 async function reglages(force){ if (!S.reglages || force) { S.reglages = await API.reglages_lire(); appliquerMarque();
     if (S.reglages && typeof S.reglages.photo_studio === 'boolean') MODE_STUDIO = S.reglages.photo_studio;
     if (S.reglages && S.reglages.flou_niveau != null) FLOU = flouNorm(S.reglages.flou_niveau); } return S.reglages; }
@@ -12400,6 +12433,7 @@ async function lancerPG(){
     return;
   }
   for (const k in PG) delete PG[k]; pgOublier();
+  S.serieVive = Date.now();
   suivrePG(r);
 }
 function pgBilanAVoir(e){
@@ -12463,6 +12497,7 @@ async function suivrePG(depart){
     if (e === undefined) { e = await API.serie_etat().catch(() => null); if (moi !== PG_SUIVI) return; }
     if (e && e.plan) {
       try { rendreEnvoiPG({phase: 'envoi', e}); } catch (x) { console.error('suivrePG', x); }
+      S.serieVive = e.en_cours ? Date.now() : 0;
       if (!e.en_cours) return;
       await pause(2000);
     }
@@ -19048,19 +19083,41 @@ async function lotReprendre(){
   await lotAuServeur(LOT.l);
 }
 function nbAFinir(){ return (S.nbAFinir || 0) + (S.lotGardeN || 0) + (pgGarde() ? 1 : 0); }
+// 14 dec 2026 (Mathieu : « l'onglet On eBay double l'information : si elle est sur eBay, elle est dans ton inventaire. On garde
+// Inventaire, et dans la tuile ca doit etre clair qu'elle est sur eBay, programmee, pas sur eBay… Il faut que ce soit tres, tres,
+// tres simple (memes criteres qu'iOS) ») : 2 onglets seulement, « Mes cartes » (tout ce que tu possedes, chaque carte une seule
+// fois) et « Vendues ». Sous « Mes cartes », 4 filtres de la MEME liste (Tout, Pas sur eBay, Sur eBay, Collection) et le tri.
+// Les cles d'avant restent (tous, achetees = pas sur eBay, listee, collection) : tous les raccourcis de l'app arrivent au bon filtre.
+const MES_CARTES = ['tous', 'achetees', 'listee', 'collection'];
+const LIB_SOUS = (k) => ({tous: tt('Tout', 'All'), achetees: tt('Pas sur eBay', 'Not listed'), listee: tt('Sur eBay', 'On eBay'), collection: tt('Collection', 'Collection')})[k];
+const TRIS_INV = () => [['', tt('Les plus récentes', 'Newest first')], ['vieux', tt('Les plus anciennes', 'Oldest first')], ['joueur', tt('Par joueur', 'By player')],
+  ['cout', tt('Prix payé', 'Price paid')], ['iq', tt('Score SlabIQ', 'SlabIQ score')]];
+function triInvHtml(){
+  if (S.triInv == null) { try { S.triInv = localStorage.getItem('lr_inv_tri') || ''; } catch (e) { S.triInv = ''; } }
+  const T = TRIS_INV(), k = T.some(t => t[0] === S.triInv) ? S.triInv : '', lib = (T.find(t => t[0] === k) || T[0])[1];
+  return `<label class="chip i-f-rond i-tri ${k ? 'actif' : ''}" aria-label="${esc(tt('Trier', 'Sort') + ' : ' + lib)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/></svg>
+    <select id="inv-tri" aria-label="${esc(tt('Trier', 'Sort'))}">${T.map(([v, t]) => `<option value="${v}" ${v === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+}
+// le tri de « Mes cartes » (pur) : la liste arrive du serveur, les plus recentes d'abord
+function trierInv(l, tri, scores){
+  const n_ = (v, d) => v == null || v === '' || isNaN(+v) ? d : +v, sc = scores || {};
+  const C = {vieux: (a, b) => a.id - b.id, joueur: (a, b) => String(a.joueur || a.titre || '').localeCompare(String(b.joueur || b.titre || '')) || b.id - a.id,
+    cout: (a, b) => n_(b.cout, -1) - n_(a.cout, -1) || b.id - a.id, iq: (a, b) => n_(sc[b.id], -1) - n_(sc[a.id], -1) || b.id - a.id}[tri];
+  return C ? l.slice().sort(C) : l.slice().sort((a, b) => b.id - a.id);
+}
 function filtresBarreInv(){
-  // 13 nov 2026 (Mathieu : « ou est notre onglet Sold dans l'inventaire ? ») : « Vendues » visible a cote des 3 autres ; les
-  // autres filtres (et les sports) dans le petit bouton rond a droite
-  // 14 nov 2026 (Mathieu : « un onglet pour les cartes achetees ») : « Achetées » visible aussi
-  // 27 nov 2026 (PDF de Mathieu, point 6 : « l'onglet Bought devrait etre Inventaire, et All pourrait etre retire car il cree juste
-  // de la confusion ») : Inventaire (les cartes achetees, pas encore sur eBay), Collection, Sur eBay, Vendues ; « Tout » reste dans le menu
-  const f = S.filtreInv || 'achetees', autre = !['collection', 'listee', 'achetees', 'vendue', 'afinir'].includes(f), sp = S.sportInv, n = nbAFinir();
-  return (n || f === 'afinir' ? `<button class="chip chip-afinir ${f === 'afinir' ? 'on' : ''}" data-f="afinir">${LIB_FILTRE('afinir')}${n ? ` <b>${n}</b>` : ''}</button>` : '')
-    // 20 nov 2026 (Mathieu : « ou est parti l'onglet Bought et On eBay ? ») : les 5 filtres de tous les jours restent visibles
-    + ['achetees', 'collection', 'listee', 'vendue'].map(k => `<button class="chip ${f === k ? 'on' : ''}" data-f="${k}">${LIB_FILTRE(k)}</button>`).join('')
-    + (f === 'achetees' ? triAchHtml() : '')
+  const f = S.filtreInv || 'tous', mes = MES_CARTES.includes(f), autre = !mes && !['vendue', 'afinir'].includes(f), sp = S.sportInv, n = nbAFinir();
+  const haut = ''
+    + (n || f === 'afinir' ? `<button class="chip chip-afinir ${f === 'afinir' ? 'on' : ''}" data-f="afinir">${LIB_FILTRE('afinir')}${n ? ` <b>${n}</b>` : ''}</button>` : '')
+    + `<button class="chip ${mes ? 'on' : ''}" data-f="tous">${tt('Mes cartes', 'My cards')}</button><button class="chip ${f === 'vendue' ? 'on' : ''}" data-f="vendue">${LIB_FILTRE('vendue')}</button>`
     + (autre || sp ? `<button class="chip on" id="i-plus-f">${autre ? LIB_FILTRE(f) : nomSport(sp)} ▾</button>`
       : `<button class="chip i-f-rond" id="i-plus-f" aria-label="${esc(tt('Plus de filtres', 'More filters'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.reglages}</svg></button>`);
+  return haut;
+}
+// la 2e rangee, sous « Mes cartes » seulement : les 4 filtres de la meme liste, et le tri a droite
+function sousBarreInv(){
+  const f = S.filtreInv || 'tous';
+  return MES_CARTES.includes(f) ? `<div class="seg i-seg">${MES_CARTES.map(k => `<button class="${f === k ? 'on' : ''}" data-f="${k}">${LIB_SOUS(k)}</button>`).join('')}</div>${f === 'collection' ? '' : triInvHtml()}` : '';
 }
 // 31 oct 2026 (Mathieu : « a vendre rapidement ou collection : deux mentalites ; simple, beau, l'info en quelques secondes ») :
 // 3 tuiles en haut de l'inventaire, comme l'accueil. Collection : ce qu'elle vaut et comment elle bouge, sa rarete, la
@@ -19089,12 +19146,16 @@ function majTuileAjuster(){
 }
 async function tableauInv(){
   const z = $('#i-tab'); if (!z) return;
-  if ((S.filtreInv || 'achetees') === 'vendue') { tuilesVendues(); return; }       // 16 nov 2026 : les ventes ont leurs tuiles
+  z.classList.toggle('vide', ['tous', 'achetees'].includes(S.filtreInv || 'tous'));      // 14 dec 2026 : pas de rangee vide au-dessus de la liste
+  if ((S.filtreInv || 'tous') === 'vendue') { tuilesVendues(); return; }       // 16 nov 2026 : les ventes ont leurs tuiles
+  // 14 dec 2026 (« tres, tres simple ») : dans « Tout » et « Pas sur eBay », la liste seule ; les chiffres de la vente dans « Sur eBay »
+  if (['tous', 'achetees'].includes(S.filtreInv || 'tous')) { z.innerHTML = ''; return; }
   const r = await API.inventaire_tableaux().catch(() => null);
-  if ((S.filtreInv || 'achetees') === 'vendue') return;
+  if (['tous', 'achetees'].includes(S.filtreInv || 'tous')) return;
+  if ((S.filtreInv || 'tous') === 'vendue') return;
   if (!r || !r.ok || !$('#i-tab')) { if (z) z.innerHTML = ''; return; }
   const t = (lib, val, sous, cl, id) => `<button class="t-acc" ${id ? `id="${id}"` : ''}><span class="l">${lib}</span><b class="${cl || ''}">${val}</b><span class="s">${sous}</span></button>`;
-  const coll = (S.filtreInv || 'achetees') === 'collection';
+  const coll = (S.filtreInv || 'tous') === 'collection';
   if (coll) {
     const c = r.collection, v = c.variation || {}, k = v['12m'] != null ? '12m' : v['6m'] != null ? '6m' : v['3m'] != null ? '3m' : null;
     const per = {['3m']: tt('3 mois', '3 months'), ['6m']: tt('6 mois', '6 months'), ['12m']: tt('12 mois', '12 months')};
@@ -19178,7 +19239,9 @@ function brancherTriAch(){
 }
 function brancherFiltresInv(){
   brancherTriAch();
-  $$('.i-filtres [data-f]').forEach(c => c.onclick = () => { if (S.filtreInv === c.dataset.f && !S.dortIds) return; vibrer();
+  { const sz = $('#i-sous'); if (sz) { sz.innerHTML = sousBarreInv(); sz.hidden = !sz.innerHTML; } }
+  { const ti = $('#inv-tri'); if (ti) ti.onchange = () => { vibrer(); S.triInv = ti.value; try { localStorage.setItem('lr_inv_tri', S.triInv); } catch (e) {} chargerInventaire(); }; }
+  $$('.i-filtres [data-f], #i-sous [data-f]').forEach(c => c.onclick = () => { if (S.filtreInv === c.dataset.f && !S.dortIds) return; vibrer();
     S.filtreInv = c.dataset.f; S.dortIds = null; S.filtreCle = null; $('.i-filtres').innerHTML = filtresBarreInv(); brancherFiltresInv();
     const z = $('#i-liste'); if (z) z.classList.add('i-charge');          // 11 nov 2026 : le changement se voit tout de suite
     chargerInventaire(); tableauInv(); });
@@ -19186,7 +19249,7 @@ function brancherFiltresInv(){
     const ps = S.parSportInv || {}, sports = Object.entries(ps).sort((a, b) => b[1] - a[1]);
     // 20 nov 2026 (Mathieu : « beaucoup trop de choix pour rien ; mieux d'en donner un peu moins ») : la feuille ne repete plus les
     // filtres deja visibles en haut (Tout, Collection, Sur eBay, Achetees, Vendues) ni « A finir » (sa pastille apparait seule)
-    const VIS = ['collection', 'listee', 'achetees', 'vendue', 'afinir'];
+    const VIS = ['tous', 'collection', 'listee', 'achetees', 'vendue', 'afinir'];
     ouvrirFeuille(`<h3>${tt('Filtrer', 'Filter')}</h3><div class="menu-f">${filtresInv().filter(([k]) => !VIS.includes(k)).map(([k]) => `<button class="choix-f ${S.filtreInv === k ? 'on' : ''}" data-ff="${k}">${LIB_FILTRE(k)}${S.filtreInv === k ? ' ✓' : ''}</button>`).join('')}</div>
       ${sports.length > 1 ? `<div class="sous">${tt('Sport', 'Sport')}</div><div class="menu-f"><button class="choix-f ${S.sportInv ? '' : 'on'}" data-fs="">${tt('Tous les sports', 'All sports')}${S.sportInv ? '' : ' ✓'}</button>${sports.map(([k, n]) => `<button class="choix-f ${S.sportInv === k ? 'on' : ''}" data-fs="${k}">${nomSport(k)} · ${n}${S.sportInv === k ? ' ✓' : ''}</button>`).join('')}</div>` : ''}`);
     const fin = () => { fermerFeuille(); const z = $('.i-filtres'); if (z) { z.innerHTML = filtresBarreInv(); brancherFiltresInv(); } chargerInventaire(); };
@@ -19208,6 +19271,7 @@ async function vueInventaire(arg){
       <button class="rond acc" id="i-plus" aria-label="${esc(tt('Ajouter', 'Add'))}">${ICONES.plus}</button></div></div>
     <div class="recherche">${ICONES.loupe}<input id="i-q" placeholder="${esc(tt('Rechercher un joueur, un set…', 'Search a player, a set…'))}" value="${esc(S.rechInv)}"></div>
     <div class="chips i-filtres">${filtresBarreInv()}</div>
+    <div class="i-sous" id="i-sous" hidden></div>
     <div class="acc-tuiles i-tab" id="i-tab"></div></div>
     <div class="acc-reserve"><div id="i-b-res"><div id="i-coll"></div><div id="i-kpis"></div></div></div>
     ${''/* 15 nov 2026 (Mathieu : « My eBay purchases et Bought c'est la meme chose, pourquoi le doublon ») : plus de bandeau ici ;
@@ -19352,6 +19416,21 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
   const ok = $('#av-ok'); if (ok) ok.onclick = () => { vibrer(); fermerFeuille(); const t = document.querySelector(`#i-liste .tuile-inv[data-id="${CSS.escape(b.dataset.avd)}"]`); if (t) setTimeout(() => t.click(), 220); }; }, true);
 // 19 nov 2026 : une carte gradee (slab) : le cadrage garde l'etiquette ; jamais le fond flou du studio (il floutait l'etiquette)
 const estGradee = (c) => /^\s*(psa|bgs|sgc|cgc|tag|beckett|ksa)\b/i.test(String(c.grade || '')) || /\b(psa|bgs|sgc|cgc|ksa)\s*(?:gem\s*(?:mint|mt)?\s*)?\d+(?:\.\d)?\b/i.test(String(c.titre || ''));
+// 14 dec 2026 : l'etat d'une carte, un seul a la fois (pur). -> {cle, texte, ton}
+//   vendue · programmee (sur eBay a une date a venir) · ebay · gradage / encan (elle est partie) · collection · prete (a finir) · pas
+function etatCarte(c, maintenant){
+  const t0 = maintenant || Date.now(), env = typeof envoiDe === 'function' ? envoiDe(c) : null;
+  if (c.statut === 'Vendue') return {cle: 'vendue', texte: tt('Vendue', 'Sold') + (c.vendu_le ? ' · ' + dateCourte(c.vendu_le) : ''), ton: ''};
+  if (c.statut === 'Listée' && c.debut && Date.parse(c.debut) > t0) return {cle: 'programmee', texte: tt('Programmée · ', 'Scheduled · ') + dateEtat(c.debut), ton: 'or'};
+  if (c.statut === 'Listée') return {cle: 'ebay', texte: tt('Sur eBay', 'On eBay'), ton: 'acc'};
+  if (env) return {cle: env.type === 'gradation' ? 'gradage' : 'encan', ton: (envoiRetard(env) ? 'or' : 'acc'),
+    texte: env.type === 'gradation' ? (env.etape ? tt('À soumettre', 'To submit') : tt('Au gradage', 'At grading')) + ' · ' + env.compagnie : tt('En encan', 'At auction')};
+  if (c.emplacement === 'Collection') return {cle: 'collection', texte: tt('Collection', 'Collection'), ton: 'holo'};
+  if (c.a_finir) return {cle: 'prete', texte: tt('Prête à publier', 'Ready to list'), ton: 'vert'};
+  return {cle: 'pas', texte: tt('Pas sur eBay', 'Not listed'), ton: ''};
+}
+// « 18 déc. » (une date, pas une heure : l'heure est dans la fiche)
+const dateEtat = (v) => { const d = new Date(v); return isNaN(d) ? '' : d.toLocaleDateString(LOC(), {day: 'numeric', month: 'short'}); };
 function tuileInv(c){
   // 11 nov 2026 (Mathieu : « les memes slabs que dans les deals pour l'inventaire, la note en coin en haut a droite, le
   // titre ; l'info liee aux cartes de l'inventaire ») : l'etiquette porte le joueur, la carte, le score SlabIQ en coin et
@@ -19360,18 +19439,14 @@ function tuileInv(c){
   // « Trop cher ») reste a l'admin (licence eBay : pas de prix calcule pour le public sans l'accord ecrit d'eBay)
   // 20 nov 2026 : l'analyse de prix pour l'admin ET le Platine (les comps : comps())
   const vendue = c.statut === 'Vendue', adm = comps() && !!(S.forfait && (S.forfait.admin || S.forfait.comps)), r = !vendue && adm ? repere(c) : null;
-  const etat = vendue ? capsule(tt('Vendue', 'Sold') + (c.vendu_le ? ' · ' + dateCourte(c.vendu_le) : ''), 'petit')
-    : c.statut === 'Listée' && c.debut && Date.parse(c.debut) > Date.now() ? `<span class="capsule or petit">${icH()}${esc(dateProg(c.debut))}</span>`
-    : c.statut === 'Listée' ? capsule(tt('Sur eBay', 'On eBay'), 'acc petit')
-    : envoiDe(c) ? capsule(envoiDe(c).type === 'gradation' ? (envoiDe(c).etape ? tt('À soumettre', 'To submit') : tt('Au gradage', 'At grading')) + ' · ' + envoiDe(c).compagnie : tt('En encan', 'At auction'), (envoiRetard(envoiDe(c)) ? 'or' : 'acc') + ' petit')
-    : c.a_finir ? capsule(tt('Prête à publier', 'Ready to list'), 'vert petit')
+  const e_ = etatCarte(c), etat = `<span class="capsule ${e_.ton} petit">${esc(e_.texte)}</span>`;
+  // le conseil (jamais a la place de l'etat) : une seule pastille, en bas de la photo
+  const conseil = vendue || e_.cle !== 'pas' ? ''
     : c.vendre_tot ? capsule(tt('Vends tôt', 'Sell early'), 'rouge petit')
-    // 22 nov 2026 (Mathieu : « une petite pastille verte : Sell ; quand tu cliques, ca te montre le graphique ») : son joueur est
-    // dans « À vendre » (marché à un sommet) et la carte n'est pas sur eBay
+    // 22 nov 2026 (Mathieu : « une petite pastille verte : Sell ; quand tu cliques, ca te montre le graphique »)
     : c.a_vendre ? `<span class="capsule vert petit inv-av" data-avd="${esc(String(c.id))}" role="button" aria-label="${esc(tt('Vends : voir le graphique', 'Sell: see the chart'))}">${tt('Vends', 'Sell')}</span>`
     : c.garder_bas ? capsule(tt('Garde-la', 'Hold it'), 'vert petit')        // 20 nov 2026 : joueur au marche bas (remonte d'habitude)
-    : c.a_afficher ? capsule(tt('À mettre sur eBay', 'List on eBay'), 'or petit')
-    : capsule(c.emplacement || tt('En stock', 'In stock'), 'petit');
+    : '';
   const nom = c.joueur || c.joueur_n || titreCourt(c.titre) || tt('Article', 'Item');
   const det = [c.annee, c.set_nom, c.parallele, c.tirage ? '/' + c.tirage : '', c.grade].filter(Boolean).join(' ') || titreCourt(c.titre) || '';
   const k3 = (lib, val, cl) => `<span class="sd-k ${cl || ''}"><small>${lib}</small><b>${val}</b></span>`;
@@ -19388,7 +19463,7 @@ function tuileInv(c){
         <span class="isl-sc ${sc != null ? couleurScore(sc) : 'vide'}" data-isc="${c.id}" ${sc != null ? `data-iq="${c.id}" role="button" aria-label="Score SlabIQ ${lettre(sc)}"` : ''}><b>${sc != null ? lettre(sc) : '–'}</b><small>SlabIQ</small></span></div>
       <span class="sd-3">${k3(vendue ? tt('Vendue', 'Sold') : tt('Prix', 'Price'), prix ? argentCourt(prix) : '—', r ? (r.cl === 'vert' ? 'g' : r.cl === 'rouge' ? 'rg' : '') : '')}${k3(tt('Payé', 'Paid'), cout != null ? argentCourt(cout) : '—')}${k3('Profit', g != null ? (g >= 0 ? '+' : '−') + argentCourt(Math.abs(g)) : '—', g != null ? (g >= 0 ? 'g' : 'rg') : '')}</span></div>
       <div class="sd-ph">${SVG_CARTE}${photoOk(c.photo) ? `<img src="${esc(photoNet(c.photo, 400))}" alt="" loading="lazy" decoding="async" data-oe="rm"${estGradee(c) ? ' data-slab="1"' : ''}>` : ''}
-        <span class="isl-et">${etat}</span>${r ? `<span class="isl-mk inv-mk ${r.cl}">${esc(r.court)}</span>` : ''}${c.ag && !vendue ? `<span class="isl-ag">${agBadge(c.ag)}</span>` : ''}</div></div>
+        <span class="isl-et">${etat}</span>${r ? `<span class="isl-mk inv-mk ${r.cl}">${esc(r.court)}</span>` : ''}${c.ag && !vendue ? `<span class="isl-ag">${agBadge(c.ag)}</span>` : ''}${conseil ? `<span class="isl-cs">${conseil}</span>` : ''}</div></div>
   </button>`;
 }
 // 1er nov 2026 (Mathieu : « dans la vue collection, chaque carte comme dans un slab : la photo, le score du slab = celui
@@ -19567,10 +19642,72 @@ async function estimerManquantes(l){
 }
 // 11 nov 2026 (Mathieu : « desfois ca lag quand je switch de A finir a Tout ou a Collection ») : ces 3 vues sont tirees de
 // la MEME liste (les cartes pas vendues), filtree dans le telephone : un seul appel, et le changement de vue est instantane
-const VUES_LOCALES = {tous: () => true, collection: (c) => c.emplacement === 'Collection', afinir: (c) => !!c.a_finir};
+// 14 dec 2026 : « Pas sur eBay » et « Sur eBay » aussi (avant : « Achetees » avait sa propre vue, batie sur les achats eBay ; une
+// carte programmee y restait a cote de sa fiche « Sur eBay »)
+const pasSurEbay = (c) => c.statut !== 'Listée' && c.statut !== 'Vendue' && !c.item_number && c.emplacement !== 'Collection';
+const VUES_LOCALES = {tous: () => true, achetees: pasSurEbay, listee: (c) => c.statut === 'Listée', collection: (c) => c.emplacement === 'Collection', afinir: (c) => !!c.a_finir};
+// 14 dec 2026 (Mathieu, 13 dec : « j'ai switche de page et on dirait que ca a cancelle l'envoi a eBay pour certaines ») : une serie
+// part vers eBay en arriere-plan, au serveur. L'inventaire, lui, sortait de la memoire des lectures (10 min) : des cartes deja
+// programmees y restaient « pas sur eBay ». Tant qu'une serie est en route : jamais la memoire, et la liste se refait a chaque
+// carte qui part.
+function serieSuivreInv(){
+  if (!S.serieVive || Date.now() - S.serieVive > 45 * 60000) { S.serieVive = 0; return; }
+  MEMO.clear(); GARDE_SAUTER.t = Date.now();
+  if (S.serieSuivi) return;
+  S.serieSuivi = true;
+  (async () => { let vu = -1;
+    try { for (;;) {
+      if (!(location.hash || '').startsWith('#inventaire')) break;
+      const e = await API.serie_etat().catch(() => null);
+      if (!e || !e.plan) { if (e) S.serieVive = 0; break; }
+      const n = e.plan.filter(x => x.item_id).length + (e.erreurs || []).length;
+      if (n !== vu) { const prem = vu < 0; vu = n; MEMO.clear(); GARDE_SAUTER.t = Date.now(); if (!prem) await chargerInventaire(); }
+      if (!e.en_cours) { S.serieVive = 0; break; }
+      await new Promise(r_ => setTimeout(r_, 4000));
+    } } finally { S.serieSuivi = false; }
+  })();
+}
+// 14 dec 2026 : une carte physique = une fiche (voir achats_rapprocher au serveur). Au plus une passe par minute. Quelque chose
+// a ete relie : la liste se refait. Une paire pas assez sure : un bandeau, et la personne tranche une fois.
+async function rapprocherInv(){
+  if (S.rapLe && Date.now() - S.rapLe < 60000) { bandeauDoublons(); return; }
+  S.rapLe = Date.now();
+  const r = await API.achats_rapprocher().catch(() => null);
+  if (!r || !r.ok) return;
+  S.dblAVoir = r.a_voir || [];
+  if (r.changes) { MEMO.clear(); GARDE_SAUTER.t = Date.now(); if ((location.hash || '').startsWith('#inventaire')) { await chargerInventaire(); return; } }
+  bandeauDoublons();
+}
+function bandeauDoublons(){
+  const z = $('#i-liste'), l = S.dblAVoir || []; if (!z) return;
+  const v = $('#i-dbl'); if (v) v.remove();
+  if (!l.length || !MES_CARTES.includes(S.filtreInv || 'tous') || S.filtreInv === 'collection' || S.selInv) return;
+  z.insertAdjacentHTML('afterbegin', `<button class="inv-dbl" id="i-dbl"><span><b>${l.length > 1 ? tt(`${l.length} cartes sont peut-être ici en double`, `${l.length} cards may be here twice`) : tt('Une carte est peut-être ici en double', 'One card may be here twice')}</b>
+    <small>${tt('Un achat eBay et une carte que tu as photographiée.', 'An eBay purchase and a card you photographed.')}</small></span><i>${tt('Vérifier', 'Check')} ›</i></button>`);
+  $('#i-dbl').onclick = () => { vibrer(); feuilleDoublon(); };
+}
+function feuilleDoublon(){
+  const l = S.dblAVoir || [], p = l[0]; if (!p) { fermerFeuille(); return; }
+  const im = (x) => `<span class="dbl-ph">${SVG_CARTE}${photoOk(x.photo) ? `<img src="${esc(photoNet(x.photo, 400))}" alt="" data-oe="rm">` : ''}</span>`;
+  const cote = (x, lib, sous) => `<div class="dbl-c">${im(x)}<small>${lib}</small><b>${esc(titreCourt(x.titre))}</b><span>${sous}</span></div>`;
+  ouvrirFeuille(`<h3>${tt('Est-ce la même carte ?', 'Is this the same card?')}</h3>
+    <div class="dbl-2">${cote(p.copie, tt('Ton achat eBay', 'Your eBay purchase'), [p.copie.achete_le ? dateCourte(p.copie.achete_le) : '', p.copie.cout != null ? tt('payée ', 'paid ') + argentCourt(p.copie.cout) : ''].filter(Boolean).join(' · '))}
+      ${cote(p.carte, tt('Ta carte', 'Your card'), p.carte.sur_ebay ? (p.carte.debut && Date.parse(p.carte.debut) > Date.now() ? tt('Programmée · ', 'Scheduled · ') + dateEtat(p.carte.debut) : tt('Sur eBay', 'On eBay')) : tt('Pas sur eBay', 'Not listed'))}</div>
+    <p class="sous" style="margin:12px 0 14px">${tt('Si oui, on garde ta carte avec le prix payé à l’achat, et la copie de l’achat part de ta liste. Rien d’autre ne change.', 'If so, we keep your card with the price you paid, and the purchase copy leaves your list. Nothing else changes.')}</p>
+    <button class="btn" id="dbl-oui">${tt('Oui, la même carte', 'Yes, the same card')}</button>
+    <button class="btn ghost" id="dbl-non" style="margin-top:8px">${tt('Non, deux cartes différentes', 'No, two different cards')}</button>
+    ${l.length > 1 ? `<div class="sous" style="text-align:center; margin-top:10px">${tt(`Encore ${l.length - 1} à vérifier`, `${l.length - 1} more to check`)}</div>` : ''}`);
+  const regler = async (meme) => { vibrer();
+    const r = await essai(API.doublon_regler(p.copie.id, p.carte.id, meme), meme ? tt('C’est réglé : une seule carte', 'Done: one card') : null);
+    if (!r) return;
+    S.dblAVoir = l.slice(1); MEMO.clear(); GARDE_SAUTER.t = Date.now();
+    if (S.dblAVoir.length) feuilleDoublon(); else fermerFeuille();
+    chargerInventaire(); };
+  $('#dbl-oui').onclick = () => regler(true); $('#dbl-non').onclick = () => regler(false);
+}
 async function chargerInventaire(){
-  if (S.filtreInv === 'achetees') return vueAchetees();
-  const loc = VUES_LOCALES[S.filtreInv || 'achetees'];
+  serieSuivreInv();
+  const loc = VUES_LOCALES[S.filtreInv || 'tous'];
   const f = loc ? {dispo: 1, q: S.rechInv} : Object.assign({}, (FILTRES_INV.find(x => x[0] === S.filtreInv) || FILTRES_INV[0])[2], {q:S.rechInv});
   const seq = S.invSeq = (S.invSeq || 0) + 1;                 // deux changements rapides : seule la derniere vue s'affiche
   let tout;
@@ -19587,6 +19724,7 @@ async function chargerInventaire(){
   const parSport = {}; tout.forEach(c => { const k = c.sport || sportPrincipal(); parSport[k] = (parSport[k] || 0) + 1; });
   if (S.sportInv && !parSport[S.sportInv]) S.sportInv = null;
   let l = S.sportInv ? tout.filter(c => (c.sport || sportPrincipal()) === S.sportInv) : tout;
+  if (MES_CARTES.includes(S.filtreInv || 'tous') && S.filtreInv !== 'collection') l = trierInv(l, S.triInv || '', S.invScores);
   S.invTous = l; try { majTuileAjuster(); } catch (e) {}
   if (S.dortIds) l = l.filter(c => S.dortIds.includes(c.id));          // 31 oct 2026 : les tuiles Populaires / À liquider / Dorment
   if (S.dortIds) { const o = new Map(S.dortIds.map((id, i) => [id, i])); l = l.slice().sort((a, b) => o.get(a.id) - o.get(b.id)); }
@@ -19668,6 +19806,7 @@ async function chargerInventaire(){
   if (S.selInv) { S.selInv = new Set([...S.selInv].filter(id => l.some(c => c.id === id))); $$('#i-liste .tuile-inv').forEach(r => r.classList.toggle('choisie', S.selInv.has(+r.dataset.id))); }
   const bs = $('#i-sel'); if (bs) bs.onclick = () => { vibrer(); S.selInv = S.selInv ? null : new Set(); S.selBut = null; chargerInventaire(); };
   barreSelInv();
+  if (MES_CARTES.includes(S.filtreInv || 'tous') && S.filtreInv !== 'collection') rapprocherInv();
   estimerManquantes(l);
   poserScoresInv();
   $$('#i-liste [data-pro]').forEach(b => b.onclick = (e) => { e.stopPropagation(); feuillePro(b.dataset.pro); });
@@ -23223,19 +23362,21 @@ async function vueCEO(){
       </div>
       <div class="ceo-home"><div class="ceo-home-g">
         <div class="ceo-c ceo-todo"><div class="ceo-c-t">${tt('À faire', 'To do')}${todo.length ? ` <em class="ceo-nb ${todo.some(o => o.p < 2000) ? 'rouge' : 'acc'}">${todo.length}</em>` : ''}${todoC.length ? `<button class="ceo-tadd ceo-qui ${quiC ? 'on' : ''}" data-qui>${quiC ? tt('À moi', 'Mine') + ' · ' + todo.length : 'Claude · ' + todoC.length}</button>` : ''}<button class="ceo-tadd" data-tadd ${todoC.length ? 'style="margin-left:6px"' : ''} aria-label="${esc(tt('Ajouter une tâche', 'Add a task'))}">+ ${tt('Tâche', 'Task')}</button></div>
-          ${todoVu.length ? `<div class="ceo-al">${todoVu.map((o, n) => ligneTodo(o, n)).join('')}</div>`
+          ${todoVu.length ? `<div class="ceo-al${S.ceoTodoTout ? ' tout' : ''}">${todoVu.map((o, n) => ligneTodo(o, n)).join('')}</div>${todoVu.length > 4 ? `<button class="ceo-plus" data-todo-plus>${S.ceoTodoTout ? tt('Voir moins', 'Show less') : tt(`Voir les ${todoVu.length}`, `Show all ${todoVu.length}`)}</button>` : ''}`
             : `<div class="ceo-vide">${tt('Rien à faire aujourd’hui. Tout roule.', 'Nothing to do today. All good.')}</div>`}</div>
         </div>
         <div class="ceo-home-d">
-          <div class="ceo-c"><div class="ceo-c-t">${tt('Ce mois-ci', 'This month')}</div>
+          <div class="ceo-c ceo-pli" data-pli><div class="ceo-c-t">${tt('Ce mois-ci', 'This month')}<span class="ceo-pli-r ${rv.net_mois >= 0 ? 'vert' : 'rouge'}">${ceoCAD(rv.net_mois)}</span></div>
             <div class="ceo-lg"><span>${tt('Revenu', 'Revenue')}</span><b class="vert">${ceoCAD(rv.mrr)}</b></div><div class="ceo-lg"><span>${tt('Coûts', 'Costs')}<small>${tt('fixes', 'fixed')} ${ceoCAD(c.fixe_mois)} · ${tt('variables', 'variable')} ${ceoCAD(c.variable_mois)}</small></span><b>${ceoCAD(c.total_mois)}</b></div>
             <div class="ceo-lg tot"><span>${tt('Net', 'Net')}</span><b class="${rv.net_mois >= 0 ? 'vert' : 'rouge'}">${ceoCAD(rv.net_mois)}</b></div></div>
-          <div class="ceo-c"><div class="ceo-c-t">${tt('Prochaines échéances', 'Next deadlines')}</div>
+          <div class="ceo-c ceo-pli" data-pli><div class="ceo-c-t">${tt('Prochaines échéances', 'Next deadlines')}${(() => { const o = (r.obligations || []).filter(o => o.prochaine && o.jours != null && !(o.fait_le && o.fait_le >= o.prochaine)).sort((x, y) => x.jours - y.jours)[0];
+              return o ? `<span class="ceo-pli-r ${o.jours <= 7 ? 'rouge' : o.jours <= 30 ? 'or' : ''}">${ceoDate(o.prochaine)}</span>` : ''; })()}</div>
             ${(r.obligations || []).filter(o => o.prochaine && o.jours != null && !(o.fait_le && o.fait_le >= o.prochaine)).sort((x, y) => x.jours - y.jours).slice(0, 3).map(o => `<button class="ceo-lg ceo-ech" data-va="obligations"><span>${(T.obl[o.cle] || [o.cle])[0]}</span><b class="${o.jours <= 7 ? 'rouge' : o.jours <= 30 ? 'or' : ''}">${ceoDate(o.prochaine)}</b></button>`).join('') || `<div class="pale">${tt('Aucune échéance datée', 'No dated deadline')}</div>`}</div>
-          <div class="ceo-home-b2">          <button class="ceo-c ceo-mini" data-va="quotas"><div class="ceo-c-t">${tt('Crédits', 'Credits')} <b>›</b></div>
+          <div class="ceo-home-b2">          <button class="ceo-c ceo-mini ceo-pli" data-va="quotas"><div class="ceo-c-t">${tt('Crédits', 'Credits')}${(() => { const q = [...(r.quotas || [])].filter(q => q.limite).sort((x, y) => y.utilises / y.limite - x.utilises / x.limite)[0]; if (!q) return '';
+              const pct = Math.min(100, Math.round(100 * q.utilises / q.limite)); return `<span class="ceo-pli-r ${pct > 80 ? 'rouge' : pct > 50 ? 'or' : ''}">${q.nom === 'ia_photos' ? tt('IA photos', 'AI photos') : esc(q.nom)} ${pct}${S.langue === 'en' ? '%' : ' %'}</span>`; })()} <b>›</b></div>
             ${[...(r.quotas || [])].filter(q => q.limite).sort((x, y) => y.utilises / y.limite - x.utilises / x.limite).slice(0, 3).map(q => { const pct = Math.min(100, Math.round(100 * q.utilises / q.limite));
               return `<div class="ceo-q"><div class="ceo-q-t"><b>${q.nom === 'ia_photos' ? tt('IA photos', 'AI photos') : esc(q.nom)}</b><span>${pct}${S.langue === 'en' ? '%' : ' %'}</span></div><div class="ceo-q-b"><i class="${pct > 80 ? 'rouge' : pct > 50 ? 'or' : ''}" style="width:${pct}%"></i></div></div>`; }).join('') || `<div class="pale">${tt('Aucun quota', 'No quotas')}</div>`}</button>
-          <button class="ceo-c ceo-mini" data-va="demandes"><div class="ceo-c-t">${tt('Demandes', 'Requests')}${dm.nouvelles ? ` <em class="ceo-nb or">${dm.nouvelles}</em>` : ''} <b>›</b></div>
+          <button class="ceo-c ceo-mini ceo-pli" data-va="demandes"><div class="ceo-c-t">${tt('Demandes', 'Requests')}${dm.nouvelles ? ` <em class="ceo-nb or">${dm.nouvelles}</em>` : ''}<span class="ceo-pli-r ${er.h24 ? 'rouge' : ''}">${er.h24 ? ceoNb(er.h24) + ' ' + tt('erreurs 24 h', 'errors 24 h') : tt('aucune erreur', 'no errors')}</span> <b>›</b></div>
             ${(dm.liste || []).slice(0, 2).map(x => `<div class="ceo-dm2"><span class="ceo-p ${x.categorie === 'bug' || x.type === 'probleme' ? 'rouge' : 'acc'}">${NOMS_CAT_D[x.categorie] || NOMS_CAT_D[x.type] || '—'}</span><span>${esc(x.resume)}</span></div>`).join('') || `<div class="pale">${tt('Aucune demande ouverte', 'No open requests')}</div>`}
             <div class="ceo-dm2 err"><span class="ceo-p ${er.h24 ? 'rouge' : 'vert'}">${tt('Erreurs 24 h', 'Errors 24 h')}</span><span>${ceoNb(er.h24 || 0)} · ${tt(`${er.j7 || 0} sur 7 jours`, `${er.j7 || 0} over 7 days`)}</span></div></button></div>
         </div></div>
@@ -23347,7 +23488,8 @@ async function vueCEO(){
   V().innerHTML = html;
   // 20 nov 2026 (Mathieu : « jamais de scroll bar, tout toujours fit sur une page ») : « A faire » montre ce qui tient dans
   // la hauteur, puis des pages (‹ 1/3 ›) au lieu d'une barre de defilement
-  { const al = $('.ceo-todo .ceo-al'); if (al && window.ResizeObserver) { let pg = 0;
+  // 14 dec 2026 : sur un cell, pas de pages : 4 lignes, puis « Voir les 21 » (le reste de la page suit tout de suite)
+  { const al = $('.ceo-todo .ceo-al'); if (al && window.ResizeObserver && window.innerWidth >= 700) { let pg = 0;
     const pager = document.createElement('div'); pager.className = 'ceo-pg'; al.after(pager);
     const fit = () => { const L = [...al.children]; if (!al.clientHeight) return; L.forEach(x => x.hidden = false);
       const h = al.clientHeight, gap = parseFloat(getComputedStyle(al).rowGap) || 0, hl = (L[0] && L[0].offsetHeight) || 40;
@@ -23428,6 +23570,11 @@ async function vueCEO(){
   $$('[data-tfl]').forEach(b => b.onclick = () => { vibrer(); S.ceoTf = b.dataset.tfl; $$('[data-tfl]').forEach(x => x.classList.toggle('on', x === b)); peindreTaches(); });
   $$('[data-tadd]').forEach(b => b.onclick = () => { vibrer(); popTache(null, PJ, recharger); });
   $$('[data-qui]').forEach(b => b.onclick = () => { vibrer(); S.ceoQui = S.ceoQui === 'claude' ? 'moi' : 'claude'; recharger(); });
+  // 14 dec 2026 (Mathieu, capture du cell : « beaucoup trop lourd sur un cell, la section admin ») : sur un cell, « A faire » montre
+  // 4 lignes (le reste derriere « Tout voir ») et les 4 blocs du bas tiennent sur une ligne chacun, le detail au toucher
+  $$('[data-todo-plus]').forEach(b => b.onclick = () => { vibrer(); S.ceoTodoTout = !S.ceoTodoTout; const al = b.previousElementSibling; if (al) al.classList.toggle('tout', S.ceoTodoTout);
+    b.textContent = S.ceoTodoTout ? tt('Voir moins', 'Show less') : tt(`Voir les ${al ? al.children.length : ''}`, `Show all ${al ? al.children.length : ''}`); });
+  $$('[data-pli] > .ceo-c-t').forEach(t => t.onclick = () => { if (window.innerWidth >= 700) return; vibrer(); t.parentElement.classList.toggle('ouvert'); });
   $$('[data-fini]').forEach(b => b.onclick = () => { vibrer(); popFinies(); });
   $$('[data-cn]').forEach(b => b.onclick = (e) => { e.preventDefault(); vibrer(); aller(b.dataset.cn); });
   $$('[data-va]').forEach(b => b.onclick = () => { vibrer(); aller(b.dataset.va); });

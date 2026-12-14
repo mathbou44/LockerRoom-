@@ -71,6 +71,7 @@ REGLAGES_DEFAUT = {
     "depart_cache": False,
     "auto_coll_corrige": False,
     "fusion_coll_reparee": False,                               # 30 nov 2026 : Collection remise apres une fusion (une fois)
+    "doublons_non": [],                                         # 14 dec 2026 : paires « achat / carte » que la personne a dites DIFFERENTES (plus redemandees)
     "non_cartes_retires": False,                                # 20 nov 2026 : les objets (cadres, photos...) sortis une fois                                 # 20 nov 2026 : copies d'achats remises une fois dans « Achetees »                                      # 20 nov 2026 : « Pour bien partir » ferme par la personne
     "prix_auto": {},                                            # 27 oct 2026 : mode Auto des prix eBay (voir prix_auto_regler)
     "port_auto": {},                                            # 24 nov 2026 : {"seuil": 30, "montant": 3} : l'envoi paye des petites ventes eBay ; vide = eteint
@@ -11633,6 +11634,125 @@ class Api:
         if copie:
             self.carte_supprimer(copie)
         return {"ok": True, "cout": a[0]}
+
+    # 14 dec 2026 (Mathieu : « pourquoi les cartes que j'ai programmees sur eBay sont encore dans mon inventaire ? […] il faut que
+    # ce soit parfait ») : « Mes cartes » montre chaque carte UNE fois. Un achat eBay importe devient une fiche (« achat eBay ») ;
+    # la meme carte photographiee puis mise en vente en fait une 2e. achats_rapprocher les ramene a une : les achats deviennent
+    # des cartes, ceux dont la carte existe deja s'y relient tout seuls (regles prudentes de lier_achats_auto : meme joueur, meme
+    # carte, cout compatible, UNE seule carte possible), et les paires pas assez sures sont rendues pour que la personne tranche,
+    # une fois (doublon_regler). Jamais de fusion devinee : une carte ne disparait pas sur un doute.
+    _RAPPROCHER_LE = {}
+
+    def achats_rapprocher(self):
+        import comptes
+        k = (comptes.courant() if comptes.MULTI else None) or "_solo"
+        n = 0
+
+        def empreinte():                                               # ce qui change quand une carte s'ajoute, se relie ou part
+            with _verrou:
+                c = self._db()
+                try:
+                    self._achats_table(c)
+                    return (c.execute("SELECT COUNT(*), COALESCE(SUM(id), 0) FROM cartes").fetchone(),
+                            c.execute("SELECT COUNT(*), COALESCE(SUM(carte_id), 0) FROM achats_ebay WHERE carte_id IS NOT NULL").fetchone())
+                finally:
+                    c.close()
+        if time.time() - Api._RAPPROCHER_LE.get(k, 0) >= 60:          # au plus une passe par minute et par compte
+            Api._RAPPROCHER_LE[k] = time.time()
+            if len(Api._RAPPROCHER_LE) > 5000:
+                Api._RAPPROCHER_LE.clear()
+            avant = empreinte()
+            for f in (self.achats_ajouter_auto, self._lier_achats_libres, self.achats_fusionner_doublons):
+                try:
+                    f()
+                except Exception as e:
+                    print("Achats rapproches (" + f.__name__ + ") : " + repr(e)[:160], flush=True)
+            n = int(empreinte() != avant)
+        try:
+            a_voir = self._doublons_a_voir()
+        except Exception as e:
+            print("Doublons a voir : " + repr(e)[:160], flush=True)
+            a_voir = []
+        return {"ok": True, "changes": n, "a_voir": a_voir}
+
+    def _doublons_a_voir(self):
+        """Les copies « achat eBay » (en stock, pas sur eBay) dont une AUTRE carte semble etre la meme (meme joueur, pas d'annee ni
+        de detail qui se contredit, titre proche) sans que ce soit assez sur pour la fusionner seule. -> [{copie, carte}] (5 au plus)"""
+        import difflib
+        non = {str(x) for x in (self.reglages_lire().get("doublons_non") or [])}
+        with _verrou:
+            c = self._db()
+            try:
+                self._achats_table(c)
+                cols = {r[1] for r in c.execute("PRAGMA table_info(cartes)")}
+                copies = _dicts(c.execute("SELECT k.id, k.titre, k.joueur, k.cout, k.photo, a.date FROM cartes k JOIN achats_ebay a ON a.carte_id = k.id "
+                                          "WHERE k.source = 'achat eBay' AND k.statut = 'En stock' AND COALESCE(k.item_number, '') = '' "
+                                          "AND COALESCE(k.emplacement, '') <> 'Collection' ORDER BY k.id DESC LIMIT 400"))
+                if not copies:
+                    return []
+                autres = _dicts(c.execute("SELECT id, titre, joueur, cout, photo, statut, item_number" + (", debut" if "debut" in cols else "") +
+                                          " FROM cartes WHERE COALESCE(source, '') <> 'achat eBay' AND statut IN ('En stock', 'Listée') "
+                                          "AND COALESCE(titre, '') <> '' AND id NOT IN (SELECT carte_id FROM achats_ebay WHERE carte_id IS NOT NULL)"))
+            finally:
+                c.close()
+        idx = {}
+        for k in autres:
+            j = cartes_match.norm(k.get("joueur") or (cartes_match.cible_titre(k["titre"]).get("joueur") or ""))
+            if j:
+                idx.setdefault(j.split()[-1], []).append(k)
+        out, prises = [], set()
+        for a in copies:
+            cib = cartes_match.cible_titre(a["titre"] or "")
+            j = cartes_match.norm(a.get("joueur") or cib.get("joueur") or "")
+            if not j:
+                continue
+            meil, sc_m = None, 0.0
+            for k in idx.get(j.split()[-1], []):
+                if k["id"] in prises or f"{a['id']}:{k['id']}" in non:
+                    continue
+                ck = cartes_match.cible_titre(k["titre"])
+                if cib.get("annee") and ck.get("annee") and cib["annee"] != ck["annee"]:
+                    continue
+                sc = difflib.SequenceMatcher(None, cartes_match.norm(a["titre"]), cartes_match.norm(k["titre"])).ratio()
+                if not cartes_match.raisons_refus(cib, k["titre"]):
+                    sc += 0.3
+                if sc > sc_m:
+                    meil, sc_m = k, sc
+            if not meil or sc_m < 0.42:
+                continue
+            prises.add(meil["id"])
+            ph = lambda v: v if str(v or "").startswith(("http", "/mes-photos/")) else None
+            out.append({"copie": {"id": a["id"], "titre": a["titre"], "photo": ph(a.get("photo")), "cout": a.get("cout"), "achete_le": str(a.get("date") or "")[:10] or None},
+                        "carte": {"id": meil["id"], "titre": meil["titre"], "photo": ph(meil.get("photo")), "cout": meil.get("cout"),
+                                  "sur_ebay": meil["statut"] == "Listée" or bool(meil.get("item_number")), "debut": meil.get("debut")}})
+            if len(out) >= 5:
+                break
+        return out
+
+    def doublon_regler(self, copie_id, carte_id, meme):
+        """La personne tranche : la MEME carte -> l'achat passe a sa carte (qui prend le vrai prix paye) et la copie part ;
+        deux cartes differentes -> on ne redemande plus pour cette paire."""
+        copie_id, carte_id = int(copie_id or 0), int(carte_id or 0)
+        if not copie_id or not carte_id or copie_id == carte_id:
+            return {"ok": False, "erreur": "Paire invalide"}
+        if not meme:
+            non = [str(x) for x in (self.reglages_lire().get("doublons_non") or [])]
+            cle = f"{copie_id}:{carte_id}"
+            if cle not in non:
+                self.reglages_sauver({"doublons_non": (non + [cle])[-500:]})
+            return {"ok": True, "meme": False}
+        with _verrou:
+            c = self._db()
+            try:
+                self._achats_table(c)
+                a = c.execute("SELECT a.item_id, a.n FROM achats_ebay a JOIN cartes k ON k.id = a.carte_id WHERE a.carte_id=? AND k.source='achat eBay' "
+                              "AND k.statut='En stock' AND COALESCE(k.item_number,'')=''", (copie_id,)).fetchone()
+            finally:
+                c.close()
+        if not a:
+            return {"ok": False, "erreur": "Cette carte n'est plus une copie d'achat"}
+        r = self.achat_relier(carte_id, a[0], a[1] or 0)
+        return {**r, "meme": True} if isinstance(r, dict) else {"ok": False}
 
     def achat_delier(self, carte_id):
         with _verrou:
