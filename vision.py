@@ -198,6 +198,8 @@ def _limite_compte():
         return None
     import forfaits                       # 24 oct 2026 - l'essai Pro (14 jours) compte comme Pro
     f = forfaits.etat()
+    if f.get("admin_compte"):             # 13 dec 2026 : l'admin n'a pas de quota (le plafond du serveur, lui, reste)
+        return None
     if not f.get("pro"):
         return QUOTA_GRATUIT
     return QUOTA_ESSAI if f.get("essai") else QUOTA_PRO
@@ -559,6 +561,7 @@ def _identifier_appel(images, cle_cache, rapide=False):
 # photos en petit : pour chacune, devant / dos / autre et le numero de la carte a laquelle elle appartient. Le lot se monte
 # ensuite par carte, plus par position. Une lecture de tri ne compte pas dans les photos du mois (juste dans le plafond).
 MAX_TRI = 100
+TRI_JETONS_BASE, TRI_JETONS_PHOTO = 600, 90      # 13 dec 2026 : voir trier()
 OUTIL_TRI = {
     "name": "tri",
     "description": "Pour chaque photo du lot : devant, dos ou autre, et la carte a laquelle elle appartient.",
@@ -606,10 +609,18 @@ def trier(photos):
         contenu.append({"type": "text", "text": f"Photo {i + 1} :"})
         contenu.append({"type": "image", "source": {"type": "base64", "media_type": typ, "data": base64.b64encode(b).decode()}})
     contenu.append({"type": "text", "text": f"Trie ces {len(photos)} photos."})
-    r = _appeler({"model": MODELE, "max_tokens": 200 + 40 * len(photos), "system": SYSTEME_TRI, "tools": [OUTIL_TRI],
+    # 13 dec 2026 (Mathieu : 56 photos, le tri est revenu vide deux fois de suite, 17 s chacune) : la reponse avait droit a
+    # 40 mots-jetons par photo ; une ligne {"i", "cote", "carte", "joueur"} en prend plutot 40 a 45, donc un gros lot etait
+    # coupe avant la fin et toute la reponse etait perdue. 90 par photo, et le journal dit ce qui est revenu.
+    t0 = time.time()
+    r = _appeler({"model": MODELE, "max_tokens": TRI_JETONS_BASE + TRI_JETONS_PHOTO * len(photos), "system": SYSTEME_TRI, "tools": [OUTIL_TRI],
                   "tool_choice": {"type": "tool", "name": "tri"}, "messages": [{"role": "user", "content": contenu}]}, timeout=120)
     _noter_serveur(r.get("usage") or {})
     fiche = next((b.get("input") for b in r.get("content") or [] if b.get("type") == "tool_use"), None) or {}
+    n_recu = len(fiche.get("photos") or []) if isinstance(fiche.get("photos"), list) else 0
+    if n_recu != len(photos) or r.get("stop_reason") == "max_tokens":
+        print(f"Tri du lot : {n_recu} photos classees sur {len(photos)} (arret : {r.get('stop_reason')}, "
+              f"{(r.get('usage') or {}).get('output_tokens')} jetons, {time.time() - t0:.1f} s)", flush=True)
     out, vus = [], set()
     for x in fiche.get("photos") or []:
         try:

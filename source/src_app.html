@@ -148,6 +148,10 @@ details.reglage summary::-webkit-details-marker{display:none}
 .barre{height:6px; border-radius:3px; background:var(--carte2); overflow:hidden}
 .barre i{display:block; height:100%; border-radius:3px; background:var(--acc)}
 .barre i.vert{background:var(--vert)}
+.barre.va i{width:38% !important; animation:barre-va 1.25s ease-in-out infinite}
+@keyframes barre-va{0%{transform:translateX(-105%)}100%{transform:translateX(270%)}}
+@media (prefers-reduced-motion:reduce){ .barre.va i{animation:none; width:100% !important; opacity:.55} }
+.lot-reste{margin-top:-6px}
 .vide{text-align:center; color:var(--doux); padding:34px 10px; font-size:15px; line-height:1.5; display:flex; flex-direction:column; align-items:center; gap:12px}
 .vide-act{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px} .vide-act .btn{width:auto; padding:0 18px}
 .charge{display:flex; justify-content:center; padding:40px}
@@ -415,6 +419,18 @@ details.reglage summary::-webkit-details-marker{display:none}
 .pg-p2 > span{position:absolute; left:11px; top:11px; font:700 17px var(--f-cond); color:var(--doux); pointer-events:none}
 .pg-p2 input{width:92px !important; height:44px; padding:0 10px 0 24px !important; border-radius:14px; text-align:right; font:700 20px var(--f-cond)}
 .pg-p2 .pg-sug{text-align:center !important; max-width:92px; line-height:1.2}
+.pg-tuiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(42px, 1fr)); gap:8px; margin:16px 0 8px; width:100%; align-self:stretch}
+.pg-tu{aspect-ratio:5/7; border-radius:8px; border:1px solid var(--ligne); background:var(--carte2); display:grid; place-items:center; font:700 15px var(--f-cond); color:var(--doux)}
+.pg-tu.encours{border-color:var(--acc); animation:pg-tu 1.1s ease-in-out infinite}
+.pg-tu.ok{background:rgba(120,200,150,.16); border-color:var(--vert); color:var(--vert)}
+.pg-tu.ok svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
+.pg-tu.ko{border-color:#F0BE5A; color:#F0BE5A; background:rgba(240,190,90,.10)}
+@keyframes pg-tu{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){ .pg-tu.encours{animation:none} }
+.gros-ok.partiel{background:rgba(240,190,90,.14); color:#F0BE5A}
+.pg-raisons{text-align:left} .pg-raisons > div + div{margin-top:10px} .pg-raisons small{opacity:.8}
+.pg-paye{display:block; width:100%; text-align:center; font-size:12px; color:var(--doux)} .pg-paye.sous{color:#F0BE5A; font-weight:700}
+.pg-p2 input::placeholder{color:var(--doux); opacity:.55; font-weight:500}
 @media (max-width:380px){ .pg-l2{grid-template-columns:auto minmax(0,1fr) auto; gap:10px; padding:9px 10px} .pg-l2 .pg-duo .pg-ph:first-child{width:38px; height:52px} .pg-l2 .pg-duo .pg-ph + .pg-ph{width:27px; height:38px} .pg-p2 input{width:80px !important} }
 .pg-prix{flex-wrap:wrap; width:104px; justify-content:flex-end} .pg-prix .pg-sug{display:block; width:100%; text-align:right; font-size:11px; color:var(--acc); margin-top:2px} .pg-recom{display:block; margin:18px auto 0}
 .pq-t{font-weight:700; margin:12px 0 6px} .pq-l{display:flex; flex-direction:column; gap:6px}
@@ -10605,7 +10621,10 @@ async function vueVendre(arg){
     if (g && g.but === but) { (async () => { if (await lotReprendreServeur() && (!LOT.fini || ouvrir)) { rendreLot(); if (!LOT.fini) suivreLot(); } else vueLot(but); })(); return; }
     vueLot(but); return; }
   if (arg === 'collection') { for (const k in V2) delete V2[k]; V2.but = 'collection'; await etapePhoto(0); return; }
-  if (arg === 'programmer') { const e = await API.serie_etat().catch(() => ({})); if (e.en_cours) suivrePG(); else vueProgrammer(); return; }
+  if (arg === 'programmer') { const e = await API.serie_etat().catch(() => ({}));
+    // 13 dec 2026 : une serie finie avec des cartes pas envoyees, que la personne n'a pas vue (elle avait quitte l'ecran) : on
+    // lui montre le bilan une fois, avant l'ecran normal
+    if (e.en_cours) suivrePG(e); else if (pgBilanAVoir(e)) rendreEnvoiPG({phase: 'envoi', e}); else vueProgrammer(); return; }
   if (arg === 'nouvelle') { for (const k in V2) delete V2[k]; history.replaceState(null, '', '#vendre'); }
   if (arg && /^\d+$/.test(arg) && V2.cid !== +arg) {          // depuis l'inventaire : la fiche de la carte (et ses photos gardees)
     for (const k in V2) delete V2[k];
@@ -10774,6 +10793,7 @@ async function etapePhoto(i){
         <input type="file" accept="image/*" capture="environment" id="as-cam" hidden></label>
       <label class="btn gros prise ghost">${ICO_BIBLIO}<span>${tt('Ma photothèque', 'My photos')}</span>
         <input type="file" accept="image/*" ${dev ? 'multiple' : ''} id="as-gal" hidden></label></div>
+    ${dev ? `<div class="ph-astuce tel-seul">${tt('Plusieurs photos ? Après le crochet bleu, ton téléphone prend quelques secondes à nous les remettre : c’est normal.', 'Several photos? After the blue check, your phone takes a few seconds to hand them over: that’s normal.')}</div>` : ''}
     <div class="lot-depot pas-tel" id="as-depot" data-astuce="${esc(tt('Fond uni · bonne lumière · toute la carte', 'Plain background · good light · whole card'))}"><span class="dz-g guide-ph">${SVG_GUIDE}</span><b>${dev ? tt('Glisse la photo ou le scan de la carte ici', 'Drop the card’s photo or scan here') : tt('Glisse la photo du dos ici', 'Drop the back photo here')}</b><small>${tt('ou clique pour choisir un fichier', 'or click to choose a file')}</small></div></div></div>
     ${dev ? `${(() => { const f_ = S.forfait || {}, r_ = (f_.reste || {}).annonces_mois, bas = !f_.pro && r_ != null && r_ <= 2, lb = st.limite != null && st.reste <= 3;
         // le compteur seulement quand il en reste peu (sinon rien : pas de flafla)
@@ -10803,6 +10823,11 @@ async function etapePhoto(i){
     $('#as-gal').onchange = async (e) => {
       const l = [...(e.target.files || [])].slice(0, LOT_MAX * 2); if (!l.length) return;
       if (l.length === 1) { verifierPrise(0, l[0]); return; }
+      if (l.length > 2) {                                          // 13 dec 2026 : la limite du forfait, AVANT tout travail
+        const nEst = Math.ceil(l.length / 2), nOk = await quotaLot(nEst, V2.but === 'collection' ? 'collection' : 'vente');
+        if (!nOk) return;
+        if (nOk < nEst) l.length = nOk * 2;
+      }
       const g = await compterCartes(l);
       const n = g ? g.length : (l.length <= 2 ? 1 : Math.ceil(l.length / 2));
       if (n > 1) {
@@ -11168,15 +11193,55 @@ function grouperTri(n, tri){
   return out.sort((a, b) => Math.min(...a.ix) - Math.min(...b.ix));
 }
 // 16 nov 2026 : combien de cartes dans ces photos (l'IA, en petit, sans ecran de lot) -> [{f, mini, pb}] ou null
+// 13 dec 2026 (Mathieu, 56 photos : « l'entete cache le loading bar » ; « on ne sait pas si ca bug ») : la roue etait posee sur un
+// cadre vide, donc glissee sous l'en-tete. A la place : « Preparation · 12 / 56 » avec la barre qui se remplit, puis « L'IA trie
+// tes photos » avec une barre qui bouge. Et si le tri ne revient pas, on garde les petites photos : le lot part dans l'ordre
+// des photos SANS refaire le tri (il se faisait deux fois, 17 s chacune) et chaque ligne montre sa carte.
+let TRI_RATE = null;
+// 13 dec 2026 (Mathieu : « il faut que la limite soit au debut, quand il selectionne ses photos ; faut pas qu'il fasse tout le
+// processus, puis a la fin ca dit non. Le gars va peter une coche ») : des que les photos sont choisies, AVANT tout travail,
+// on compare le nombre de cartes a ce que le forfait permet encore (lectures de photos du mois ; pour une vente : annonces du
+// mois et annonces preparees du jour). Pas assez -> une fenetre le dit tout de suite : faire les N premieres, ou arreter.
+// -> le nombre de cartes permis (n si tout passe, 0 si la personne arrete).
+function limitesLot(n, but, st, f){
+  const l = [], r = (f && f.reste) || {};
+  if (st && st.limite != null && st.reste != null) l.push([st.reste, tt('lecture(s) de photos ce mois-ci', 'photo read(s) this month'), 'photos']);
+  if (but !== 'collection' && f && !f.pro) {
+    if (r.annonces_mois != null) l.push([r.annonces_mois, tt('annonce(s) eBay ce mois-ci', 'eBay listing(s) this month'), 'annonces_mois']);
+    if (r.preparer_jour != null) l.push([r.preparer_jour, tt('annonce(s) préparée(s) aujourd’hui', 'prepared listing(s) today'), 'preparer_jour']);
+  }
+  if (!l.length) return {max: n};
+  const m = l.reduce((a, b) => (b[0] < a[0] ? b : a));
+  return m[0] >= n ? {max: n} : {max: Math.max(0, m[0]), quoi: m[1], cle: m[2]};
+}
+async function quotaLot(n, but){
+  const st = await API.photo_statut().catch(() => ({})); S.photoStatut = st;
+  const q = limitesLot(n, but, st, S.forfait || {});
+  if (q.max >= n) return n;
+  if (!q.max) {
+    await confirmer(tt('Limite de ton forfait atteinte', 'Your plan’s limit is reached'), tt(`Il ne te reste aucune ${q.quoi}. Rien n’a été envoyé ni lu.`, `You have no ${q.quoi} left. Nothing was sent or read.`), 'OK');
+    return 0;
+  }
+  const ok = await confirmer(tt(`Ton forfait permet encore ${q.max} carte${q.max > 1 ? 's' : ''}`, `Your plan allows ${q.max} more card${q.max > 1 ? 's' : ''}`),
+    tt(`Tu as choisi environ ${n} cartes, et il te reste ${q.max} ${q.quoi}. On fait les ${q.max} premières ? Les autres ne seront ni lues ni envoyées.`, `You picked about ${n} cards, and you have ${q.max} ${q.quoi} left. Do the first ${q.max}? The others won’t be read or sent.`),
+    tt(`Faire les ${q.max} premières`, `Do the first ${q.max}`));
+  return ok ? q.max : 0;
+}
+function ecranTri(fait, n, ia){
+  V().innerHTML = `<section class="ecran vendre assist lot"><div class="titre">${ia ? tt('L’IA trie tes photos…', 'AI is sorting your photos…') : tt(`Préparation · ${fait} / ${n}`, `Preparing · ${fait} / ${n}`)}</div>
+    <div class="barre${ia ? ' va' : ''}"><i style="width:${ia ? 100 : Math.round(100 * fait / Math.max(1, n))}%"></i></div>
+    <div class="sous">${ia ? tt('Devant, dos, et quelles photos vont ensemble. Compte 15 à 30 secondes pour un gros lot.', 'Front, back, and which photos go together. Allow 15 to 30 seconds for a big batch.') : tt('On prépare tes photos.', 'Getting your photos ready.')}</div></section>`;
+}
 async function compterCartes(fichiers){
   if (!await okIA()) return null;
-  V().innerHTML = `<section class="ecran vendre assist"><div class="photo-controle"><span class="pc-etat"><span class="roue"></span></span></div>
-    <div class="titre" style="text-align:center">${tt('SlabCoach regarde tes photos…', 'SlabCoach is looking at your photos…')}</div></section>`;
+  TRI_RATE = null;
+  ecranTri(0, fichiers.length, false);
   const minis = [];
-  for (const f of fichiers) { let d = null; try { d = await reduirePhoto(f, 640); } catch (e) {} if (!d) return null; minis.push(d); }
+  for (const f of fichiers) { let d = null; try { d = await reduirePhoto(f, 640); } catch (e) {} if (!d) return null; minis.push(d); ecranTri(minis.length, fichiers.length, false); }
+  ecranTri(fichiers.length, fichiers.length, true);
   const r = await avecReseau(() => API.photos_trier(minis), [3000, 10000]).catch(() => null);
   const g = r && r.ok ? grouperTri(fichiers.length, r.photos) : null;
-  if (!g || !g.length) return null;
+  if (!g || !g.length) { TRI_RATE = {l: fichiers, minis}; return null; }
   return g.map(x => ({f: x.ix.map(i => fichiers[i]), mini: minis[x.ix[0]],
     pb: x.pb === 'dos' ? tt('C’est un dos : il manque le devant', 'This is a back: the front is missing') : x.pb === 'autre' ? tt('Ce n’est pas une carte', 'This is not a card') : ''}));
 }
@@ -11192,35 +11257,43 @@ async function trierLot(fichiers, but){
   const r = await avecReseau(() => API.photos_trier(minis), [3000, 10000]).catch(() => null);
   LOT.tri = null;
   const g = r && r.ok ? grouperTri(fichiers.length, r.photos) : null;
-  if (!g) return null;
+  if (!g) { TRI_RATE = {l: null, minis}; return null; }
   return g.map(x => ({f: x.ix.map(i => fichiers[i]), mini: minis[x.ix[0]],
     pb: x.pb === 'dos' ? tt('C’est un dos : il manque le devant', 'This is a back: the front is missing') : x.pb === 'autre' ? tt('Ce n’est pas une carte', 'This is not a card') : ''}));
 }
 async function lancerLot(fichiers, devantsSeuls, groupes, triDeja){
   if (!await okIA()) { toast(tt('La lecture des photos par l’IA est nécessaire pour un lot', 'AI photo reading is needed for a batch'), 5000); return; }
   const par = devantsSeuls ? 1 : 2;
+  if (!groupes && !triDeja && !(TRI_RATE && TRI_RATE.l === fichiers) && fichiers.length > par) {   // 13 dec 2026 : la limite, au debut
+    const nEst = Math.ceil(fichiers.length / par), nOk = await quotaLot(nEst, LOT.but || 'vente');
+    if (!nOk) return;
+    if (nOk < nEst) fichiers = fichiers.slice(0, nOk * par);
+  }
   if (!groupes && !devantsSeuls && fichiers.length === 1) { toast(tt('Une seule photo : ajoute le dos, ou coche « seulement des devants »', 'Only one photo: add the back, or tick “fronts only”'), 5000); return; }
   let cartes = groupes ? groupes.slice() : [], drap = null;
   // 13 nov 2026 (Mathieu : « une carte avec seulement un endos et toutes les cartes decalent ; l'IA doit voir la difference
   // entre l'endos et le devant ») : avant la lecture, l'IA trie toutes les photos en petit (devant / dos, et lesquelles vont
   // ensemble) ; le lot se monte par carte, plus par position. Un dos seul ou une photo qui n'est pas une carte est montre
   // tout de suite, a remplacer ou a retirer. Si le tri ne repond pas : l'ordre des photos, comme avant.
+  // 13 dec 2026 : le tri vient de rater pour CES photos (compterCartes) -> on ne le refait pas ; ses petites photos servent
+  let minisPos = TRI_RATE && TRI_RATE.l === fichiers ? TRI_RATE.minis : null; TRI_RATE = null;
   if (!groupes && triDeja && triDeja.length) { cartes = triDeja.map(g => g.f); drap = triDeja; }
-  else if (!groupes && fichiers.length >= 2) {
+  else if (!groupes && fichiers.length >= 2 && !minisPos) {
     const t = await trierLot(fichiers.slice(0, LOT_MAX * 2), LOT.but || 'vente');
     if (t) { cartes = t.map(g => g.f); drap = t; }
+    else if (TRI_RATE) { minisPos = TRI_RATE.minis; TRI_RATE = null; }
   }
   if (!groupes && !drap) for (let i = 0; i < fichiers.length; i += par) cartes.push(fichiers.slice(i, i + par));
-  const st = await API.photo_statut().catch(() => ({}));
-  S.photoStatut = st;
   let avis = '';
   if (cartes.length > LOT_MAX) { cartes = cartes.slice(0, LOT_MAX); avis = tt(`${LOT_MAX} cartes au plus par lot : les autres au prochain`, `${LOT_MAX} cards max per batch: the rest next time`); }
-  if (st.limite != null && st.reste != null && cartes.length > st.reste) {
-    if (!st.reste) { toast(tt('Plus de lecture de photo ce mois : passe au Pro pour continuer', 'No photo reads left this month: go Pro to continue'), 5000); return; }
-    cartes = cartes.slice(0, st.reste); avis = tt(`Il te reste ${st.reste} lecture(s) ce mois : on fait les ${st.reste} premières cartes`, `${st.reste} read(s) left this month: doing the first ${st.reste} cards`);
-  }
+  // le compte exact, une fois les photos triees (le tri peut trouver plus de cartes que « photos / 2 ») : la meme fenetre,
+  // jamais un message de 5 secondes qu'on ne voit pas (13 dec 2026 : Mathieu n'a pas vu passer « 20 premieres cartes »)
+  { const nOk = await quotaLot(cartes.length, LOT.but || 'vente'); if (!nOk) { LOT.tri = null; LOT.l = null; vueLot(LOT.but); return; }
+    if (nOk < cartes.length) { cartes = cartes.slice(0, nOk); if (drap) drap = drap.slice(0, nOk); } }
+  const st = S.photoStatut || {};
   if (avis) toast(avis, 5000);
-  LOT.l = cartes.map((f, i) => { const d = drap && drap[i], c = {n: i + 1, f, etat: 'attente', impair: !groupes && !devantsSeuls && f.length === 1, mini: d && d.mini, trie: !!d};
+  LOT.t0 = Date.now();
+  LOT.l = cartes.map((f, i) => { const d = drap && drap[i], c = {n: i + 1, f, etat: 'attente', impair: !groupes && !devantsSeuls && f.length === 1, mini: d ? d.mini : (minisPos && !groupes ? minisPos[i * par] : undefined), trie: !!d};
     if (d && d.pb) Object.assign(c, {etat: 'revoir', ordre: true, pre: true, raison: d.pb, impair: true});
     return c; });
   LOT.devants = devantsSeuls; LOT.fini = false; LOT.but = LOT.but || 'vente'; LOT.tri = null;
@@ -11413,6 +11486,18 @@ function anneauLot(c){
   const C_ = 2 * Math.PI * 15, a = LOT_PCT[c.etat], de = c._pv != null ? c._pv : 0;
   return `<span class="lot-an ${c.etat === 'attente' ? 'att' : ''}" style="--de:${(C_ * (1 - de / 100)).toFixed(1)};--a:${(C_ * (1 - a / 100)).toFixed(1)};--c:${C_.toFixed(1)}"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="f"/><circle cx="18" cy="18" r="15" class="v"/></svg><b>${a}<i>%</i></b></span>`;
 }
+// 13 dec 2026 (Mathieu : « c'est excessivement long ; il faut que la personne voie que ca avance ») : la barre du haut restait
+// vide jusqu'a la premiere carte finie (elle comptait les cartes finies). Elle suit maintenant chaque etape de chaque carte
+// (envoyee, lue, titre et prix), et l'ecran dit combien de temps il reste, d'apres le rythme de CE lot.
+function lotPct(l){
+  if (!l.length) return 0;
+  return Math.round(l.reduce((t, c) => t + (['ok', 'verifier', 'revoir'].includes(c.etat) ? 100 : (LOT_PCT[c.etat] || 0)), 0) / l.length);
+}
+function lotReste(pct){
+  if (LOT.fini || LOT.tri || !LOT.t0 || pct < 20 || pct >= 100) return '';
+  const s_ = (Date.now() - LOT.t0) * (100 - pct) / pct / 1000;
+  return s_ < 45 ? tt('Moins d’une minute encore.', 'Less than a minute left.') : tt(`Encore environ ${Math.max(1, Math.round(s_ / 60))} min.`, `About ${Math.max(1, Math.round(s_ / 60))} min left.`);
+}
 function rendreLot(){
   if (!/^#vendre\/(collection-)?lot/.test(location.hash) || !LOT.l) return;    // le lot continue meme si on change de page
   const C = LOT.but === 'collection';
@@ -11438,7 +11523,8 @@ function rendreLot(){
   };
   V().innerHTML = `<section class="ecran vendre assist lot">
     <div class="titre">${LOT.envoi ? tt(`Envoi des photos · ${LOT.envoi.fait} / ${LOT.envoi.n}`, `Sending photos · ${LOT.envoi.fait} / ${LOT.envoi.n}`) : LOT.tri ? (LOT.tri.ia ? tt('L’IA trie tes photos…', 'AI is sorting your photos…') : tt(`Préparation · ${LOT.tri.fait} / ${LOT.tri.n}`, `Preparing · ${LOT.tri.fait} / ${LOT.tri.n}`)) : LOT.fini ? (C ? tt(`${prets} carte${prets > 1 ? 's' : ''} ajoutée${prets > 1 ? 's' : ''}`, `${prets} card${prets > 1 ? 's' : ''} added`) : tt(`${prets} carte${prets > 1 ? 's' : ''} prête${prets > 1 ? 's' : ''}`, `${prets} card${prets > 1 ? 's' : ''} ready`)) : tt(`Lot en cours · ${finis} / ${l.length}`, `Batch in progress · ${finis} / ${l.length}`)}</div>
-    <div class="barre"><i style="width:${LOT.tri ? Math.round((LOT.tri.ia ? 100 : 90 * LOT.tri.fait / Math.max(1, LOT.tri.n))) : Math.round(100 * finis / Math.max(1, l.length))}%"></i></div>
+    <div class="barre${LOT.tri && LOT.tri.ia ? ' va' : ''}"><i style="width:${LOT.tri ? Math.round((LOT.tri.ia ? 100 : 90 * LOT.tri.fait / Math.max(1, LOT.tri.n))) : lotPct(l)}%"></i></div>
+    ${lotReste(lotPct(l)) ? `<div class="sous lot-reste"><b>${lotReste(lotPct(l))}</b></div>` : ''}
     ${LOT.tri ? `<div class="sous">${tt('Devant, dos, et quelles photos vont ensemble : une photo de trop ou un dos seul ne décale plus tout le lot.', 'Front, back, and which photos go together: one extra photo or a lone back no longer shifts the whole batch.')}</div>` : ''}
     <div class="sous">${LOT.fini && res ? tt(`${res} pas lue${res > 1 ? 's' : ''} : le serveur n’a pas répondu (rien n’a été perdu, les photos sont gardées). `, `${res} not read: the server didn’t answer (nothing was lost, the photos are kept). `) : ''}${LOT.fini ? (rev ? tt(`${rev} à reprendre : elles ne respectent pas nos règles photo (rien n’a été gardé pour elles).`, `${rev} to redo: they don’t meet our photo rules (nothing was saved for them).`) : res ? '' : (C ? tt('Tout est dans ta collection. Rien n’est allé sur eBay.', 'Everything is in your collection. Nothing went to eBay.') : tt('Tout est dans ton inventaire, prêt à publier.', 'Everything is in your inventory, ready to publish.')))
       : res ? '' : LOT.envoi ? tt('Garde l’app ouverte pendant l’envoi des photos (quelques secondes par carte). Ensuite, tu peux la fermer : la lecture continue.', 'Keep the app open while photos are sent (a few seconds per card). Then you can close it: reading keeps going.')
@@ -11957,6 +12043,15 @@ async function vueProgrammer(){
   rendrePG();
 }
 function pgListe(){ return PG.cartes.filter(x => PG.choisis.has(x.id)); }
+// 13 dec 2026 (Mathieu : « on devrait savoir combien on l'a paye quand on est en train de mettre le prix de vente, pour pas
+// etre dans le negatif ; le petit prix en gris pale dans le fond de la case, entre parentheses ») : le prix paye sous la case
+// (« Payee 40 $ »), en orange quand le prix de vente est en dessous ; la case vide le montre entre parentheses.
+function pgPaye(x){
+  if (!(x.cout > 0)) return '';
+  const sous = x.prix > 0 && x.prix < x.cout;
+  const m = x.cout % 1 ? (+x.cout).toFixed(2) : String(+x.cout);
+  return `<small class="pg-paye${sous ? ' sous' : ''}" data-ppy="${x.id}" data-c="${+x.cout}">${tt(`Payée ${m} $`, `Paid $${m}`)}</small>`;
+}
 // 8 nov 2026 (Mathieu : « pourquoi je ne peux pas selectionner mes cartes ? ») : une carte sans prix (ou sans titre a elle) se
 // choisit aussi : l'etape 2 lui suggere un prix (ventes, sinon annonces - 10 %) et un titre ; seule la photo est obligatoire
 // 11 nov 2026 (Mathieu : 3 annonces en ligne avec le dos d'une autre carte) : une carte dont le dos n'est pas le sien ne
@@ -12046,12 +12141,27 @@ function pgDates(){
   let t0 = new Date(PG.debut).getTime();
   if (PG.debutAuto !== false && occ.length) t0 = Math.max(...occ) + gap;
   if (!(t0 > Date.now() + 15 * 60000)) t0 = Date.now() + 30 * 60000;
-  return pgListe().map((x, i) => new Date(t0 + i * gap)); }
+  // 13 dec 2026 (Mathieu, 20 cartes a 1 par jour apres 4 deja programmees : « pourquoi ca bloque ? Quand tu arrives a la fin
+  // des 21 jours et qu'il reste des cartes, tu recommences au debut : la premiere journee il y aura 2 cartes, la deuxieme
+  // aussi... ») : eBay accepte 21 jours d'avance. Au bout, on repart de la premiere place, une heure plus tard (chaque annonce
+  // garde son heure a elle) : 2e tour, 3e tour... Plus jamais de blocage.
+  const P = pgPlaces(n, t0, gap, Date.now() + 21 * 86400000 - 2 * 3600000);
+  const D = pgListe().map((x, i) => new Date(t0 + (i % P.places) * gap + Math.floor(i / P.places) * P.pas));
+  D.tours = P.tours; return D; }
+function pgPlaces(n, t0, gap, limite){
+  let places = t0 > limite ? 1 : Math.max(1, Math.floor((limite - t0) / gap) + 1), tours, pas;
+  for (;;) {
+    tours = Math.max(1, Math.ceil(n / places)); pas = tours > 1 ? Math.min(3600000, gap / tours) : 0;
+    if (places <= 1 || t0 + (places - 1) * gap + (tours - 1) * pas <= limite) break;
+    places--;
+  }
+  return {places, tours, pas};
+}
 // 11 nov 2026 (Mathieu : « une policy differente si certaines cartes du lot sont d'une autre categorie de prix ») : la
 // fourchette lue dans le NOM de la politique (« 0-29$ », « 30$-99$ », « 100$+ », « moins de 30 $ ») ; sinon celle du lot
 // 11 nov 2026 (Mathieu : « la retouche du cadre flou n'a pas ete mise autour de celle-ci ») : avant de programmer, les cartes
 // sans photo studio (gardees avant, ou dont le studio a echoue) recoivent le fond flou, a partir de leurs originales
-async function pgStudio(L){
+async function pgStudio(L, suivi){
   if (!MODE_STUDIO) return;
   const a = L.filter(x => (x.photos || []).length && !estGradee(x) && (!(x.orig || []).length || (x.studio_v || 0) < STUDIO_V)
     && ((x.orig || []).length ? x.orig : x.photos).every(u => /^\/mes-photos\//.test(u)));
@@ -12060,7 +12170,8 @@ async function pgStudio(L){
   const un = async (x) => { const base = ((x.orig || []).length ? x.orig : x.photos).slice(0, 2), out = []; let ok = false;
     for (const u of base) { try { const q = coinsLocauxSurs(await chargerImage(u)); if (q) { out.push((await photoStudio(u, q, {affiner: false})).photo); ok = true; continue; } } catch (e) {} out.push(u); }
     if (ok) { const r = await API.carte_photos_studio(x.id, out, STUDIO_V).catch(() => null); if (r && r.ok && r.photos) { x.photos = r.photos; x.orig = base; x.studio_v = STUDIO_V; x.photo = r.photos[0]; } }
-    faits++; const b = $('#pg-go'); if (b) b.textContent = tt(`Fond flou des photos… ${faits}/${a.length}`, `Blurring photo backgrounds… ${faits}/${a.length}`); };
+    faits++; if (suivi) suivi(faits, a.length); };
+  if (suivi) suivi(0, a.length);
   await Promise.all(Array.from({length: Math.min(3, a.length)}, async () => { while (k < a.length) await un(a[k++]); }));
 }
 function polPlage(nom){
@@ -12105,7 +12216,7 @@ function rendrePG(){
         <button class="pg-t2" data-pte="${x.id}" aria-label="${esc(tt('Corriger le titre', 'Edit the title'))}">${esc(x.titre || tt('Ajoute un titre', 'Add a title'))}</button>
         <textarea class="champ pg-ta" rows="3" maxlength="80" data-pt="${x.id}" hidden>${esc(x.titre || '')}</textarea>
         <div class="pg-act"><button class="pg-vd" data-pv="${x.id}">${ICO_VENDUS}<span>${tt('Vendus', 'Sold')}</span>${EXT}</button><button class="pg-rt" data-prt="${x.id}">${tt('Retirer', 'Remove')}</button><small class="pg-n" hidden>${(x.titre || '').length}/80</small></div></div>
-      <label class="pg-prix pg-p2"><span>$</span><input class="champ" type="number" inputmode="decimal" step="0.01" data-pp="${x.id}" value="${esc(x.prix ?? '')}" placeholder="${x.prix_cherche === 'en_cours' ? '…' : '0'}">${x.prix_auto ? `<small class="pg-sug">${(x.prix_auto === 'annonces' ? tt('annonces −10 %', 'listings −10%') : x.prix_auto === 'similaires' ? tt('cartes proches', 'similar cards') : tt('ventes', 'sales')) + (negoPct(PG.mod) ? ` · +${negoPct(PG.mod)} % ${tt('négo', 'nego')}` : '')}</small>` : ''}</label></div>`).join('')}</div>`;
+      <label class="pg-prix pg-p2"><span>$</span><input class="champ" type="number" inputmode="decimal" step="0.01" data-pp="${x.id}" value="${esc(x.prix ?? '')}" placeholder="${x.prix_cherche === 'en_cours' ? '…' : x.cout > 0 ? '(' + Math.round(x.cout * 100) / 100 + ')' : '0'}">${pgPaye(x)}${x.prix_auto ? `<small class="pg-sug">${(x.prix_auto === 'annonces' ? tt('annonces −10 %', 'listings −10%') : x.prix_auto === 'similaires' ? tt('cartes proches', 'similar cards') : tt('ventes', 'sales')) + (negoPct(PG.mod) ? ` · +${negoPct(PG.mod)} % ${tt('négo', 'nego')}` : '')}</small>` : ''}</label></div>`).join('')}</div>`;
   if (e === 3) corps = `<div class="pg-q">${tt('Expédition', 'Shipping')}</div><div class="pg-sous">${PG.polMode === 'prix' ? tt('Une politique selon le prix de chaque carte.', 'A policy based on each card’s price.') : tt('La même pour toutes les cartes du lot.', 'The same for every card in the batch.')}</div>
     ${pol && pol.expedition.length ? `<div class="bloc-v pol-z">${polTete()}${polAide(false)}${sel('pg-pexp', pol.expedition, o.politique_exp, tt('Aucune : réglages de l’app', 'None: app settings'))}
       ${(pol.expedition.find(p => String(p.id) === String(o.politique_exp)) || {}).resume ? `<div class="pg-sous">${esc(pol.expedition.find(p => String(p.id) === String(o.politique_exp)).resume)}</div>` : ''}</div>`
@@ -12134,13 +12245,14 @@ function rendrePG(){
   if (e === 5) { const D = pgDates(), fin = new Date(Math.max(...D.map(d => d.getTime()))), trop = D.length && fin.getTime() > Date.now() + 21 * 86400000;
     if (!PG.ecart) PG.ecart = 24;
     const occN = (PG.occupees || []).filter(t => t > Date.now() + 15 * 60000).length, auto = PG.debutAuto !== false && occN > 0;
-    const finTxt = D.length ? `${dateProg(D[0])} → ${dateProg(D[D.length - 1])}` : '';
+    const finTxt = D.length ? `${dateProg(new Date(Math.min(...D.map(d => d.getTime()))))} → ${dateProg(fin)}` : '';
     corps = `<div class="pg-q">${tt('Calendrier', 'Schedule')}</div><div class="pg-sous">${tt('Tes cartes partent une à la fois, pour rester en haut des recherches eBay.', 'Your cards go up one at a time, to stay at the top of eBay searches.')}</div>
     <div class="bloc-v"><div class="bloc-t">${tt('Quand commencer ?', 'When to start?')}</div>
       ${occN ? segV('pg-qd', [['auto', tt('À la suite', 'After my others'), tt(`${occN} déjà programmée${occN > 1 ? 's' : ''}`, `${occN} already scheduled`)], ['date', tt('Choisir la date', 'Pick a date')]], auto ? 'auto' : 'date') : ''}
       ${!auto ? `<input class="champ" type="datetime-local" id="pg-d" value="${esc(PG.debut)}" min="${esc(heureLocaleInput(15))}" max="${esc(heureLocaleInput(21 * 1440))}" style="margin-top:8px">` : ''}</div>
     <div class="bloc-v"><div class="bloc-t">${tt('À quel rythme ?', 'How often?')}</div>${segV('pg-ec', [[24, tt('1 par jour', '1 a day')], [12, tt('Aux 12 h', 'Every 12 h')], [6, tt('Aux 6 h', 'Every 6 h')], [2, tt('Aux 2 h', 'Every 2 h')]], PG.ecart)}
-      <div class="pg-sous pg-res"><b>${L.length} ${tt(L.length > 1 ? 'annonces' : 'annonce', L.length > 1 ? 'listings' : 'listing')}</b> · ${esc(finTxt)}</div></div>
+      <div class="pg-sous pg-res"><b>${L.length} ${tt(L.length > 1 ? 'annonces' : 'annonce', L.length > 1 ? 'listings' : 'listing')}</b> · ${esc(finTxt)}</div>
+      ${D.tours > 1 ? `<div class="pg-sous pg-tours">${tt(`eBay permet 21 jours d’avance : au bout, on recommence à la première place, une heure plus tard (${D.tours} tours).`, `eBay allows 21 days ahead: past that, we start again from the first slot, one hour later (${D.tours} rounds).`)}</div>` : ''}</div>
     ${(() => { const P_ = L.map((x, i) => [D[i], x]).sort((a, b) => a[0] - b[0]), der = P_[P_.length - 1];
       return `<div class="pg-plan">${P_.slice(0, 4).map(([d, x]) => `<div><span>${esc(dateProg(d))}</span><b>${esc(titreCourt(x.titre))}</b></div>`).join('')}
       ${P_.length > 5 ? `<div class="pg-etc">… ${P_.length - 5} ${tt('autres', 'more')} …</div>` : ''}
@@ -12175,6 +12287,8 @@ function brancherPG(){
   seg('pg-exp', v => { o.expedition = v; }); seg('pg-del', v => { o.delai = +v; }); seg('pg-om', v => { o.offre_min_pct = +v; });
   seg('pg-oa', v => { o.offre_auto_pct = +v; }); seg('pg-pro', v => { o.promotion = +v; }); seg('pg-ret', v => { o.retours = v; });
   seg('pg-ec', v => { PG.ecart = +v; });
+  $$('[data-pp]').forEach(t => t.addEventListener('input', () => { const y = document.querySelector(`[data-ppy="${t.dataset.pp}"]`), v = nb(t.value);
+    if (y) y.classList.toggle('sous', v > 0 && v < +y.dataset.c); }));
   seg('pg-qd', v => { PG.debutAuto = v === 'auto'; });
   for (const id of ['pg-pexp', 'pg-pret', 'pg-off', 'pg-d']) { const x = $('#' + id); if (x) x.onchange = re; }
   $$('[data-pc]').forEach(c => c.onchange = () => { const id = +c.dataset.pc;
@@ -12229,25 +12343,101 @@ async function lancerPG(){
   const ok = await confirmer(tt(`Programmer ${L.length} annonce${L.length > 1 ? 's' : ''} ?`, `Schedule ${L.length} listing${L.length > 1 ? 's' : ''}?`),
     tt(`De ${dateProg(new Date(tMin))} à ${dateProg(new Date(tMax))}. Tu pourras modifier chaque annonce dans l’inventaire.`, `From ${dateProg(new Date(tMin))} to ${dateProg(new Date(tMax))}. You can edit each listing in inventory.`), tt('Programmer', 'Schedule'));
   if (!ok) return;
-  const g = $('#pg-go'); g.disabled = true; g.textContent = tt('Envoi…', 'Sending…');
+  // 13 dec 2026 (Mathieu : « le piton reste fonce, mais il n'y a plus rien qui se passe : est-ce que ca a bugue ? Est-ce que
+  // ca l'envoie sur eBay ? Il faut un tableau avec les petites cartes, et un crochet vert a chaque carte envoyee ») : des le
+  // toucher, l'ecran change : l'etape en cours, une barre, et une case numerotee par carte.
+  // La limite du forfait, AVANT les photos et l'envoi (le serveur la revérifie) : jamais un refus a la fin.
+  const f_ = S.forfait || {}, ra = (f_.reste || {}).annonces_mois;
+  if (!f_.pro && ra != null && L.length > ra) {
+    if (ra <= 0) { feuillePro('annonces_mois'); return; }
+    await confirmer(tt(`Ton forfait permet encore ${ra} annonce${ra > 1 ? 's' : ''} ce mois-ci`, `Your plan allows ${ra} more listing${ra > 1 ? 's' : ''} this month`),
+      tt(`Tu en as choisi ${L.length}. Retourne à l’étape « Cartes » et gardes-en ${ra} au plus : rien n’a été envoyé.`, `You picked ${L.length}. Go back to the “Cards” step and keep ${ra} at most: nothing was sent.`), 'OK');
+    return;
+  }
+  const total = L.length;
+  rendreEnvoiPG({phase: 'photos', fait: 0, n: 0, total});
   for (const x of L.filter(k => k.modif)) await API.carte_sauver({id: x.id, titre: x.titre, prix_demande: x.prix}).catch(() => {});
-  await pgStudio(L);
+  await pgStudio(L, (fait, n) => rendreEnvoiPG({phase: 'photos', fait, n, total}));
+  rendreEnvoiPG({phase: 'depart', total});
   const polC = PG.polMode === 'prix' && ((PG.pol || {}).expedition || []).length ? Object.fromEntries(L.map(x => [x.id, pgPolCarte(x)])) : null;
   const r = await API.serie_programmer(L.map(x => x.id), new Date(PG.debut).toISOString(), PG.ecart || 24, PG.mod, D.map(d => d.toISOString()), polC).catch(e => ({ok:false, erreur:e.message}));
-  if (!r.ok) { g.disabled = false; g.textContent = tt('Programmer', 'Schedule'); toast(r.erreur || 'eBay', 7000); return; }
+  if (!r.ok) {                                                  // rien n'est parti : on revient au calendrier, avec la raison
+    rendrePG();
+    if (r.pro_requis) feuillePro('annonces_mois');
+    else await confirmer(tt('Rien n’a été envoyé', 'Nothing was sent'), r.erreur || 'eBay', 'OK');
+    return;
+  }
   for (const k in PG) delete PG[k]; pgOublier();
-  suivrePG();
+  suivrePG(r);
 }
-async function suivrePG(){
-  const e = await API.serie_etat().catch(() => null); if (!e) return;
-  const pct = e.total ? Math.round(100 * e.faites / e.total) : 0;
+function pgBilanAVoir(e){
+  if (!e || e.en_cours || !e.plan || !(e.erreurs || []).length || !e.lance_le) return false;
+  try { return localStorage.getItem('lr_pg_vu') !== String(e.lance_le); } catch (x) { return false; }
+}
+// l'etat d'une serie -> ce que l'ecran montre (fonction pure : testee)
+function pgBilan(e){
+  const plan = e.plan || [], ko = new Map((e.erreurs || []).map(x => [x.id, x]));
+  const tuiles = plan.map(p => ko.has(p.id) ? 'ko' : (p.item_id || !e.en_cours) ? 'ok' : 'attente');
+  let k = 0; if (e.en_cours) tuiles.forEach((t, i) => { if (t === 'attente' && k < 3) { tuiles[i] = 'encours'; k++; } });
+  const g = new Map(); (e.erreurs || []).forEach(x => { const r_ = x.erreur || 'eBay'; if (!g.has(r_)) g.set(r_, []); g.get(r_).push(x.titre || ''); });
+  const total = e.total || plan.length, n_ko = ko.size;
+  return {tuiles, total, ko: n_ko, ok: e.en_cours ? tuiles.filter(t => t === 'ok').length : Math.max(0, total - n_ko),
+    faites: e.en_cours ? (e.faites || 0) : total, ko_ids: [...ko.keys()], raisons: [...g.entries()].map(([r_, t]) => ({r: r_, n: t.length, titres: t}))};
+}
+function rendreEnvoiPG(o){
   if (!(location.hash || '').startsWith('#vendre/programmer')) return;
-  V().innerHTML = `<section class="ecran vendre fini pg">${e.en_cours ? '<span class="roue grande"></span>' : '<div class="gros-ok">✓</div>'}
-    <div class="titre">${e.en_cours ? tt('Envoi à eBay…', 'Sending to eBay…') : tt('Annonces programmées', 'Listings scheduled')}</div>
-    <div class="adm-barre" style="width:100%"><i class="${e.en_cours ? 'pg-anime' : ''}" style="width:${e.en_cours ? Math.max(pct, Math.round(100 / Math.max(1, e.total) * 0.5)) : pct}%"></i></div><div class="sous" style="text-align:center">${e.faites} / ${e.total}${e.en_cours ? ' · ' + tt('photos et annonces envoyées 3 à la fois', 'photos and listings sent 3 at a time') + ' · ' + tt('tu peux quitter cet écran', 'you can leave this screen') : ''}</div>
-    ${(e.erreurs || []).length ? `<div class="bandeau">${e.erreurs.length} ${tt('refusée(s) par eBay :', 'refused by eBay:')}${e.erreurs.slice(0, 5).map(x => `<br>· ${esc(titreCourt(x.titre || ''))} : ${esc(x.erreur)}`).join('')}</div>` : ''}
-    ${e.en_cours ? '' : `<a class="btn" href="#inventaire" id="pg-inv">${tt('Voir dans l’inventaire', 'See in inventory')}</a>`}</section>`;
-  if (e.en_cours) setTimeout(suivrePG, 2000);
+  const tuile = (t, i) => `<span class="pg-tu ${t}">${t === 'ok' ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : t === 'ko' ? '!' : i + 1}</span>`;
+  const grille = (l) => `<div class="pg-tuiles">${l.map(tuile).join('')}</div>`;
+  const vides = (n) => Array.from({length: n}, () => 'attente');
+  if (o.phase === 'photos' || o.phase === 'depart') {
+    const ph = o.phase === 'photos' && o.n;
+    V().innerHTML = `<section class="ecran vendre pg pg-envoi"><div class="titre">${ph ? tt(`Photos · ${o.fait} / ${o.n}`, `Photos · ${o.fait} / ${o.n}`) : tt('Envoi à eBay…', 'Sending to eBay…')}</div>
+      <div class="barre${ph ? '' : ' va'}"><i style="width:${ph ? Math.round(100 * o.fait / Math.max(1, o.n)) : 100}%"></i></div>
+      <div class="sous">${ph ? tt('Le fond flou des cartes qui ne l’ont pas encore (une carte gradée garde sa photo). Ensuite, l’envoi à eBay.', 'The blurred background for cards that don’t have it yet (a graded card keeps its photo). Then they go to eBay.') : tt('On prépare l’envoi…', 'Getting the send ready…')}</div>
+      ${grille(vides(o.total))}</section>`;
+    return;
+  }
+  if (o.phase === 'attente') {
+    const t = $('.pg-envoi .sous'); if (t) t.textContent = tt('Le serveur ne répond pas : on réessaie. L’envoi continue de son côté.', 'The server isn’t answering: retrying. The send keeps going on its side.');
+    else V().innerHTML = `<section class="ecran vendre pg pg-envoi"><div class="titre">${tt('Envoi à eBay…', 'Sending to eBay…')}</div><div class="barre va"><i style="width:100%"></i></div><div class="sous">${tt('Le serveur ne répond pas : on réessaie. L’envoi continue de son côté.', 'The server isn’t answering: retrying. The send keeps going on its side.')}</div></section>`;
+    return;
+  }
+  const e = o.e, b = pgBilan(e), n1 = (n, fr, en) => tt(`${n} ${fr}${n > 1 ? 's' : ''}`, `${n} ${en}${n > 1 ? 's' : ''}`);
+  if (e.en_cours) {
+    V().innerHTML = `<section class="ecran vendre pg pg-envoi"><div class="titre">${tt(`Envoi à eBay · ${b.faites} / ${b.total}`, `Sending to eBay · ${b.faites} / ${b.total}`)}</div>
+      <div class="barre"><i style="width:${Math.max(3, Math.round(100 * b.faites / Math.max(1, b.total)))}%"></i></div>
+      <div class="sous">${tt('3 cartes à la fois. Un crochet vert : l’annonce est chez eBay. Tu peux quitter cet écran, l’envoi continue.', '3 cards at a time. A green check: the listing is on eBay. You can leave this screen, the send keeps going.')}</div>
+      ${grille(b.tuiles)}</section>`;
+    return;
+  }
+  const tout = !b.ko, rien = !b.ok;
+  try { if (e.lance_le) localStorage.setItem('lr_pg_vu', String(e.lance_le)); } catch (x) {}
+  V().innerHTML = `<section class="ecran vendre fini pg pg-envoi"><div class="gros-ok${tout ? '' : ' partiel'}">${tout ? '✓' : '!'}</div>
+    <div class="titre">${tout ? tt(`${b.ok} annonce${b.ok > 1 ? 's' : ''} programmée${b.ok > 1 ? 's' : ''}`, `${b.ok} listing${b.ok > 1 ? 's' : ''} scheduled`) : rien ? tt('Rien n’a été envoyé', 'Nothing was sent') : tt(`${b.ok} programmée${b.ok > 1 ? 's' : ''} · ${b.ko} pas envoyée${b.ko > 1 ? 's' : ''}`, `${b.ok} scheduled · ${b.ko} not sent`)}</div>
+    ${grille(b.tuiles)}
+    ${b.raisons.length ? `<div class="bandeau pg-raisons">${b.raisons.map(x => `<div><b>${n1(x.n, 'carte', 'card')}</b> : ${esc(x.r)}${x.titres.slice(0, 3).map(t => `<br><small>· ${esc(titreCourt(t || ''))}</small>`).join('')}${x.n > 3 ? `<br><small>… ${tt('et', 'and')} ${x.n - 3} ${tt('autres', 'more')}</small>` : ''}</div>`).join('')}</div>` : ''}
+    ${b.ko ? `<button class="btn" id="pg-encore">${tt(`Reprendre ${b.ko > 1 ? 'ces ' + b.ko + ' cartes' : 'cette carte'}`, `Try ${b.ko > 1 ? 'these ' + b.ko + ' cards' : 'this card'} again`)}</button>` : ''}
+    <a class="btn ${b.ko ? 'ghost' : ''}" href="#inventaire" id="pg-inv">${tt('Voir dans l’inventaire', 'See in inventory')}</a></section>`;
+  const be = $('#pg-encore'); if (be) be.onclick = () => { vibrer(); S.pgPre = b.ko_ids.map(Number); for (const k in PG) delete PG[k]; vueProgrammer(); };
+}
+// le suivi : aux 2 s tant que la serie roule ; une reponse qui ne vient pas se REESSAIE (avant : le suivi s'arretait en silence
+// et l'ecran restait fige sur le bouton)
+let PG_SUIVI = 0;
+async function suivrePG(depart){
+  const moi = ++PG_SUIVI, pause = (ms) => new Promise(r_ => setTimeout(r_, ms));
+  let e = depart && depart.plan ? depart : undefined;
+  for (;;) {
+    if (moi !== PG_SUIVI || !(location.hash || '').startsWith('#vendre/programmer')) return;   // la serie continue au serveur
+    if (e === undefined) { e = await API.serie_etat().catch(() => null); if (moi !== PG_SUIVI) return; }
+    if (e && e.plan) {
+      try { rendreEnvoiPG({phase: 'envoi', e}); } catch (x) { console.error('suivrePG', x); }
+      if (!e.en_cours) return;
+      await pause(2000);
+    }
+    else if (e) { vueProgrammer(); return; }                    // aucune serie en memoire : l'ecran normal
+    else { rendreEnvoiPG({phase: 'attente'}); await pause(3000); }
+    e = undefined;
+  }
 }
 // ============================================================
 // 24 oct 2026 (Mathieu : « version base : gris en haut à droite ; pro : gold et sexy ... l'utilisateur doit se
@@ -12264,6 +12454,9 @@ function texteEssai(f, fr, en){
 function htmlBadge(compact){
   const f = S.forfait; if (!f || f.local) return '';
   if (NATIF && !(f.payant || f.offert || f.essai) && !NP()) return '';   // app iPhone sans l'achat integre (ancienne version)
+  // 13 dec 2026 (Mathieu, sur son Profil : « Mon admin est en bronze ?! ») : en vue admin, une pastille « Admin », jamais une
+  // offre ni un forfait. (En vue « comme un Pro / un Gratuit », il voit toujours exactement ce que ses clients voient.)
+  if (f.admin && f.vue === 'admin') return compact ? '' : `<span class="badge-f pro" style="cursor:default" aria-label="Admin">✦ ADMIN</span>`;
   if (f.payant || f.offert) return `<button class="badge-f pro" data-pro-ouvrir aria-label="Pro">${compact ? '✦' : '✦ PRO'}</button>`;
   // 12 dec 2026 : les 100 premiers comptes sont membres fondateurs (6 mois de Pro) : leur numero a la place du compte a rebours
   if (f.essai && f.fondateur) return `<button class="badge-f essai" data-pro-ouvrir>${compact ? '✦ #' + f.fondateur : tt('Fondateur', 'Founder') + ' #' + f.fondateur}</button>`;
@@ -12340,7 +12533,7 @@ async function chargerForfait(){
     if (vg !== (f.vue || 'admin')) { gardesVider(); MEMO.clear(); GARDE_SAUTER.t = Date.now(); try { localStorage.setItem('lr_vue_g', f.vue || 'admin'); } catch (e) {} } }
   document.body.classList.toggle('pro', !!f.pro && !f.local);
   document.body.classList.toggle('pro-payant', !!(f.payant || f.offert) && !f.local);
-  document.body.dataset.niveau = f.local ? 'gold' : (f.niveau || (f.pro ? 'gold' : 'bronze'));
+  document.body.dataset.niveau = (f.local || (f.admin && f.vue === 'admin')) ? 'gold' : (f.niveau || (f.pro ? 'gold' : 'bronze'));   // 13 dec 2026 : l'admin n'est pas « bronze »
   appliquerMarque();
   appliquerActivites();
   majNavSport();

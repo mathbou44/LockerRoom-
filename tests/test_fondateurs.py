@@ -74,4 +74,21 @@ for f in ("source/src_app.html", "ui/app.html"):                  # (ui/app.html
     assert "Founding member #${f.fondateur} of ${f.fondateurs_max" in h and ": Pro for ${j} more day" in h, f
     assert "6 months of Pro, on us. Tell us what to fix." in h and "6 mois de Pro offerts." in h, f
     assert h.count("texteEssai(") == 5 and ("'Founder')" in h or '"Founder")' in h), f
+
+# 8. 13 dec 2026 (Mathieu, sur son Profil : « Mon admin est en bronze ?! ») : en vue admin, une pastille « Admin » et le niveau
+# or, jamais « Bronze · Passer Pro » ; en vue « comme un Gratuit », l'admin voit toujours ce que ses clients voient
+import json as _json, subprocess as _sp, re as _re
+h = open(os.path.join(RACINE, "source/src_app.html"), encoding="utf-8").read()
+m = _re.search(r"function htmlBadge\(compact\)\{.*?\n\}\n", h, _re.S)
+assert m and "(f.local || (f.admin && f.vue === 'admin')) ? 'gold'" in h
+js = "const NATIF = false; const NP = () => true; const tt = (a, b) => b; let S = {};\n" + m.group(0) + """
+const cas = (f) => { S = {forfait: f}; return htmlBadge(false); };
+console.log(JSON.stringify([
+  cas({admin: true, vue: 'admin'}), cas({admin: true, vue: 'gratuit'}), cas({admin: false, vue: 'admin'}),
+  cas({admin: true, vue: 'admin', payant: true}), cas({admin: false, vue: 'admin', essai: true, fondateur: 17, jours_restants: 170})]));
+"""
+r = _json.loads(_sp.run(["node", "-e", js], capture_output=True, text=True, timeout=30).stdout)
+assert "ADMIN" in r[0] and "Go Pro" not in r[0] and "Bronze" not in r[0], r[0]
+assert "Bronze" in r[1] and "Go Pro" in r[1] and "Bronze" in r[2], r
+assert "ADMIN" in r[3] and "Founder #17" in r[4], r                     # (l'admin qui paie reste « Admin » en vue admin)
 print("OK fondateurs")

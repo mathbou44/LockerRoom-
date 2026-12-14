@@ -2704,3 +2704,49 @@ Sortir un calcul dans un enfant règle CE calcul ; le prochain qu'on n'a pas vu 
 - L'annonce publique (carrousel « The first 100 », 4 images) : à publier seulement APRÈS le déploiement, sinon la promesse est fausse.
 - Le site (slabcoach.com) dit encore « 14 jours de Pro offerts » : vrai pour le 101e compte, mais à compléter par une ligne « membres fondateurs : N places » tant qu'il en reste.
 
+**p210b (13 déc. 2026) — « Mon admin est en bronze ?! »**
+- Mathieu, sur son Profil : la pastille « Bronze · Go Pro ». Rien de cassé : son compte admin n'a ni abonnement ni Pro offert, donc `htmlBadge()` lui montrait le forfait gratuit (bronze = gratuit, or = Pro). L'en-tête, lui, montre déjà la pastille de vue « ADMIN ▾ » à la place.
+- Corrigé : en vue admin (`f.admin && f.vue === 'admin'`), la pastille est « ✦ ADMIN » (non cliquable, pas d'offre) et le niveau du logo est or. En vue « comme un Pro / un Gratuit », l'admin voit toujours exactement ce que ses clients voient. Test : `tests/test_fondateurs.py` §8 (la fonction est exécutée avec node).
+
+**Déploiement p209 + p210 (13 déc., 22:02 UTC, commit a2256a2)** : « Taches de fond : processus a part (pid 68, lance par 43) » ✓ ; mémoire 4,19 Go → 1,7-2,0 Go deux heures après (2,7 Go pendant le premier passage des enfants) ; aucun remplacement ni repli encore. À relire à 24 h.
+
+## p211 (13 déc. 2026, le soir) — L'admin n'est jamais limité ; le tri d'un gros lot ; l'attente du lot
+
+**Ce que Mathieu a vu** (un lot de 56 photos, 28 cartes) : « Mon admin est en bronze ?! », « ça dit 20 cartes mais j'avais 56 photos », l'écran « Your 20 prepared listings today are used: come back tomorrow », « quand tu cliques sur le crochet bleu, ça prend 5-6 secondes avant que ça ferme […] on ne sait pas si ça bug », « l'entête cache le loading bar », « c'est excessivement long ; il faut que la personne voie que ça avance ».
+
+**1. La cause du bronze et des limites** : son compte admin n'a ni abonnement ni Pro offert ; son essai fini, `forfaits.etat()` le rendait « gratuit », avec TOUTES les limites du forfait gratuit (`LIMITES` : 20 annonces préparées par jour, et 25 lectures de photos par mois dans `vision._limite_compte`). Les droits d'admin (la console) et le forfait étaient deux choses séparées.
+- Corrigé : `forfaits.compte_admin(cid)` (la règle de `Api._est_admin_compte` : une identité VÉRIFIÉE dans `LOCKERROOM_ADMINS`, sans la 2e vérification de session, qui protège la console et pas le forfait) → `etat()` rend `pro`, `offert`, `admin_compte` ; `vision._limite_compte()` rend None (aucun quota ; le plafond en $ du serveur reste). La vue « comme un Gratuit » de l'admin garde les limites : il voit ce que ses clients voient.
+- La pastille : en vue admin, toujours « ✦ ADMIN » (p210b la montrait seulement sans Pro).
+- ⚠ J'ai d'abord écrit à Mathieu que les 20 cartes venaient des 25 lectures par mois (« il t'en restait 20 ») : c'était une déduction, pas un fait. Son écran a montré l'autre limite (20 annonces préparées par jour). Même cause, mais je n'avais pas à donner un chiffre que je n'avais pas lu.
+
+**2. Le tri du lot revenait vide** (journal Render : deux `POST /api/photos_trier` de 17,1 s, réponse de 24 octets = `{"ok":true,"photos":[]}`) :
+- `vision.trier` donnait 40 jetons de réponse par photo ; une ligne `{"i","cote","carte","joueur"}` en prend plutôt 40 à 45 : la réponse d'un gros lot était coupée et perdue en entier. Maintenant 600 + 90 par photo, et le journal dit quand elle revient incomplète : « Tri du lot : N photos classees sur M (arret : …) ». **Hypothèse à confirmer au prochain gros lot** (pas de clé d'IA ici pour l'essayer).
+- Le tri raté se refaisait une 2e fois (`compterCartes` puis `trierLot`) : 17 s et 56 photos réduites pour rien. `TRI_RATE` garde les petites photos du 1er essai ; `lancerLot` ne retrie pas et s'en sert pour les lignes (plus de cases « 1, 2, 3 »).
+
+**3. L'écran d'attente**
+- « SlabCoach regarde tes photos… » : la roue était posée sur un cadre vide, donc glissée sous l'en-tête. Remplacé par `ecranTri` : « Preparing · 12 / 56 » avec la barre qui se remplit, puis « AI is sorting your photos… » avec une barre qui bouge (`.barre.va`) et « compte 15 à 30 secondes ».
+- Le lot : la barre du haut comptait les cartes FINIES, donc vide pendant tout l'envoi ; `lotPct` suit chaque étape de chaque carte. `lotReste` : « About 2 min left. » d'après le rythme de ce lot (rien avant 20 %, ni sur un lot repris).
+- Le crochet bleu : les 5-6 secondes sont celles du téléphone, qui convertit les photos avant de les remettre à l'app ; l'app ne peut rien dessiner par-dessus le sélecteur de photos. Une ligne le dit avant (« After the blue check, your phone takes a few seconds… »).
+- Tests : `tests/test_admin_jamais_limite.py` (les fonctions du lot sont exécutées avec node) ; vérifié à l'écran (430 × 932).
+
+**Pas fait** : envoyer 2 cartes à la fois (l'envoi se fait une carte à la fois, ~2 s chacune, pour la mémoire du téléphone : 13 nov.) ; le fond « en damier » qu'on voit sur ses captures d'iPhone (ici le fond est normal).
+
+## p212 (13 déc. 2026, le soir, suite) — Programmer sur eBay : la limite au début, l'envoi suivi carte par carte, le calendrier qui recommence
+
+**Ce que Mathieu a vécu** (20 cartes à programmer) : « eBay allows scheduling 21 days ahead at most » (bloqué à 1 par jour), le bouton figé sur « Blurring photo backgrounds… 19/19 » pendant 5 minutes (« est-ce que ça a bugué ? est-ce que ça l'envoie sur eBay ? »), puis « Listings scheduled ✓ 12/12 » avec « 12 refused by eBay : Tes 10 annonces gratuites du mois sont utilisées ». Ses mots : « il faut qu'il sache au début ; faut pas qu'il fasse tout le processus, puis à la fin ça dit non. Le gars va péter une coche », « un tableau avec les petites cartes, un crochet vert à chaque carte », « quand tu arrives à la fin des 21 jours, tu recommences au début », « on devrait savoir combien on l'a payé quand on met le prix de vente ».
+
+**Les faits (journal Render)** : `serie_programmer` a répondu 200 à 21:13:24 et la série est partie ; un seul `serie_etat` a suivi, puis plus rien : l'écran est resté sur le bouton. Je n'ai PAS trouvé pourquoi ce premier suivi ne s'est pas affiché (l'ancien `suivrePG` s'arrêtait en silence si la réponse manquait ou si l'adresse de la page avait changé). Les 12 refus venaient de NOTRE limite (10 annonces par mois du forfait gratuit, comptée dans le fil d'arrière-plan avec le vrai forfait : la vue « Platine » de l'admin n'y change rien), pas d'eBay. Cause réglée en p211 (admin jamais limité).
+
+**Ce qui change**
+- **La limite au début.** `quotaLot` / `limitesLot` : dès que les photos sont choisies (photothèque et « Choisir mes photos »), AVANT le tri et les lectures, on compare le nombre de cartes à ce que le forfait permet encore (lectures de photos du mois ; pour une vente : annonces du mois et annonces préparées du jour, `resume()["reste"]` donne maintenant `preparer_jour`). Pas assez → une fenêtre (plus un message de 5 secondes) : « Ton forfait permet encore 8 cartes… Faire les 8 premières » ou arrêter. Compte exact refait après le tri.
+- **Avant d'envoyer à eBay** : `lancerPG` vérifie les annonces restantes avant le fond flou ; `serie_programmer` les revérifie pour TOUTE la série avant de lancer quoi que ce soit (`{ok: False, limite, reste}`), dans la requête (donc le bon message sur iPhone). Plus aucune carte refusée une par une à la fin.
+- **L'écran d'envoi** (`rendreEnvoiPG`, `pgBilan`) : dès le toucher, l'écran change : « Photos · 12 / 19 » (le fond flou ; une carte gradée garde sa photo, d'où 19 sur 20), puis « Sending to eBay · 8 / 20 » avec une case numérotée par carte : crochet vert quand eBay a donné le numéro de l'annonce, « ! » si elle n'est pas partie. `suivrePG` réessaie une réponse qui ne vient pas (« le serveur ne répond pas : on réessaie ») au lieu de s'arrêter.
+- **Le bilan honnête** : « 20 listings scheduled », « 8 scheduled · 12 not sent » ou « Nothing was sent » ; les raisons regroupées (« 12 cards : … », plus « refused by eBay » pour notre limite) ; « Try these 12 cards again ». Si la personne avait quitté l'écran, le bilan d'une série avec des cartes pas envoyées lui est montré une fois à son retour (`pgBilanAVoir`).
+- **Le calendrier** (`pgDates`, `pgPlaces`) : au bout des 21 jours d'eBay (moins 2 h de marge), on repart de la première place, une heure plus tard : 2e tour, 3e tour. Plus de blocage ; une ligne le dit (« … we start again from the first slot, one hour later (2 rounds) »). (Cette idée existait le 5 nov., retirée le 16 nov. avec la refonte des rythmes.)
+- **Le prix payé** (`pgPaye`) : sous la case du prix de vente, « Paid $40 » en gris, orange dès que le prix tapé est en dessous ; la case vide le montre entre parenthèses. `serie_candidates` rend `cout`.
+- Tests : `tests/test_programmer_honnete.py` (serveur + fonctions de l'écran exécutées avec node) ; écrans vérifiés (430 × 932).
+
+**La photo « tournée » (Kyrou)** : l'app ne tourne jamais une photo d'un quart de tour ; `photoStudio` met seulement le bord du bas à l'horizontale (quelques degrés). Les deux photos sont gardées comme le téléphone les donne ; sur cette carte le devant est imprimé en paysage et le dos en portrait, et les deux textes se lisent à l'endroit. Rien de changé. Idée si ça revient : un bouton « tourner » dans la fiche.
+
+**Pas fait** : envoyer 2 cartes à la fois ; les messages d'erreur du serveur restent en français dans l'app en anglais ; le fond « en damier » des captures d'iPhone.
+

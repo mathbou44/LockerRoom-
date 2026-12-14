@@ -7844,6 +7844,7 @@ class Api:
             except ValueError:
                 orig = []
             out.append({"id": c["id"], "titre": c.get("titre") or ebay_csv.titre_annonce(c), "prix": prix, "photo": c.get("photo"),
+                        "cout": c.get("cout"),          # 13 dec 2026 : le prix paye, montre sous la case du prix de vente
                         "nb_photos": len(ph), "emplacement": c.get("emplacement"),
                         # 11 nov 2026 (Mathieu : « le cadre flou n'a pas ete mis autour de celle-ci ») : l'app refait le fond flou
                         # des cartes qui ne l'ont pas encore, avant de les programmer
@@ -7889,6 +7890,18 @@ class Api:
         ids = [int(i) for i in (ids or [])][:200]
         if not ids:
             return {"ok": False, "erreur": "Choisis au moins une carte"}
+        # 13 dec 2026 (Mathieu, 12 cartes refusees a la fin : « il faut qu'il sache au debut ; faut pas qu'il fasse tout le
+        # processus, puis a la fin ca dit non ») : la limite du forfait se verifie ICI, avant de lancer quoi que ce soit, pour
+        # toute la serie. Avant, chaque carte la decouvrait une par une en arriere-plan, et l'ecran disait « refusee par eBay ».
+        import forfaits
+        if not forfaits.est_pro():
+            lim_a = forfaits.LIMITES["annonces_mois"]
+            reste_a = lim_a - forfaits.utilise("annonces_mois")
+            if reste_a <= 0:
+                return {"ok": False, "erreur": str(forfaits.LimiteAtteinte("annonces_mois", lim_a)), "pro_requis": True, "limite": "annonces_mois", "reste": 0}
+            if len(ids) > reste_a:
+                return {"ok": False, "limite": "annonces_mois", "reste": reste_a,
+                        "erreur": f"Ton forfait permet encore {reste_a} annonce{'s' if reste_a > 1 else ''} ce mois-ci : choisis {reste_a} carte{'s' if reste_a > 1 else ''} au plus."}
         try:
             ecart = max(0.25, float(ecart_h or 24))
             t0 = _dt.fromisoformat(str(debut).replace("Z", "+00:00"))

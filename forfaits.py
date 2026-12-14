@@ -148,6 +148,24 @@ def fondateurs_places():
     return max(0, FONDATEURS_MAX - dernier)
 
 
+def compte_admin(cid, info=None):
+    """13 dec 2026 (Mathieu : « Mon admin est en bronze ?! », puis « 20 cartes mais j'avais 56 photos » et « Your 20 prepared
+    listings today are used ») : son compte admin, une fois son essai fini, tombait au forfait Gratuit avec toutes ses limites
+    (20 annonces preparees par jour, 25 lectures de photos par mois...). Un compte admin n'est jamais limite.
+    La meme regle que lockerroom.Api._est_admin_compte (une identite VERIFIEE dans LOCKERROOM_ADMINS), sans la 2e verification
+    de la session : celle-la protege la console, pas le forfait, et les taches de fond n'ont pas de session."""
+    admins = {x.strip().lower() for x in os.environ.get("LOCKERROOM_ADMINS", "").split(",") if x.strip()}
+    if not admins or not cid:
+        return False
+    if info is None:
+        import comptes
+        info = comptes.info(cid) or {}
+    v = {cid, info.get("ebay_username")}
+    if info.get("env") in ("production", "sandbox"):
+        v.add(info.get("username"))
+    return bool({str(x).strip().lower() for x in v if x} & admins)
+
+
 def etat(cid=None):
     """{pro, essai, jours_restants, payant, offert} du compte courant (ou du compte cid, pour l'admin)."""
     import comptes
@@ -177,7 +195,8 @@ def etat(cid=None):
             payant = time.time() < float(info.get("forfait_fin") or 0) + 3 * 86400
         except (TypeError, ValueError):
             payant = False
-    don = offert(info)
+    adm = compte_admin(cid, info)               # 13 dec 2026 : un compte admin a tout, toujours (Pro offert, jamais limite)
+    don = offert(info) or (adm and not payant)
     try:
         fin = datetime.fromisoformat(str(info.get("cree_le"))[:19]) + timedelta(days=ESSAI_JOURS + int(info.get("essai_bonus_jours") or 0))
     except (ValueError, TypeError):
@@ -187,7 +206,7 @@ def etat(cid=None):
     return {"pro": payant or essai or don or platine, "platine": bool(platine), "essai": essai, "payant": payant, "offert": don, "jours_restants": reste,
             "source": info.get("forfait_source") if payant else None, "annule": bool(info.get("forfait_annule")),
             "essai_fin": fin.isoformat(timespec="minutes") if fin else None,
-            "fondateur": int(info.get("fondateur") or 0) or None, "fondateurs_max": FONDATEURS_MAX}
+            "fondateur": int(info.get("fondateur") or 0) or None, "fondateurs_max": FONDATEURS_MAX, "admin_compte": adm}
 
 
 def est_pro():
@@ -280,7 +299,7 @@ def produit_permis(pid):
 def resume():
     """Pour l'ecran : forfait, essai, et ce qui reste dans le Gratuit."""
     e = etat()
-    reste = {k: (None if e["pro"] else max(0, LIMITES[k] - utilise(k))) for k in ("annonces_mois", "valeur_jour", "radar_semaine")}
+    reste = {k: (None if e["pro"] else max(0, LIMITES[k] - utilise(k))) for k in ("annonces_mois", "valeur_jour", "radar_semaine", "preparer_jour")}
     lim = dict(LIMITES)
     try:                                         # 21 nov 2026 : les cartes visibles du Radar en Gratuit (pour la fenetre « Passer Pro »)
         import lockerroom
