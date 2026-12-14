@@ -131,11 +131,9 @@ def plafond_jour():
 def _plafond_cs():
     """CompSniper principal : le budget du jour = ce qui reste du mois (LR_HISTORIQUE_MOIS) reparti sur les jours qui
     restent, ajuste au jour de la semaine (le jeudi plus). Les credits deja pris aujourd'hui restent dans le calcul."""
-    import calendar
     import historique
-    m = datetime.utcnow()
     u = historique.utilises()
-    reste_j = calendar.monthrange(m.year, m.month)[1] - m.day + 1
+    reste_j = historique.jours_restants()               # 14 dec 2026 : du CYCLE de CompSniper (22 -> 22), plus du mois du calendrier
     reste = max(0, historique.budget_mois() - (u["mois"] - u["jour"]))
     return min(reste, budget_du_jour(max(1, reste // max(1, reste_j)))) if reste else 0
 

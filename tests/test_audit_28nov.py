@@ -30,7 +30,7 @@ assert "tt('Profit des ventes, mois par mois', 'Sales profit, month by month')" 
 assert ".notifs.nx #nt-liste:has(> .nt-vide){columns:auto}" in S
 assert "html body .ecran.bk-page > .entete.bk-ent > .pastilles{margin-left:0}" in S
 assert ".lot-scan-b .ap-t{display:flex; flex-direction:column" in S
-assert "${n ? ` <b>${n}</b>` : ''}</button>" in S
+assert "function bandeauAFinir(){" in S        # 14 dec 2026 : « A finir » n'est plus une pastille avec son compte : une ligne dans la liste
 assert "function ajusterNomsSlab(racine)" in S and "map(w => w.length)) > 9 ? 'long'" in S
 assert "det: sansNomJoueur(titreCourt(x.titre), x.joueur)," in S
 assert "<span class=\"lien-fc-q\">" in S and ".ecran.joueur .lien-fc-q" in S

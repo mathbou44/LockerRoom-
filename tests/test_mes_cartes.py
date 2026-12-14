@@ -41,6 +41,13 @@ p2 = carte(titre="2023 Upper Deck Young Guns Connor Bedard Rookie", joueur="Conn
 T3 = "2024-25 Upper Deck Series 1 Young Guns Macklin Celebrini #201"
 c3 = carte(titre=T3, joueur="Macklin Celebrini", cout=210, source="achat eBay")
 achat("333", T3, 210, c3)
+# d) 14 dec, 14 h 21 (« toutes les cartes que tu me demandes si elles sont identiques sont completement differentes ») : le meme
+#    joueur ne suffit jamais. Une Clear Cut Canvas Signatures /63 et une Metal Universe Gold Bullion ; une Young Guns et sa Canvas.
+T5 = "2023-24 Upper Deck Clear Cut Canvas Signatures Red Ink Brad Marchand /63 #CS-BM Boston"
+c5 = carte(titre=T5, joueur="Brad Marchand", cout=86, source="achat eBay")
+achat("555", T5, 86, c5)
+p5 = carte(titre="2023-24 Skybox Metal Universe Gold Bullion Brad Marchand #GB-32", joueur="Brad Marchand", statut="Listée", item_number="256005")
+p6 = carte(titre="2024-25 Upper Deck Young Guns Canvas Macklin Celebrini", joueur="Macklin Celebrini", cout=150)
 avant = ids()
 r = api.achats_rapprocher()
 assert r["ok"] and r["changes"] == 1, r
@@ -48,6 +55,7 @@ apres = ids()
 assert c1 not in apres and p1 in apres, (avant, apres)                              # la copie est partie, la carte programmee reste
 assert api.carte_lire(p1)["cout"] == 60 and api.carte_lire(p1)["statut"] == "Listée"     # elle a pris le vrai prix paye
 assert c2 in apres and p2 in apres and c3 in apres                                  # rien d'autre n'a bouge
+assert c5 in apres and p5 in apres and p6 in apres and not any(x["copie"]["id"] in (c5, c3) for x in r["a_voir"]), r["a_voir"]     # jamais demande pour 2 cartes differentes
 paires = [(x["copie"]["id"], x["carte"]["id"]) for x in r["a_voir"]]
 assert paires == [(c2, p2)], r["a_voir"]                                            # la paire douteuse est rendue, pas fusionnee
 assert r["a_voir"][0]["copie"]["cout"] == 340 and r["a_voir"][0]["carte"]["sur_ebay"] is False
@@ -114,10 +122,12 @@ assert v["tous"] == [1, 2, 3, 4, 5, 6, 8] and v["listee"] == [2, 3] and v["colle
 assert not (set(v["listee"]) & set(v["achetees"])) and not (set(v["collection"]) & set(v["achetees"]))        # une carte programmee n'est JAMAIS « pas sur eBay »
 assert r["tri"]["recent"] == [8, 6, 5, 4, 3, 2, 1] and r["tri"]["vieux"][0] == 1 and r["tri"]["joueur"][0] == "Bedard" and r["tri"]["cout"] == [8, 1, 3] and r["tri"]["iq"] == [3, 1]
 # ... la barre : 2 onglets ; les 4 filtres et le tri dessous ; plus de vue a part pour les achats
-fb, sb = fn("filtresBarreInv"), fn("sousBarreInv")
-assert "tt('Mes cartes', 'My cards')" in fb and 'data-f="vendue"' in fb
-assert "LIB_FILTRE('collection')" not in fb and "'listee'" not in fb and "triAchHtml" not in fb
-assert "MES_CARTES.map(k =>" in sb and "triInvHtml()" in sb
+# ... 14 h 19 (« trop d'etages : pas besoin de My cards puis Sold, il resterait juste les 5 options ») : UNE rangee de 5 et UN bouton
+fb = fn("filtresBarreInv")
+assert "const ONGLETS_INV = ['tous', 'achetees', 'listee', 'collection', 'vendue'];" in h and "ONGLETS_INV.map(k =>" in fb
+assert "My cards" not in fb and "chip-afinir" not in fb and "triInvHtml" not in fb and fb.count('id="i-plus-f"') == 1
+assert 'data-ft="${k}"' in h and "$$('[data-ft]').forEach(b => b.onclick = () => { S.triInv = b.dataset.ft;" in h          # le tri : dans la feuille du bouton rond
+assert "function bandeauAFinir(){" in h and "bandeauAFinir();\n  if (MES_CARTES.includes" in h                       # « A finir » : une ligne dans la liste
 assert "const MES_CARTES = ['tous', 'achetees', 'listee', 'collection'];" in h and "filtreInv:'tous', rechInv:''" in h
 ci = fn("chargerInventaire")
 assert "vueAchetees()" not in ci and "serieSuivreInv();" in ci and "rapprocherInv();" in ci
@@ -128,5 +138,5 @@ assert "S.serieVive = Date.now();\n  suivrePG(r);" in h and "S.serieVive = e.en_
 assert "MEMO.clear(); GARDE_SAUTER.t = Date.now();\n  if (S.serieSuivi) return;" in fn("serieSuivreInv")
 assert "'achats_rapprocher', 'photo_identifier'" in h and "API.doublon_regler(p.copie.id, p.carte.id, meme)" in fn("feuilleDoublon")
 a = open(os.path.join(RACINE, "ui/app.html"), encoding="utf-8").read()
-assert "My cards" in a and "Not listed" in a and "Is this the same card?" in a and "achats_rapprocher" in a
+assert "Not listed" in a and "Is this the same card?" in a and "achats_rapprocher" in a and "Sort and filter" in a
 print("OK mes cartes : une liste, un etat par tuile, une carte = une fiche")

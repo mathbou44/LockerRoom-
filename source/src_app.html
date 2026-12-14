@@ -754,7 +754,18 @@ body.fetes .mot-ic{color:var(--h4,#F1D58E)}
   background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.12); cursor:pointer}
 .isl-sc b{display:block; font:700 22px/1 var(--f-cond) !important; color:#F4F2F8} .isl-sc small{display:block; margin:0 !important; font:700 8.5px/1 var(--f-cond) !important; letter-spacing:.12em; color:#A9A6B4; text-transform:uppercase}
 .isl-sc.vert b{color:var(--vert)} .isl-sc.or b{color:var(--or)} .isl-sc.acc b{color:var(--acc)} .isl-sc.rouge b{color:var(--rouge)} .isl-sc.vide b{color:#6E6B78}
-/* 14 dec 2026 : « Mes cartes » : les 4 filtres de la meme liste (un controle segmente, comme iOS) et le tri */
+/* 14 dec 2026, 14 h 19 : UNE rangee de 5 (Tout · Pas sur eBay · Sur eBay · Collection · Vendues) + un bouton rond ; le resume : une ligne */
+.i-filtres{display:flex !important; align-items:center; gap:8px; flex-wrap:nowrap; overflow:visible}
+.i-filtres .i-seg{flex:1; min-width:0; padding:3px; border-radius:11px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch} .i-filtres .i-seg::-webkit-scrollbar{display:none}
+.i-filtres .i-seg button{flex:1 0 auto; height:32px; padding:0 8px; font-size:13px; border-radius:8px; letter-spacing:0; text-transform:none; white-space:nowrap}
+.i-filtres .i-f-rond{flex:none} .i-filtres .i-f-rond.actif{color:var(--acc); border-color:color-mix(in srgb, var(--acc) 60%, transparent)}
+@media (max-width:389px){ .i-filtres .i-seg button{font-size:12px; padding:0 6px} }
+.ecran:has(#i-sous) .inv-res{min-height:0; margin:0 0 10px; padding:2px 2px; background:transparent; border-radius:0; gap:8px}
+.ecran:has(#i-sous) .inv-res .ir-n{flex:none; font-size:14px} .ecran:has(#i-sous) .inv-res .ir-n b{font-size:14px}
+.ecran:has(#i-sous) .inv-res .ir-v{font:600 14px var(--f); color:var(--doux); margin-right:auto} .ecran:has(#i-sous) .inv-res .ir-v::before{content:'· '}
+.ecran:has(#i-sous) .inv-res > i{font-size:16px}
+.inv-afin{border-color:color-mix(in srgb, var(--vert) 40%, transparent); background:color-mix(in srgb, var(--vert) 9%, transparent)} .inv-afin i{color:var(--vert)}
+/* (avant, 14 dec matin) : « Mes cartes » : les 4 filtres de la meme liste (un controle segmente, comme iOS) et le tri */
 .i-sous{display:flex; align-items:center; gap:8px; margin:0} .i-tab.vide{display:none !important} .i-sous[hidden]{display:none}
 .i-sous .i-seg{flex:1; min-width:0; padding:3px; border-radius:11px} .i-sous .i-seg button{height:32px; font-size:13px; border-radius:8px; letter-spacing:0; text-transform:none}
 .i-sous .i-tri{flex:none; position:relative; overflow:hidden; cursor:pointer; width:38px; height:38px; padding:0; border-radius:50%; display:grid; place-items:center}
@@ -19105,20 +19116,17 @@ function trierInv(l, tri, scores){
     cout: (a, b) => n_(b.cout, -1) - n_(a.cout, -1) || b.id - a.id, iq: (a, b) => n_(sc[b.id], -1) - n_(sc[a.id], -1) || b.id - a.id}[tri];
   return C ? l.slice().sort(C) : l.slice().sort((a, b) => b.id - a.id);
 }
+// 14 dec 2026, 14 h 19 (Mathieu, sa capture du nouvel inventaire : « il y a comme trop d'etages : Search, My cards / Sold, All /
+// Not listed…, puis une espece d'onglet en dessous. Pas besoin de My cards puis Sold : on met Sold dans la meme rangee, il
+// resterait juste les 5 options ») : UNE rangee (Tout · Pas sur eBay · Sur eBay · Collection · Vendues) et UN bouton rond qui
+// ouvre le tri et les autres filtres. « A finir » n'est plus une pastille : une ligne dans la liste, seulement s'il y en a.
+const ONGLETS_INV = ['tous', 'achetees', 'listee', 'collection', 'vendue'];
 function filtresBarreInv(){
-  const f = S.filtreInv || 'tous', mes = MES_CARTES.includes(f), autre = !mes && !['vendue', 'afinir'].includes(f), sp = S.sportInv, n = nbAFinir();
-  const haut = ''
-    + (n || f === 'afinir' ? `<button class="chip chip-afinir ${f === 'afinir' ? 'on' : ''}" data-f="afinir">${LIB_FILTRE('afinir')}${n ? ` <b>${n}</b>` : ''}</button>` : '')
-    + `<button class="chip ${mes ? 'on' : ''}" data-f="tous">${tt('Mes cartes', 'My cards')}</button><button class="chip ${f === 'vendue' ? 'on' : ''}" data-f="vendue">${LIB_FILTRE('vendue')}</button>`
-    + (autre || sp ? `<button class="chip on" id="i-plus-f">${autre ? LIB_FILTRE(f) : nomSport(sp)} ▾</button>`
-      : `<button class="chip i-f-rond" id="i-plus-f" aria-label="${esc(tt('Plus de filtres', 'More filters'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.reglages}</svg></button>`);
-  return haut;
+  const f = S.filtreInv || 'tous', autre = !ONGLETS_INV.includes(f), sp = S.sportInv, tri = MES_CARTES.includes(f) && f !== 'collection' && !!(S.triInv || '');
+  return `<div class="seg i-seg">${ONGLETS_INV.map(k => `<button class="${f === k ? 'on' : ''}" data-f="${k}">${k === 'vendue' ? LIB_FILTRE('vendue') : LIB_SOUS(k)}</button>`).join('')}</div>`
+    + `<button class="chip i-f-rond ${autre || sp || tri ? 'actif' : ''}" id="i-plus-f" aria-label="${esc(tt('Trier et filtrer', 'Sort and filter'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_PIL.reglages}</svg></button>`;
 }
-// la 2e rangee, sous « Mes cartes » seulement : les 4 filtres de la meme liste, et le tri a droite
-function sousBarreInv(){
-  const f = S.filtreInv || 'tous';
-  return MES_CARTES.includes(f) ? `<div class="seg i-seg">${MES_CARTES.map(k => `<button class="${f === k ? 'on' : ''}" data-f="${k}">${LIB_SOUS(k)}</button>`).join('')}</div>${f === 'collection' ? '' : triInvHtml()}` : '';
-}
+function sousBarreInv(){ return ''; }
 // 31 oct 2026 (Mathieu : « a vendre rapidement ou collection : deux mentalites ; simple, beau, l'info en quelques secondes ») :
 // 3 tuiles en haut de l'inventaire, comme l'accueil. Collection : ce qu'elle vaut et comment elle bouge, sa rarete, la
 // carte qui monte le plus. A vendre : combien, le temps reel pour vendre, ce qui dort (un tap : la liste).
@@ -19238,6 +19246,7 @@ function brancherTriAch(){
     const b = at.closest('.i-tri'); if (b) b.classList.toggle('actif', !!S.achTri); vueAchetees(); };
 }
 function brancherFiltresInv(){
+  if (S.triInv == null) { try { S.triInv = localStorage.getItem('lr_inv_tri') || ''; } catch (e) { S.triInv = ''; } }
   brancherTriAch();
   { const sz = $('#i-sous'); if (sz) { sz.innerHTML = sousBarreInv(); sz.hidden = !sz.innerHTML; } }
   { const ti = $('#inv-tri'); if (ti) ti.onchange = () => { vibrer(); S.triInv = ti.value; try { localStorage.setItem('lr_inv_tri', S.triInv); } catch (e) {} chargerInventaire(); }; }
@@ -19249,11 +19258,14 @@ function brancherFiltresInv(){
     const ps = S.parSportInv || {}, sports = Object.entries(ps).sort((a, b) => b[1] - a[1]);
     // 20 nov 2026 (Mathieu : « beaucoup trop de choix pour rien ; mieux d'en donner un peu moins ») : la feuille ne repete plus les
     // filtres deja visibles en haut (Tout, Collection, Sur eBay, Achetees, Vendues) ni « A finir » (sa pastille apparait seule)
-    const VIS = ['tous', 'collection', 'listee', 'achetees', 'vendue', 'afinir'];
-    ouvrirFeuille(`<h3>${tt('Filtrer', 'Filter')}</h3><div class="menu-f">${filtresInv().filter(([k]) => !VIS.includes(k)).map(([k]) => `<button class="choix-f ${S.filtreInv === k ? 'on' : ''}" data-ff="${k}">${LIB_FILTRE(k)}${S.filtreInv === k ? ' ✓' : ''}</button>`).join('')}</div>
+    const VIS = ['tous', 'collection', 'listee', 'achetees', 'vendue'];
+    const fT = S.filtreInv || 'tous', avecTri = MES_CARTES.includes(fT) && fT !== 'collection', triK = TRIS_INV().some(t => t[0] === (S.triInv || '')) ? (S.triInv || '') : '';
+    ouvrirFeuille(`${avecTri ? `<h3>${tt('Trier', 'Sort')}</h3><div class="menu-f">${TRIS_INV().map(([k, l]) => `<button class="choix-f ${triK === k ? 'on' : ''}" data-ft="${k}">${esc(l)}${triK === k ? ' ✓' : ''}</button>`).join('')}</div>` : ''}
+      <h3${avecTri ? ' style="margin-top:18px"' : ''}>${tt('Filtrer', 'Filter')}</h3><div class="menu-f">${filtresInv().filter(([k]) => !VIS.includes(k)).map(([k]) => `<button class="choix-f ${S.filtreInv === k ? 'on' : ''}" data-ff="${k}">${LIB_FILTRE(k)}${S.filtreInv === k ? ' ✓' : ''}</button>`).join('')}</div>
       ${sports.length > 1 ? `<div class="sous">${tt('Sport', 'Sport')}</div><div class="menu-f"><button class="choix-f ${S.sportInv ? '' : 'on'}" data-fs="">${tt('Tous les sports', 'All sports')}${S.sportInv ? '' : ' ✓'}</button>${sports.map(([k, n]) => `<button class="choix-f ${S.sportInv === k ? 'on' : ''}" data-fs="${k}">${nomSport(k)} · ${n}${S.sportInv === k ? ' ✓' : ''}</button>`).join('')}</div>` : ''}`);
     const fin = () => { fermerFeuille(); const z = $('.i-filtres'); if (z) { z.innerHTML = filtresBarreInv(); brancherFiltresInv(); } chargerInventaire(); };
     $$('[data-ff]').forEach(b => b.onclick = () => { S.filtreInv = b.dataset.ff; fin(); });
+    $$('[data-ft]').forEach(b => b.onclick = () => { S.triInv = b.dataset.ft; try { localStorage.setItem('lr_inv_tri', S.triInv); } catch (e) {} fin(); });
     $$('[data-fs]').forEach(b => b.onclick = () => { S.sportInv = b.dataset.fs || null; fin(); });
     const fa = $('#ff-ach'); if (fa) fa.onclick = () => { fermerFeuille(); feuilleAchats(); };
   };
@@ -19348,14 +19360,20 @@ function repere(c){
   const nRef = compsOk ? (c.comps_n || 0) : (m && m.n) || 0;
   if (parVentes && ((!compsOk && m && m.verdict === 'verifier') || (ecart > 1 && nRef < 8)))
     return {cl:'acc', court: tt('À vérifier', 'Check the comps'), long: long + tt(' · même version ?', ' · same version?'), ventes: parVentes, ref, douteux: true};
-  if (ecart >= -0.05 && ecart <= B.vert) return {cl:'vert', court: tt('Bon prix', 'Good price'), long, ventes: parVentes, ref};
+  // 14 dec 2026, 15 h 56 (Mathieu, a « toute carte listee sous sa plus haute vente des 3 derniers mois entre dans Too low ? » :
+  // « oui, sinon ca va creer des ambiguites ») : UNE regle quand la plus haute vente est connue. Sous cette vente : « Peut
+  // monter » (meme au-dessus de la mediane) ; de cette vente a +10 % (ou au prix vise, arrondi) : « Bon prix » ; au-dessus : cher.
+  const haut = compsOk ? nb(c.comps_haut) : null, lh = haut ? long + tt(' · plus haute ', ' · highest ') + argentCourt(haut) : long;
+  if (haut && prix < haut && prixVise(haut) > prix && ecart >= -0.05) return {cl:'acc', court: tt('Peut monter', 'Room to raise'), long: lh, ventes: parVentes, ref, sousHaut: true};
+  if (haut && prix >= haut && prix <= Math.max(haut * 1.10, prixVise(haut))) return {cl:'vert', court: tt('Bon prix', 'Good price'), long: lh, ventes: parVentes, ref};
+  if (ecart >= -0.05 && ecart <= B.vert && !(haut && prix > haut)) return {cl:'vert', court: tt('Bon prix', 'Good price'), long, ventes: parVentes, ref};
   // 21 nov 2026 (Mathieu, une Buium a 40 $ « Too high +86 % » avec des ventes a 45 et 51 $ ; une Marchand /250 « +1308 % » :
   // « je ne suis pas trop cher : c'est normal d'etre egal au plus haut comp, ou 10-15 % au-dessus de la mediane ponderee ») :
   //  - un prix jusqu'a la plus haute vente retenue n'est jamais « cher » : « Haut de la fourchette » ;
   //  - sans ventes reelles (valeur estimee, annonces), un ecart de plus du double dit que le REPERE est douteux, pas le prix :
   //    on ne dit rien (aucun faux indice)
-  const haut = compsOk ? nb(c.comps_haut) : null;
-  if (ecart > B.vert && haut && prix <= haut * 1.02) return {cl:'or', court: tt('Haut de la fourchette', 'Top of the range'), long: long + tt(' · plus haute ', ' · highest ') + argentCourt(haut), ventes: parVentes, ref, hautOk: true};
+  // (14 dec 2026 : « Haut de la fourchette » n'existe plus : sous la plus haute vente = « Peut monter », juste au-dessus = « Bon prix »)
+  if (haut && prix > haut && ecart <= B.vert) return {cl:'or', court: tt(`Un peu cher +${pct(prix / haut - 1)} %`, `A bit high +${pct(prix / haut - 1)}%`), long: lh, ventes: parVentes, ref};
   if (ecart > 1 && !parVentes) return null;
   if (ecart > B.rouge) return {cl:'rouge', court: tt(`Trop cher +${pct(ecart)} %`, `Too high +${pct(ecart)}%`), long, ventes: parVentes, ref};
   if (ecart > B.vert) return {cl:'or', court: tt(`Un peu cher +${pct(ecart)} %`, `A bit high +${pct(ecart)}%`), long, ventes: parVentes, ref};
@@ -19678,6 +19696,12 @@ async function rapprocherInv(){
   if (r.changes) { MEMO.clear(); GARDE_SAUTER.t = Date.now(); if ((location.hash || '').startsWith('#inventaire')) { await chargerInventaire(); return; } }
   bandeauDoublons();
 }
+function bandeauAFinir(){
+  const z = $('#i-liste'), n = nbAFinir(), v = $('#i-afin'); if (v) v.remove();
+  if (!z || !n || !MES_CARTES.includes(S.filtreInv || 'tous') || S.filtreInv === 'collection' || S.selInv) return;
+  z.insertAdjacentHTML('afterbegin', `<button class="inv-dbl inv-afin" id="i-afin"><span><b>${n > 1 ? tt(`${n} cartes prêtes à publier`, `${n} cards ready to list`) : tt('Une carte prête à publier', 'One card ready to list')}</b></span><i>${tt('Finir', 'Finish')} ›</i></button>`);
+  $('#i-afin').onclick = () => { vibrer(); S.filtreInv = 'afinir'; const fz = $('.i-filtres'); if (fz) { fz.innerHTML = filtresBarreInv(); brancherFiltresInv(); } chargerInventaire(); tableauInv(); };
+}
 function bandeauDoublons(){
   const z = $('#i-liste'), l = S.dblAVoir || []; if (!z) return;
   const v = $('#i-dbl'); if (v) v.remove();
@@ -19743,7 +19767,8 @@ async function chargerInventaire(){
   const z = $('#i-liste'); if (!z) return;
   const vendues = S.filtreInv === 'vendue';
   const valeur = l.reduce((s, c) => s + (nb(vendues ? c.prix_vendu : (c.valeur ?? c.prix_demande)) || 0), 0);
-  const rep = l.map(repere).filter(Boolean), bien = rep.filter(r => r.cl === 'vert').length, cher = rep.filter(r => r.cl === 'rouge' || r.cl === 'or').length, bas = rep.filter(r => r.cl === 'acc').length;
+  // 14 dec 2026 : « 40 too pricey » sur la liste, « Too high 24 » dans la feuille : le meme compte partout (ce qu'on peut corriger)
+  const rep = l.map(repere).filter(Boolean), bien = rep.filter(r => r.cl === 'vert').length, cher = prixACorriger(l, 'baisser').length, bas = prixACorriger(l, 'monter').length;
   S.parSportInv = parSport; S.invL = l;
   if (S.filtreInv === 'vendue' && !S.dortIds) { S.invVendL = l; tuilesVendues(); } else if (S.filtreInv === 'vendue') tuilesVendues();
   if (loc) {}
@@ -19806,6 +19831,7 @@ async function chargerInventaire(){
   if (S.selInv) { S.selInv = new Set([...S.selInv].filter(id => l.some(c => c.id === id))); $$('#i-liste .tuile-inv').forEach(r => r.classList.toggle('choisie', S.selInv.has(+r.dataset.id))); }
   const bs = $('#i-sel'); if (bs) bs.onclick = () => { vibrer(); S.selInv = S.selInv ? null : new Set(); S.selBut = null; chargerInventaire(); };
   barreSelInv();
+  bandeauAFinir();
   if (MES_CARTES.includes(S.filtreInv || 'tous') && S.filtreInv !== 'collection') rapprocherInv();
   estimerManquantes(l);
   poserScoresInv();
@@ -19978,16 +20004,36 @@ function rond5(v, plafond){
   if (plafond && p >= plafond) p = Math.max(5, Math.ceil(plafond / 5) * 5 - 5);
   return p;
 }
+// 14 dec 2026, 14 h 25 (Mathieu, « Fix my prices » : « pourquoi y'en a une qui descend dans le Too low, et y'en a qui restent
+// au meme montant ? » : une SPx a 20 $ -> 10 $ (-50 %) dans « Too low », des cartes a 5 $ -> 5 $ (0 %) dans les deux listes).
+// Les annonces a corriger (pur) : -> [{c, avant, prix}]. Trois regles qui manquaient :
+//  - « A verifier » (le prix fait plus du double du repere, peu de ventes : sans doute une AUTRE version) n'est PAS « sous le
+//    marche » : il portait la meme couleur, et arrivait dans « Too low » avec un prix a la baisse ;
+//  - « Trop bas » va dans « a monter », pas dans « trop cheres » ; « Haut de la fourchette » n'est jamais « trop cher » ;
+//  - un prix qui ne change pas une fois arrondi (5 $ reste 5 $, le plancher) ou qui irait dans le mauvais sens : pas dans la liste.
+function prixACorriger(L, verdict){
+  return (L || []).map(c => {
+    if (!(c.statut === 'Listée' && c.item_number && c.marche && nb(c.marche.suggestion))) return null;
+    const r = repere(c); if (!r || r.douteux) return null;
+    if (verdict === 'baisser' ? !(['rouge', 'or'].includes(r.cl) && !r.bas) : !(r.cl === 'acc' || r.bas)) return null;
+    // 8 nov 2026 : le prix vise garde la marge de nego (marche + nego %), comme le repere des tuiles
+    const avant = nb(c.prix_demande), haut = hautVentes(c);
+    const prix = haut ? prixVise(haut) : rond5(r.ref ? r.ref * (1 + nego() / 100) : nb(c.marche.suggestion), verdict === 'baisser' ? avant : null);
+    if (!avant || !prix || (verdict === 'baisser' ? prix >= avant : prix <= avant)) return null;
+    return {c, avant, prix, haut, on: true, etat: ''}; }).filter(Boolean);
+}
+// 14 dec 2026, 14 h 37 (Mathieu : « pour les prix, oublie pas qu'on doit etre plus haut de 5-10 % de la last sold la plus
+// elevee des 3 derniers mois ») : la plus haute vente retenue de la carte (90 jours, sans les prix aberrants : comps_haut) ;
+// le prix vise = le multiple de 5 le plus pres de +7,5 %, jamais sous cette vente (43 $ -> 45 $ ; 100 $ -> 110 $ ; 22 $ -> 25 $)
+function hautVentes(c){ const cv = nb(c.comps_valeur); return cv && (c.comps_sure || (c.comps_n || 0) >= 3) ? nb(c.comps_haut) : null; }
+function prixVise(haut){ let p = Math.max(5, Math.round(haut * 1.075 / 5) * 5); if (p < haut) p += 5; return p; }
 function feuillePrixRapide(verdict){
   verdict = verdict === 'monter' ? 'monter' : 'baisser';
   const L = S.invL || [];
-  const cl = (c) => { const r = repere(c); return r && r.cl; };
-  const prend = (v) => (c) => c.statut === 'Listée' && c.item_number && c.marche && nb(c.marche.suggestion) && (v === 'baisser' ? ['rouge', 'or'].includes(cl(c)) : cl(c) === 'acc');
-  const nB = L.filter(prend('baisser')).length, nM = L.filter(prend('monter')).length, verrou = L.filter(c => c.statut === 'Listée' && c.marche_pro).length;
-  // 8 nov 2026 : le prix vise garde la marge de nego (marche + nego %), comme le repere des tuiles
-  const cible = (c) => { const r = repere(c); return r && r.ref ? r.ref * (1 + nego() / 100) : nb(c.marche.suggestion); };
-  const items = L.filter(prend(verdict)).map(c => ({c, avant: nb(c.prix_demande), prix: rond5(cible(c), verdict === 'baisser' ? nb(c.prix_demande) : null), on: true, etat: ''}))
-    .sort((a, b) => Math.abs(b.avant - b.prix) - Math.abs(a.avant - a.prix));
+  const iB = prixACorriger(L, 'baisser'), iM = prixACorriger(L, 'monter');
+  const nB = iB.length, nM = iM.length, verrou = L.filter(c => c.statut === 'Listée' && c.marche_pro).length;
+  if (!(verdict === 'baisser' ? nB : nM) && (nB || nM)) verdict = nB ? 'baisser' : 'monter';       // rien de ce cote : on ouvre l'autre
+  const items = (verdict === 'baisser' ? iB : iM).sort((a, b) => Math.abs(b.avant - b.prix) - Math.abs(a.avant - a.prix));
   let arme = 0, fini = false;
   const choisis = () => items.filter(x => x.on && !x.etat);
   const ecart = () => choisis().reduce((t, x) => t + (x.prix - x.avant), 0);
@@ -19997,13 +20043,14 @@ function feuillePrixRapide(verdict){
       <button class="pr-c" data-tg="${i}" aria-label="${esc(tt('Inclure', 'Include'))}">${x.etat === 'ok' || x.on ? '✓' : ''}</button>
       <span class="pr-v">${vig(c)}</span>
       <span class="pr-n"><b>${esc(c.joueur || titreCourt(c.titre) || '')}</b><small>${x.err && !x.etat ? `<em class="err">${esc(x.err)}</em>` : x.etat === 'ok' ? tt('Changé sur eBay', 'Changed on eBay')
-        : `${tt('marché', 'market')} ${argentCourt(c.marche.mediane)}${cout && x.prix < cout ? ` · <em>${tt('sous ton coût', 'below your cost')}</em>` : ''}`}</small></span>
+        : `${x.haut ? tt('plus haute vente', 'highest sale') + ' ' + argentCourt(x.haut) : tt('marché', 'market') + ' ' + argentCourt(c.marche.mediane)}${cout && x.prix < cout ? ` · <em>${tt('sous ton coût', 'below your cost')}</em>` : ''}`}</small></span>
       <span class="pr-p"><s>${argent(avant, 0)}</s><button class="pr-np" data-ed="${i}" ${x.etat === 'ok' || fini ? 'disabled' : ''}>${argent(x.prix, 2)}</button><i class="${pct < 0 ? 'bas' : 'haut'}">${pct > 0 ? '+' : ''}${pct} %</i></span></div>`; };
   const peindre = () => {
     const n = choisis().length, faits = items.filter(x => x.etat === 'ok').length;
     ouvrirFeuille(`<h3>${tt('Corriger mes prix', 'Fix my prices')}</h3>
       ${nB && nM ? `<div class="seg petit" id="pr-seg"><button data-v="baisser" class="${verdict === 'baisser' ? 'on' : ''}">${tt('Trop chères', 'Too high')} ${nB}</button><button data-v="monter" class="${verdict === 'monter' ? 'on' : ''}">${tt('Sous le marché', 'Too low')} ${nM}</button></div>` : ''}
-      <div class="sous pr-aide">${items.length ? tt('Déjà au prix des mêmes cartes en vente. Touche un prix pour l’ajuster.', 'Already set to the price of the same cards listed. Tap a price to adjust it.') : tt('Rien à corriger ✓', 'Nothing to fix ✓')}</div>
+      <div class="sous pr-aide">${items.length ? (items.some(x => x.haut) ? tt('Prix visé : 5 à 10 % au-dessus de la plus haute vente des 3 derniers mois ; sans ventes, le prix des mêmes cartes en vente. Touche un prix pour l’ajuster.', 'Target: 5–10% above the highest sale of the last 3 months; with no sales, the price of the same cards listed. Tap a price to adjust it.')
+        : tt('Déjà au prix des mêmes cartes en vente. Touche un prix pour l’ajuster.', 'Already set to the price of the same cards listed. Tap a price to adjust it.')) : tt('Rien à corriger ✓', 'Nothing to fix ✓')}</div>
       <div class="pr-liste">${items.map(ligne).join('')}</div>
       ${verrou ? `<button class="pr-pro" data-pro-f>${icN('cadenas')}${tt(`${verrou} autres annonces : prix conseillé avec Pro`, `${verrou} more listings: suggested price with Pro`)}</button>` : ''}
       ${items.length ? `<div class="pr-bas">${fini ? `<button class="btn" id="pr-fin">${tt(`✓ ${faits} prix changé${faits > 1 ? 's' : ''} · OK`, `✓ ${faits} price${faits > 1 ? 's' : ''} changed · OK`)}</button>`

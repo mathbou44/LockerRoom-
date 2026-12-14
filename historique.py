@@ -17,7 +17,7 @@ import urllib.error
 import reseau
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 URL = "https://api.compsniper.com/v1/research/sold"
 JOURS = 548                       # 14 nov 2026 : 18 mois (une carte rare : deals.valeur_unique) ; avant : un an
@@ -45,6 +45,56 @@ def budget_mois():
     return _env_int("LR_HISTORIQUE_MOIS", 95)          # le forfait gratuit : 100 requetes par mois (une marge de 5)
 
 
+# 14 dec 2026 (Mathieu, capture de CompSniper : « 50,000 / 50,000 · Used up · resets Dec 22 », puis « il faut juste s'assurer
+# qu'on ne bust pas apres le 22 ») : le forfait de CompSniper se renouvelle le 22, pas le 1er. Notre compteur, lui, repartait a
+# zero le 1er du mois : le 1er decembre, l'app a cru avoir tout son budget alors que le cycle du 22 nov au 22 dec (mega test
+# compris) etait deja bien entame. A partir du 22 dec 2026, notre « mois » EST le cycle de CompSniper (LR_CS_JOUR_CYCLE, 22) :
+# le compteur, le plafond, et le rythme (ce qui reste, reparti sur les jours qui restent DU CYCLE). Avant cette date : le
+# calendrier, comme avant (les credits achetes le 14 dec finissent le cycle en cours).
+CYCLE_DEPUIS = date(2026, 12, 22)
+_FIGE = None                                           # (tests) une heure UTC imposee
+
+
+def _utc():
+    return _FIGE or datetime.now(timezone.utc)
+
+
+def jour_cycle():
+    return min(28, max(1, _env_int("LR_CS_JOUR_CYCLE", 22)))
+
+
+def cycle(maintenant=None):
+    """Le cycle en cours du forfait -> (debut, fin) en dates UTC (fin : le jour du prochain renouvellement) ; None avant
+    CYCLE_DEPUIS (on compte encore par mois du calendrier)."""
+    d = (maintenant or _utc()).date()
+    if d < CYCLE_DEPUIS:
+        return None
+    jc = jour_cycle()
+    a, m = (d.year, d.month) if d.day >= jc else ((d.year, d.month - 1) if d.month > 1 else (d.year - 1, 12))
+    debut = date(a, m, jc)
+    fin = date(a + (m == 12), m % 12 + 1, jc)
+    return debut, fin
+
+
+def jours_restants(maintenant=None):
+    """Les jours qui restent avant le renouvellement (aujourd'hui compris, 1 au moins) : du cycle, sinon du mois."""
+    d = (maintenant or _utc()).date()
+    c = cycle(maintenant)
+    if c:
+        return max(1, (c[1] - d).days)
+    import calendar
+    return calendar.monthrange(d.year, d.month)[1] - d.day + 1
+
+
+def reserve_gestes():
+    """Ce que les taches de fond (collecte, tendances) laissent aux gestes des gens (une fiche, une annonce qu'on prepare) :
+    3 % du budget (1 500 sur 50 000) ; LR_CS_RESERVE_GESTES pour changer. Rien sur un petit forfait (moins de 1 000)."""
+    b = budget_mois()
+    if os.environ.get("LR_CS_RESERVE_GESTES"):
+        return min(b, _env_int("LR_CS_RESERVE_GESTES", 0))
+    return 0 if b < 1000 else b * 3 // 100
+
+
 def limite():
     """Ventes par requete (une page) : 50 ; LR_CS_LIMITE pour essayer plus si le forfait CompSniper le permet."""
     return min(200, max(10, _env_int("LR_CS_LIMITE", 50)))
@@ -55,9 +105,7 @@ def budget_jour():
     (x 2 : les encans finissent surtout certains soirs), 3 au moins. Les fiches ouvertes, elles, n'ont que le plafond du mois."""
     if os.environ.get("LR_HISTORIQUE_JOUR"):
         return _env_int("LR_HISTORIQUE_JOUR", 3)
-    import calendar
-    m = datetime.now(timezone.utc)
-    reste_j = calendar.monthrange(m.year, m.month)[1] - m.day + 1
+    reste_j = jours_restants()                          # 14 dec 2026 : les jours qui restent du CYCLE de CompSniper
     reste = max(0, budget_mois() - utilises()["mois"])
     return max(3, min(reste, 2 * reste // max(1, reste_j)))
 
@@ -71,8 +119,11 @@ def _cx():
 
 
 def _periodes():
-    m = datetime.now(timezone.utc)
-    return m.strftime("%Y-%m"), m.strftime("%Y-%m-%d")
+    """-> (la cle de la periode du budget, le jour). 14 dec 2026 : la periode est le cycle de CompSniper (« c2026-12-22 ») des
+    le 22 dec 2026 ; avant, le mois du calendrier (« 2026-12 »)."""
+    m = _utc()
+    c = cycle(m)
+    return ("c" + c[0].isoformat()) if c else m.strftime("%Y-%m"), m.strftime("%Y-%m-%d")
 
 
 def utilises():
@@ -188,7 +239,8 @@ def rechercher(q, chasseur=False, jours=JOURS, principal=False, cache_s=None, de
     if time.time() - _ERREUR["le"] < 300 and _ERREUR["texte"]:
         return [], _ERREUR["texte"]                  # une panne / un quota : on attend 5 min
     u = utilises()
-    if u["mois"] >= budget_mois() or (chasseur and not principal and u["chasseur"] >= budget_jour()):
+    # 14 dec 2026 : une tache de fond s'arrete un peu avant le plafond (reserve_gestes) : la fin du cycle reste aux gens
+    if u["mois"] >= budget_mois() - (reserve_gestes() if chasseur else 0) or (chasseur and not principal and u["chasseur"] >= budget_jour()):
         return [], "budget"
     if _autre_sport(sport) and utilises_sports() >= budget_mois() * part_autres_sports():
         return [], "budget"                          # 13 nov 2026 : le baseball a sa part (15 %), le hockey garde le reste
@@ -250,5 +302,7 @@ def carte(titre_ou_cib, chasseur=False):
 
 def etat():
     u = utilises()
+    c = cycle()
     return {"actif": actif(), "mois": u["mois"], "budget_mois": budget_mois(), "chasseur_jour": u["chasseur"],
+            "renouvelle_le": c[1].isoformat() if c else None, "jours_restants": jours_restants(),
             "budget_jour": budget_jour(), "erreur": _ERREUR["texte"] if time.time() - _ERREUR["le"] < 6 * 3600 else None}

@@ -11676,8 +11676,9 @@ class Api:
         return {"ok": True, "changes": n, "a_voir": a_voir}
 
     def _doublons_a_voir(self):
-        """Les copies « achat eBay » (en stock, pas sur eBay) dont une AUTRE carte semble etre la meme (meme joueur, pas d'annee ni
-        de detail qui se contredit, titre proche) sans que ce soit assez sur pour la fusionner seule. -> [{copie, carte}] (5 au plus)"""
+        """Les copies « achat eBay » (en stock, pas sur eBay) dont une AUTRE carte est la meme selon notre comparateur (meme joueur,
+        AUCUNE raison de refus dans les deux sens, titre proche) mais qui n'a pas ete fusionnee seule (un cout different,
+        plusieurs cartes possibles). -> [{copie, carte}] (5 au plus)"""
         import difflib
         non = {str(x) for x in (self.reglages_lire().get("doublons_non") or [])}
         with _verrou:
@@ -11713,12 +11714,17 @@ class Api:
                 ck = cartes_match.cible_titre(k["titre"])
                 if cib.get("annee") and ck.get("annee") and cib["annee"] != ck["annee"]:
                     continue
+                # 14 dec 2026, 14 h 21 (Mathieu : « toutes les cartes que tu me demandes si elles sont identiques sont completement
+                # differentes » : une Clear Cut Canvas Signatures /63 et une Metal Universe Gold Bullion du meme joueur) : le
+                # meme joueur ne suffit JAMAIS. On ne demande que pour une paire que notre comparateur tient pour LA MEME carte
+                # (aucune raison de refus, dans les deux sens : ni autre serie, ni autre variante, ni autre numero) et qui
+                # n'a pas ete reliee seule pour une raison douce (un cout tape different, plusieurs cartes possibles).
+                if cartes_match.raisons_refus(cib, k["titre"]) or cartes_match.raisons_refus(ck, a["titre"] or ""):
+                    continue
                 sc = difflib.SequenceMatcher(None, cartes_match.norm(a["titre"]), cartes_match.norm(k["titre"])).ratio()
-                if not cartes_match.raisons_refus(cib, k["titre"]):
-                    sc += 0.3
                 if sc > sc_m:
                     meil, sc_m = k, sc
-            if not meil or sc_m < 0.42:
+            if not meil or sc_m < 0.45:
                 continue
             prises.add(meil["id"])
             ph = lambda v: v if str(v or "").startswith(("http", "/mes-photos/")) else None
