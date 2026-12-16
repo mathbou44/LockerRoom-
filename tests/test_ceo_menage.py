@@ -14,7 +14,8 @@ assert len(ouv) <= 26 and len(ouv) - len(claude) <= 18 and len(claude) <= 8, (le
 # 2. Apple reste en tete, tel quel, avec ses dates
 assert [T[i]["etat"] for i in ("ap_accord", "ap_build", "ap_soumettre")] == ["fait", "fait", "fait"]      # 2 dec : app approuvee      # 26 nov : le build est lance, l'envoi redecoupe (apple_26nov)
 ids_ = [t["id"] for t in ceo.taches(c)]
-assert {"ap2_small", "c2_matin", "c2_appstore"} <= set(ids_[:12]) and T["c2_pousser"]["etat"] == "fait", ids_[:12]      # 2 dec : Apple publiee ; le lancement du 2 dec en tete      # 26 nov : Apple reste en haut, par date
+# 16 dec 2026 (« mettre a jour ma to-do ») : les posts de lancement sont sortis (c2_matin fermee) ; l'achat Pro a tester n'est plus date
+assert {"ap2_small", "d16_tirage", "g_sauvegarde"} <= set(ids_[:12]) and T["c2_matin"]["etat"] == "fait" and T["c2_appstore"]["etat"] == "a_faire" and T["c2_pousser"]["etat"] == "fait", ids_[:12]      # 2 dec : Apple publiee ; le lancement du 2 dec en tete      # 26 nov : Apple reste en haut, par date
 # 3. chaque tache fermee par le menage a sa raison, et celle qui la remplace existe et est ouverte
 M = ceo.CLOS["clos_menage_23nov"]
 titres_ouverts = " | ".join(t["titre"] for t in ouv)
@@ -38,7 +39,7 @@ T["g_cell"]["etat"] = "fait"; T["sr_2fa"]["etat"] = "a_faire"
 n = len(c["taches"]); c = ceo._semer(c); T2 = {t["id"]: t for t in c["taches"]}
 assert len(c["taches"]) == n and T2["g_cell"]["etat"] == "fait" and T2["sr_2fa"]["etat"] == "a_faire"
 # 6. sur SA liste d'avant (deja semee, des taches cochees a la main) : le menage passe une fois, sans rien doubler
-avant = ceo._semer({"semis": ["menage_23nov", "clos_menage_23nov", "auto_23nov", "clos_auto_23nov", "apple_26nov", "clos_apple_26nov", "lancement_2dec", "clos_apple_2dec"], "taches": []})          # sa liste, telle qu'elle etait a 20 h
+avant = ceo._semer({"semis": ["menage_23nov", "clos_menage_23nov", "auto_23nov", "clos_auto_23nov", "apple_26nov", "clos_apple_26nov", "lancement_2dec", "clos_apple_2dec", "tour_16dec", "clos_16dec", "ajuster_16dec"], "taches": []})          # sa liste, telle qu'elle etait a 20 h
 assert not any(t["id"].startswith("g_") for t in avant["taches"]) and sum(t["etat"] != "fait" for t in avant["taches"]) == 87
 avant["semis"] = [x for x in avant["semis"] if "menage" not in x]
 next(t for t in avant["taches"] if t["id"] == "sr_github")["etat"] = "fait"           # il l'avait deja fait

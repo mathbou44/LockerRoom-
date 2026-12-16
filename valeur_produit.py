@@ -337,10 +337,16 @@ def mesurer(prod, rechercher=None, chercher_annonces=None):
     try:
         q = f"{prod.get('nom')} hobby box"
         r = rechercher(q, fond=True)
-        prix = [v["prix"] for v in r.get("ventes") or []
-                if re.search(r"\bbox\b", v["titre"], re.I) and not re.search(r"\bcase\b|\bpack\b|\bbreak\b|\bspot\b|\bblaster\b|\bempty\b",
-                                                                             v["titre"], re.I)
-                and saison.split("-")[0] in v["titre"]]
+        # 16 dec 2026 (Mathieu : « assure-toi que tous les sets dans la section break sont les bons produits ») : le nom du set en
+        # entier, la bonne saison, aucun autre fabricant ni sport, aucun produit plus precis (boites_prix.vente_de_la_boite).
+        # Avant : le mot « box » et l'annee suffisaient.
+        import boites_prix as _bp
+        import catalogue as _cat
+        try:
+            _tous = [{"nom": x.get("nom"), "saison": x.get("saison")} for x in _cat.liste()]
+        except Exception:
+            _tous = []
+        prix = [v["prix"] for v in r.get("ventes") or [] if _bp.vente_de_la_boite(v["titre"], prod, _tous)]
         if len(prix) >= 2:
             out["boite"] = round(cartes_match.mediane_robuste(prix)[0] if len(prix) >= 4 else statistics.median(prix), 2)
     except Exception:

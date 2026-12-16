@@ -394,6 +394,36 @@ CLOS["clos_apple_2dec"] = {
     "c2_pousser": "Fait par Mathieu le 2 déc. vers 10 h (essai → Pro en ligne) ; cette liste a suivi dans un 2e push.",
 }
 
+# 16 dec 2026 (Mathieu : « mettre a jour ma to-do » ; « une to-do interminable, c'est infernal a regarder ») : tout etait rouge
+# « Urgent » parce que chaque tache portait une date de fin novembre, depassee. Les dates qui n'etaient pas de vraies echeances
+# sont retirees, l'importance est remise a jour (1 = cette semaine, 2 = ce mois-ci, 3 = quand tu peux), ce qui est fait ou
+# depasse est coche, et ce qui est apparu depuis s'ajoute. Je ne lis pas sa liste en ligne : rien de ce qu'il a ajoute ou
+# coche lui-meme n'est touche (on ne modifie que les taches qui portent ces identifiants, et jamais une tache deja faite).
+SEMIS["tour_16dec"] = [
+    ("d16_tirage", "Tirage : tirer le gagnant, puis l'annoncer en story et par message", "random.org, un nombre entre 1 et 210, écran enregistré d'une seule prise (le tableau à gauche, random.org à droite). Envoie le nombre à Claude : il vérifie que la personne suit le compte et a aimé le post. Le gagnant a 7 jours pour répondre ; question de maths s'il est au Canada.", 1, None, None, "2026-12-16"),
+    ("d16_cs_budget", "Render : vérifier que LR_HISTORIQUE_MOIS est à 50000 ou moins", "Le forfait CompSniper se renouvelle le 22. Si cette variable est plus haute que le forfait (50 000), l'app peut encore vider les crédits avant la fin du cycle.", 1, None, None, "2026-12-21"),
+    ("d16_sorties", "Calendrier des sorties : le site refuse notre serveur", "Le site du calendrier répond « 401 » à chaque heure : la liste des prochaines sorties n'est plus mise à jour. On ne contourne jamais un refus : demander la permission par courriel (Claude prépare le brouillon) ou entrer les dates à la main.", 2, None, None),
+    ("d16_c_admin", "Claude : l'admin au cell, refaire chaque section en une page", "Fait le 16 déc : l'accueil (6 chiffres qui s'ouvrent, À faire sur une ligne, un raccourci par section) et le retour « ‹ Admin ». Reste : chaque section en une page (2 à 4 chiffres en haut, une courte liste, le détail au toucher), dans l'ordre où tu t'en sers.", 2, None, None),
+]
+SEMIS_PROJET["tour_16dec"] = "general"
+CLOS["clos_16dec"] = {
+    "c2_matin": "Retirée le 16 déc : les posts de lancement sont sortis début décembre. La suite (le tirage) a sa propre tâche.",
+    "c2_marketing": "Retirée le 16 déc : proposition du 2 déc dépassée (le compte a passé 100 abonnés, le tirage a pris la suite). Aucune pub n'est lancée sans ton « go » écrit.",
+    "l2_c_nouv": "Retirée le 16 déc : le lancement est passé (2 déc). La règle reste : Nouveautés à jour après chaque grosse mise à jour.",
+}
+# {lot: {id: {prio, echeance}}} : applique une seule fois, jamais sur une tache deja faite
+AJUSTER = {"ajuster_16dec": {
+    "g_sauvegarde": {"prio": 1, "echeance": None}, "l_growth": {"prio": 1, "echeance": None},
+    "g_cloudflare": {"prio": 2, "echeance": None}, "g_comptes": {"prio": 2, "echeance": None}, "ap2_small": {"prio": 1, "echeance": None},
+    "l_avocat": {"prio": 2, "echeance": None}, "c2_appstore": {"prio": 2, "echeance": None}, "p6_budget": {"prio": 2, "echeance": "2026-12-21"},
+    "l2_demo": {"prio": 2, "echeance": None},
+    "g_cell": {"prio": 3, "echeance": None}, "g_decisions": {"prio": 3, "echeance": None}, "l2_aikido_scan": {"prio": 3, "echeance": None}, "l2_courriels": {"prio": 3, "echeance": None},
+    "g_papiers": {"prio": 3, "echeance": None},
+    "c_megatest": {"prio": 2, "echeance": None}, "g_c_vitesse": {"prio": 2, "echeance": None}, "g_c_jeudi": {"prio": 3, "echeance": None}, "g_c_auto": {"prio": 3, "echeance": None},
+    "sr_c_deps": {"prio": 2, "echeance": None}, "p6_support": {"prio": 3, "echeance": "2027-01-18"},
+    "l2_c_fenetres": {"prio": 3, "echeance": None},
+}}
+
 
 def taches(cfg=None):
     """Les taches, la plus importante d'abord (priorite, puis echeance, puis la plus vieille)."""
@@ -426,6 +456,14 @@ def _semer(cur):
         for t in l:
             if t.get("id") in faits and t.get("etat") != "fait":
                 t.update(etat="fait", fait_le=maint, note=((t.get("note") or "") + " — " + faits[t["id"]]).strip(" —"))
+        vus.add(lot)
+    for lot, reglages in AJUSTER.items():
+        if lot in vus:
+            continue
+        for t in l:
+            r_ = reglages.get(t.get("id"))
+            if r_ and t.get("etat") != "fait":
+                t.update(r_)
         vus.add(lot)
     cur["semis"] = sorted(vus)
     return cur

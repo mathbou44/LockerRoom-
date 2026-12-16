@@ -28,7 +28,7 @@ import reseau
 FRAICHEUR_S = 12 * 3600
 # 1er dec 2026 (Mathieu, 12 h 48 : « encore juste 2 magasins ? ») : la passe de 12 h 12 avait l'ANCIENNE recherche et 8 magasins ; la
 # suivante n'arrivait qu'aux 12 h. Une nouvelle version de la recherche ou de la liste des magasins relance une passe tout de suite.
-VERSION = 2
+VERSION = 3      # 16 dec 2026 : le bon produit, a la lettre (une boite de soccer passait pour The Cup)
 PAUSE_S = 0.6
 UA = "SlabCoach/1.0 (+https://slabcoach.com) prix des boites"
 
@@ -59,14 +59,22 @@ def _chemin():
     return os.path.join(comptes.DONNEES, "boites_prix.json")
 
 
+def _lire_brut():
+    try:
+        with open(_chemin(), encoding="utf-8") as f:
+            return json.load(f) or {}
+    except (OSError, ValueError):
+        return {}
+
+
 def lire():
     if _MEM["d"] is not None and time.time() - _MEM["t"] < 60:
         return _MEM["d"]
-    try:
-        with open(_chemin(), encoding="utf-8") as f:
-            d = json.load(f) or {}
-    except (OSError, ValueError):
-        d = {}
+    d = _lire_brut()
+    # 16 dec 2026 : des offres lues par une ANCIENNE reconnaissance ne s'affichent plus (elles peuvent etre un autre produit) :
+    # on ne montre rien jusqu'a la passe suivante, lancee tout de suite par rafraichir_si_besoin
+    if d.get("produits") and d.get("version") != VERSION:
+        d = {**d, "produits": {}}
     _MEM.update(t=time.time(), d=d)
     return d
 
@@ -116,20 +124,96 @@ def est_boite_hobby(titre):
     return "hobby" in m and not (m & _PAS_UNE_BOITE)
 
 
+# 16 dec 2026, 8 h 23 (Mathieu, ses captures : « Best price $500 · AC Games » sous « 2025-26 Upper Deck The Cup » ; les deux
+# fiches ouvertes : « 2025-26 Panini Select Road to FIFA World Cup Soccer International Hobby Box » ; « Correction tres
+# importante a faire !!! Pas du tout le bon produit. Assure-toi que tous les sets dans la section break sont les bons
+# produits »). La cause : sans « Upper Deck » ni « The », The Cup se reduisait au mot « cup », et il suffisait que les mots du
+# set soient QUELQUE PART dans le titre : « World Cup » 2025-26 « Hobby Box » passait. 15 produits sur 27 tiennent en un mot
+# (Premier, Ice, Allure, MVP…) : la meme faiblesse partout. Maintenant, un titre de magasin est NOTRE produit seulement si :
+#   1. il porte la saison du produit (un titre sans saison n'est jamais accepte) ;
+#   2. le nom du set y est ecrit en entier et d'un seul tenant (« the cup », « series 1 », « sp authentic ») ;
+#   3. il ne reste AUCUN autre mot que des mots de boutique (hobby, box, hockey, upper deck, pre-order, sealed…) : un mot de
+#      plus (panini, soccer, platinum, marvel, fotl…) et c'est un autre produit. Un prix absent vaut mieux qu'un prix faux.
+_FABRICANT = {"upper", "deck", "ud", "skybox", "hockey", "nhl"}
+_BOUTIQUE = _FABRICANT | {
+    "hobby", "box", "boxes", "boite", "boites", "sealed", "factory", "scellee", "new", "brand", "trading", "card", "cards", "cartes",
+    "pre", "order", "preorder", "presale", "presell", "precommande", "sale", "release", "releases", "released", "releasing", "date",
+    "ships", "ship", "shipping", "free", "expected", "approx", "est", "coming", "soon", "available", "now", "in", "stock", "store",
+    "online", "only", "pickup", "limit", "per", "customer", "household", "max", "qty", "of", "and", "with", "for", "the", "a", "de",
+    "la", "en", "english", "edition", "nhlpa", "licensed", "official", "sports", "sport",
+    "jan", "january", "feb", "february", "mar", "march", "apr", "april", "may", "jun", "june", "jul", "july", "aug", "august",
+    "sep", "sept", "september", "oct", "october", "nov", "november", "dec", "december"}
+_SAISON_RE = re.compile(r"\b(?:20)?\d{2}\s*[-/]\s*(?:20)?\d{2}\b")
+
+
+def phrase_set(nom):
+    """Le nom du set comme un magasin l'ecrit, sans la saison ni le fabricant : « the cup », « series 1 », « opeechee platinum »."""
+    return [m for m in _norm(_SAISON_RE.sub(" ", str(nom or ""))).split() if m not in _FABRICANT]
+
+
+def requete_set(nom):
+    """Ce qu'on tape dans la recherche du magasin : le nom du set avec son orthographe (« The Cup », « O-Pee-Chee Platinum »)."""
+    n = _SAISON_RE.sub(" ", str(nom or ""))
+    n = re.sub(r"\b(upper\s+deck|ud|hockey|nhl)\b", " ", n, flags=re.I)
+    return " ".join(n.split())
+
+
+def _contient(mots, phrase):
+    """L'indice ou la phrase est ecrite d'un seul tenant dans les mots, ou -1."""
+    n = len(phrase)
+    return next((i for i in range(len(mots) - n + 1) if mots[i:i + n] == phrase), -1)
+
+
+def pourquoi_pas(titre, produit):
+    """Pourquoi ce titre de magasin n'est PAS ce produit du catalogue : une raison courte ; None s'il l'est (pur, testable)."""
+    if not est_boite_hobby(titre):
+        return "pas une boite hobby"
+    s = saison(titre)
+    if not s:
+        return "sans saison"
+    if saison(produit.get("saison") or produit.get("nom")) != s:
+        return "autre saison"
+    ph = phrase_set(produit.get("nom"))
+    mt = _norm(_SAISON_RE.sub(" ", titre)).split()
+    i = _contient(mt, ph) if ph else -1
+    if i < 0:
+        return "nom du set absent"
+    reste = [m for m in mt[:i] + mt[i + len(ph):] if m not in _BOUTIQUE and not m.isdigit()]
+    return ("mots en trop : " + " ".join(dict.fromkeys(reste))[:80]) if reste else None
+
+
+# Les VENTES d'une boite scellee (valeur_produit : le prix qui sert au verdict « ouvrir ou garder scellee ») : les titres des
+# vendeurs sont trop libres pour exiger « aucun mot de trop », mais on exige quand meme le nom du set en entier, la bonne
+# saison, aucun mot d'un autre fabricant ou d'un autre sport, et qu'aucun produit PLUS PRECIS du catalogue ne s'y lise
+# (une boite « O-Pee-Chee Platinum » n'est pas une vente d'« O-Pee-Chee »). Avant : le mot « box » et l'annee, rien d'autre.
+_AUTRE_MONDE = {"panini", "topps", "bowman", "leaf", "donruss", "prizm", "soccer", "football", "basketball", "baseball", "fifa", "nba",
+                "nfl", "mlb", "wnba", "mls", "uefa", "ufc", "wwe", "f1", "formula", "nascar", "golf", "tennis", "pokemon", "marvel",
+                "disney", "lorcana", "yugioh", "magic", "ahl", "chl", "juniors", "fotl", "sapphire", "chrome", "blaster", "retail",
+                "mega", "tin", "hanger", "gravity", "empty", "case", "cases", "pack", "break", "breaks", "spot", "spots"}
+
+
+def vente_de_la_boite(titre, produit, catalogue=None):
+    """Ce titre d'une vente est-il bien la boite scellee de CE produit ? (pur)"""
+    mt = _norm(_SAISON_RE.sub(" ", str(titre or ""))).split()
+    if "box" not in mt or set(mt) & _AUTRE_MONDE:
+        return False
+    sp = saison(produit.get("saison") or produit.get("nom"))
+    st = saison(titre)
+    if st != sp and not (st is None and sp and re.search(r"\b" + sp[:4] + r"\b", str(titre))):
+        return False
+    ph = phrase_set(produit.get("nom"))
+    if not ph or _contient(mt, ph) < 0:
+        return False
+    for q in catalogue or []:
+        pq = phrase_set(q.get("nom"))
+        if len(pq) > len(ph) and saison(q.get("saison") or q.get("nom")) == sp and set(ph) <= set(pq) and _contient(mt, pq) >= 0:
+            return False
+    return True
+
+
 def produit_de(titre, catalogue):
     """Le produit du catalogue (son id) qu'est ce titre de magasin, ou None. catalogue : [{id, nom, saison}]."""
-    if not est_boite_hobby(titre):
-        return None
-    s = saison(titre)
-    mt = set(_norm(re.sub(r"\b(?:20)?\d{2}\s*[-/]\s*(?:20)?\d{2}\b", " ", titre)).split())
-    meil, n_meil = None, 0
-    for p in catalogue:
-        if s and saison(p.get("saison") or p.get("nom")) != s:
-            continue
-        ms = mots_set(p.get("nom"))
-        if ms and all(m in mt for m in ms) and len(ms) > n_meil:
-            meil, n_meil = p["id"], len(ms)
-    return meil
+    return next((p["id"] for p in catalogue if pourquoi_pas(titre, p) is None), None)
 
 
 # -- 1. les magasins -----------------------------------------------------------------------------------------------------------
@@ -193,22 +277,27 @@ def rafraichir(catalogue=None, magasins=None, pause=PAUSE_S):
         if catalogue is None:
             import catalogue as _c
             catalogue = [{"id": p["id"], "nom": p.get("nom"), "saison": p.get("saison")} for p in _c.liste()]
-        par = {}
+        par, presque = {}, {}
         for m in (magasins or MAGASINS):
             vus = set()
             for p in catalogue:
                 # 1er dec 2026 : la recherche des boutiques classe par pertinence et ne rend que 10 produits : « 2025-26 tableau
                 # hobby » ramenait Series 2, Extended… et pas Tableau. Les mots du set SEULS (« tableau ») la trouvent en tete ;
                 # une 2e recherche avec la saison departage les sets communs (« series 1 »).
-                ms_, sa_ = mots_set(p.get("nom")), saison(p.get("saison") or p.get("nom")) or ""
+                # 16 dec 2026 : le nom du set avec son orthographe (« The Cup », « O-Pee-Chee » : on cherchait « cup », « opeechee »)
+                ms_, sa_ = requete_set(p.get("nom")), saison(p.get("saison") or p.get("nom")) or ""
                 if not ms_:
                     continue
-                for q in dict.fromkeys([" ".join(ms_ + ["hockey"]), (sa_ + " " + " ".join(ms_)).strip()]):
+                for q in dict.fromkeys([ms_.lower() + " hockey", (sa_ + " " + ms_.lower()).strip()]):
                     for o in chercher(m, q):
                         if o["url"] in vus:
                             continue
                         pid = produit_de(o["titre"], catalogue)
                         if not pid:
+                            # presque : la bonne saison et le nom du set, mais un mot de trop : a lire dans le journal
+                            r_ = pourquoi_pas(o["titre"], p)
+                            if r_ and r_.startswith("mots en trop") and len(presque) < 60:
+                                presque.setdefault(o["titre"], f"{m['nom']} · {o['prix']:.0f} $ · {r_}")
                             continue
                         vus.add(o["url"])
                         par.setdefault(pid, []).append({**o, "magasin": m["id"], "magasin_nom": m["nom"]})
@@ -217,8 +306,13 @@ def rafraichir(catalogue=None, magasins=None, pause=PAUSE_S):
         out = {pid: _nettoyer(l) for pid, l in par.items()}
         # 1er dec 2026 (Mathieu : « savoir le trending des prix des boites ») : chaque jour, le meilleur prix en stock et la
         # mediane des magasins, gardes 400 jours : la tendance se lit ensuite (30 et 90 jours), sans aucun prix d'eBay
-        ancien = lire()
+        ancien = _lire_brut()
         hist = dict(ancien.get("historique") or {})
+        # 16 dec 2026 : le suivi des prix d'un produit dont une ancienne offre n'etait pas le bon produit repart de zero
+        if ancien.get("version") != VERSION:
+            for pid, l in (ancien.get("produits") or {}).items():
+                if any(produit_de(o.get("titre"), catalogue) != pid for o in l or []):
+                    hist.pop(pid, None)
         jour = time.strftime("%Y-%m-%d")
         for pid, l in out.items():
             if not l:
@@ -229,6 +323,13 @@ def rafraichir(catalogue=None, magasins=None, pause=PAUSE_S):
             hist[pid] = h[-400:]
         _ecrire({"le": time.time(), "produits": out, "magasins": [m["id"] for m in (magasins or MAGASINS)], "historique": hist,
                  "version": VERSION})
+        # le journal : chaque produit avec les titres retenus (pour verifier a l'oeil que c'est le bon produit), puis les ecartes de peu
+        noms = {p["id"]: p.get("nom") for p in catalogue}
+        for pid, l in sorted(out.items()):
+            print(f"Boites : {noms.get(pid, pid)} : {len(l)} offre(s) · " + " ; ".join(f"{o['magasin_nom']} « {o['titre'][:70]} » {o['prix']:.0f} $" for o in l)[:900], flush=True)
+        print(f"Boites : {len(out)} produits sur {len(catalogue)} ont un prix en magasin ; sans prix : " + ", ".join(sorted(str(n) for i, n in noms.items() if not out.get(i)))[:700], flush=True)
+        for t, r_ in list(presque.items())[:40]:
+            print(f"Boites (ecarte) : « {t[:90]} » · {r_}", flush=True)
         return out
     finally:
         _ETAT["en_cours"] = False

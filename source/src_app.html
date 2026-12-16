@@ -6609,6 +6609,99 @@ html.tel-large .fen.fa .fen-img{max-height:calc(46vh / 1.12) !important}
 .ceo-k6{grid-template-columns:repeat(2, minmax(0,1fr))}
 /* 14 dec 2026 (Mathieu : « beaucoup trop lourd sur un cell, la section admin ») : la page « Aujourd'hui » tient en 2 ecrans sur un cell */
 .ceo-plus, .ceo-pli-r{display:none}
+/* 16 dec 2026 (Mathieu : « pense iOS, pense Apple : simple et efficace ») : l'accueil admin du cell, sur un ecran */
+.ceo-m, .ceo-ret{display:none}
+@media (max-width:699px){
+  html body .ecran.ceo-e #ceo-nav-m{display:none !important}
+  .ceo-e .ceo-sec[data-sec="apercu"] > .ceo-k6{display:none !important}
+  .ceo-e .ceo-sec[data-sec="apercu"]:not(.cm-todo-on) > .ceo-home{display:none !important}
+  .ceo-e .ceo-h{margin:0 0 10px !important} .ceo-e .ceo-h h1{font-size:28px} .ceo-e .ceo-h .cm-x{display:none}
+  .ceo-m{display:block}
+  .cm-g{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+  .cm-k{position:relative; display:flex; flex-direction:column; gap:1px; min-width:0; padding:10px 13px 9px; border-radius:16px; background:var(--carte); border:1px solid var(--ligne);
+    color:var(--texte); font:inherit; text-align:left; -webkit-tap-highlight-color:transparent; transition:transform .12s, opacity .12s}
+  .cm-k::after{content:'›'; position:absolute; top:7px; right:12px; color:var(--doux); font-size:17px; line-height:1}
+  .cm-k span{font-size:12.5px; color:var(--doux); padding-right:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .cm-k b{font:700 27px/1.12 var(--f-cond); white-space:nowrap} .cm-k b.vert{color:var(--vert)} .cm-k b.rouge{color:var(--rouge)} .cm-k b.or{color:var(--or)}
+  .cm-k small{font-size:12px; color:var(--doux); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .cm-k.charge{opacity:.55}
+  .cm-k:active, .cm-todo:active, .cm-s:active{transform:scale(.975); opacity:.8}
+  .cm-todo{display:flex; align-items:center; gap:10px; width:100%; margin-top:8px; padding:11px 13px; border-radius:16px; background:var(--carte); border:1px solid var(--ligne);
+    color:var(--texte); font:inherit; text-align:left; -webkit-tap-highlight-color:transparent; transition:transform .12s, opacity .12s}
+  .cm-todo > span{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px} .cm-todo b{font-size:16px; font-weight:700}
+  .cm-todo small{font-size:12.5px; color:var(--doux); white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .cm-todo > i{color:var(--doux); font-style:normal; font-size:19px}
+  .cm-r{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:8px}
+  .cm-s{display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; padding:11px 4px 9px; border-radius:16px; background:var(--carte); border:1px solid var(--ligne);
+    color:var(--texte); font:inherit; -webkit-tap-highlight-color:transparent; transition:transform .12s, opacity .12s}
+  .cm-s-i{position:relative; width:24px; height:24px; color:var(--acc)} .cm-s-i svg{width:24px; height:24px; display:block}
+  .cm-s-i .ceo-nb{position:absolute; top:-8px; left:15px} .cm-s b{font-size:12.5px; font-weight:600; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* chaque section : « ‹ Admin » et son nom, comme une page iOS */
+  .ceo-e .ceo-sec.on > .ceo-ret:not(.cm-ret-todo), .ceo-e .ceo-sec.cm-todo-on > .cm-ret-todo{display:flex; align-items:center; gap:10px; margin:0 0 12px}
+  .ceo-ret button{display:inline-flex; align-items:center; gap:3px; height:36px; padding:0 12px 0 8px; border-radius:18px; border:1px solid var(--ligne); background:var(--carte); color:var(--acc); font:600 15px var(--f-txt); -webkit-tap-highlight-color:transparent}
+  .ceo-ret button i{font-style:normal; font-size:21px; line-height:1; margin-top:-2px} .ceo-ret > b{font:700 22px/1.1 var(--f-cond); min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* « A faire » : sa page a elle (toute la liste), derriere la ligne de l'accueil */
+  .ceo-e .ceo-sec.cm-todo-on > .ceo-h, .ceo-e .ceo-sec.cm-todo-on > .ceo-m, .ceo-e .ceo-sec.cm-todo-on .ceo-home-d, .ceo-e .ceo-sec.cm-todo-on .ceo-plus{display:none !important}
+  /* une liste comme Rappels d'iOS : le rond a cocher a gauche (sa couleur = l'urgence), le titre sur 2 lignes au plus, un filet entre les lignes */
+  html body .ecran.ceo-e .cm-todo-on .ceo-home{display:block !important; margin:0 !important; min-height:0 !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-c.ceo-todo{background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-todo > .ceo-c-t{display:flex !important; align-items:center; gap:8px; margin:0 0 10px !important; padding:0 !important; border:0 !important; font-size:0 !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-todo > .ceo-c-t::before, html body .ecran.ceo-e .cm-todo-on .ceo-todo > .ceo-c-t > em{display:none !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-todo > .ceo-c-t button{margin:0 !important; height:34px; padding:0 14px; font:600 14px var(--f-txt) !important; border-radius:17px; border:1px solid var(--ligne); background:var(--carte)}
+  html body .ecran.ceo-e .cm-todo-on .ceo-todo > .ceo-c-t button[data-tadd]{margin-left:auto !important; color:var(--acc)}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al{display:block !important; max-height:none !important; gap:0 !important; border-radius:16px; background:var(--carte); border:1px solid var(--ligne); overflow:hidden}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-l{flex-direction:row-reverse; gap:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-l + .ceo-al-l{border-top:1px solid var(--ligne) !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-b{padding:11px 12px 11px 0 !important; gap:8px !important; font-size:15px !important; min-height:48px}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-b > span{white-space:normal !important; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.3; text-decoration:none !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-b > i{display:none !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-l:not(:has(.ceo-ok)) .ceo-al-b > i{display:block !important; flex:none; width:10px !important; height:10px !important; margin:0 11px 0 19px; font-size:0 !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-l .ceo-ok:not(.ck){color:transparent}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-l .ceo-ok{flex:none; width:24px; height:24px; margin:0 12px !important; border:2px solid var(--doux); background:none; font-size:13px; line-height:1}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-l.rouge .ceo-ok{border-color:var(--rouge)} html body .ecran.ceo-e .cm-todo-on .ceo-al-l.or .ceo-ok{border-color:var(--or)}
+  html body .ecran.ceo-e .cm-todo-on .coche .ceo-ok.ck{background:var(--vert); border-color:var(--vert)}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-g{display:flex; align-items:center; gap:8px; width:100%; padding:9px 14px 8px; border:0; background:color-mix(in srgb, var(--texte) 5%, transparent); color:var(--doux); font:600 13px var(--f-txt); text-align:left}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-g b{font-weight:700; color:var(--texte)} html body .ecran.ceo-e .cm-todo-on .ceo-al-g.g0 b{color:var(--rouge)}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-g em{font-style:normal} html body .ecran.ceo-e .cm-todo-on .ceo-al-g i{margin-left:auto; font-style:normal; font-size:17px; transition:transform .15s}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al-g:not(:first-child), html body .ecran.ceo-e .cm-todo-on .ceo-al-g + .ceo-al-l{border-top:1px solid var(--ligne) !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al:not(.voir-tard) .ceo-al-l.c2{display:none !important}
+  html body .ecran.ceo-e .cm-todo-on .ceo-al.voir-tard .ceo-al-g.g2 i{transform:rotate(90deg)}
+}
+/* 16 dec 2026 : au cell, une section = des lignes qui s'ouvrent (comme Reglages d'iOS), pas trois ecrans de cartes */
+.cm-ok, .cm-v{display:none}
+@media (max-width:699px){
+  html body .ecran.ceo-e .ceo-sec:not([data-sec="apercu"]) .ceo-c.cm-pli{margin-bottom:8px !important}
+  html body .ecran.ceo-e .ceo-c.cm-pli > .ceo-c-t{display:flex !important; align-items:center; gap:8px; min-height:26px; margin:0 !important; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  html body .ecran.ceo-e .ceo-c.cm-pli > .ceo-c-t::after{content:'›'; display:block !important; position:static !important; width:auto !important; height:auto !important; background:none !important; opacity:1 !important; flex:none; color:var(--doux); font:400 20px/1 var(--f-txt); transition:transform .15s}
+  html body .ecran.ceo-e .ceo-c.cm-pli > .ceo-c-t > .cm-v{display:block; margin-left:auto; font:600 15px var(--f-txt); font-style:normal; color:var(--doux); white-space:nowrap}
+  html body .ecran.ceo-e .ceo-c.cm-pli > .ceo-c-t > .cm-v.vert{color:var(--vert)} html body .ecran.ceo-e .ceo-c.cm-pli > .ceo-c-t > .cm-v.rouge{color:var(--rouge)}
+  html body .ecran.ceo-e .ceo-c.cm-pli > .ceo-c-t:not(:has(.cm-v))::after{margin-left:auto}
+  html body .ecran.ceo-e .ceo-c.cm-pli.ouvert > .ceo-c-t::after{transform:rotate(90deg)}
+  html body .ecran.ceo-e .ceo-c.cm-pli.ouvert > .ceo-c-t{margin-bottom:12px !important}
+  html body .ecran.ceo-e .ceo-c.cm-pli:not(.ouvert) > :not(.ceo-c-t){display:none !important}
+  html body .ecran.ceo-e .ceo-c.cm-pli:not(.ouvert) > .ceo-c-t button, html body .ecran.ceo-e .ceo-c.cm-pli:not(.ouvert) > .ceo-c-t a{display:none !important}
+  html body .ecran.ceo-e .ceo-c.cm-pli:not(.ouvert){padding-top:13px !important; padding-bottom:13px !important}
+  html body .ecran.ceo-e .ceo-tl, html body .ecran.ceo-e .ceo-obls, html body .ecran.ceo-e .rv-3, html body .ecran.ceo-e .ceo-sec:not([data-sec="apercu"]) .ceo-2{gap:0 !important}
+  html body .ecran.ceo-e .ceo-ent-r{display:flex !important; align-items:center; gap:10px; width:100%; text-align:left}
+  html body .ecran.ceo-e .ceo-ent-r > span{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--doux)} html body .ecran.ceo-e .ceo-ent-r > em{flex:none; color:var(--acc)}
+  /* Securite */
+  html body .ecran.ceo-e .cm-verifs{display:flex !important; flex-direction:column}
+  html body .ecran.ceo-e .cm-verifs:not(.voir-ok) > .ceo-s.ok{display:none !important}
+  html body .ecran.ceo-e .cm-verifs > .ceo-s.ok{order:2} html body .ecran.ceo-e .cm-verifs > .cm-ok{order:1}
+  html body .ecran.ceo-e .cm-ok{display:flex; align-items:center; gap:12px; width:100%; margin-top:6px; padding:12px 2px 2px; border:0; border-top:1px solid var(--ligne); background:none; color:var(--texte); font:600 15px var(--f-txt); text-align:left}
+  html body .ecran.ceo-e .cm-ok i{flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--vert) 18%, transparent); color:var(--vert); font-style:normal; font-size:13px}
+  html body .ecran.ceo-e .cm-ok em{margin-left:auto; font-style:normal; font-weight:400; font-size:20px; color:var(--doux); transition:transform .15s} html body .ecran.ceo-e .cm-verifs.voir-ok .cm-ok em{transform:rotate(90deg)}
+  /* Croissance : le titre ; le texte au toucher */
+  html body .ecran.ceo-e .ceo-opps{gap:8px !important}
+  html body .ecran.ceo-e .ceo-op{display:grid !important; grid-template-columns:1fr auto; align-items:center; gap:4px 10px; padding:12px 14px !important; cursor:pointer}
+  html body .ecran.ceo-e .ceo-op > b{grid-column:1; grid-row:1; margin:0 !important; font-size:15.5px} html body .ecran.ceo-e .ceo-op > .ceo-op-h{grid-column:2; grid-row:1; margin:0 !important}
+  html body .ecran.ceo-e .ceo-op > p{grid-column:1 / -1; margin:2px 0 0 !important} html body .ecran.ceo-e .ceo-op:not(.ouvert) > p{display:none !important}
+  /* Outils et abonnements : 3 par rangee, le nom et le montant */
+  html body .ecran.ceo-e .sv-g{grid-template-columns:repeat(3, minmax(0,1fr)) !important; gap:8px !important}
+  html body .ecran.ceo-e .sv-t{min-height:0 !important; padding:9px 9px 8px !important; border-radius:14px !important; gap:2px !important}
+  html body .ecran.ceo-e .sv-t b{font-size:12.5px !important; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  html body .ecran.ceo-e .sv-t .sv-m{font-size:15px !important} html body .ecran.ceo-e .sv-t small{font-size:10.5px !important}
+}
+.ceo-al-g{display:none} .cm-todo b u{text-decoration:none; font-weight:500; font-size:12.5px; color:var(--rouge); margin-left:6px}
 @media (max-width:699px){
   .ceo-todo .ceo-al:not(.tout) > :nth-child(n+5){display:none !important}
   .ceo-plus{display:block; width:100%; margin-top:8px; padding:11px 0; border-radius:12px; border:1px solid var(--ligne); background:transparent; color:var(--acc); font:700 14px var(--f-cond); letter-spacing:.04em; text-transform:uppercase}
@@ -7876,7 +7969,7 @@ html body .md-barre .md-glow.rv > .md-g-eng:focus-visible{outline:2px solid var(
 .bx-vd{display:flex; align-items:center; gap:8px; margin:0 0 12px}
 .bx-tend{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; font-size:13.5px; color:var(--doux)} .bx-tend b.vert{color:#9FE6D2} .bx-tend b.rouge{color:#F2A3A3} .bx-tend svg.ft-g{position:static !important; inset:auto !important; display:block; width:90px !important; height:28px !important; flex:none; opacity:1 !important} .bx-tend svg.ft-g path{fill:none; stroke-width:2; stroke:#9FE6D2} .bx-tend svg.ft-g.neg path{stroke:#F2A3A3} .bx-tend.vide-t{font-size:12.5px} .bx-vd small{color:var(--doux); font-size:12.5px}
 .bx-l{display:flex; flex-direction:column; gap:6px} .bx-o{display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:12px; border:1px solid var(--ligne); color:var(--texte); text-decoration:none}
-.bx-o > span{flex:1; display:flex; flex-direction:column} .bx-o small{color:var(--doux); font-size:12px} .bx-o.epuise{opacity:.55} .bx-o svg{width:14px; height:14px}
+.bx-o > span{flex:1; min-width:0; display:flex; flex-direction:column} .bx-o small.bx-t{color:var(--texte); opacity:.82; line-height:1.3; margin:1px 0 2px; overflow-wrap:anywhere} .bx-o small{color:var(--doux); font-size:12px} .bx-o.epuise{opacity:.55} .bx-o svg{width:14px; height:14px}
 /* 1er dec 2026 : la barre des mises a jour eBay */
 .pe{padding:4px 0 6px} .pe-t{display:flex; align-items:baseline; justify-content:space-between; gap:10px} .pe-t span{font:800 22px var(--f-cond); letter-spacing:.02em} .pe-t small{color:var(--doux); font-size:13px}
 .pe-n{display:flex; align-items:baseline; gap:6px; margin:14px 0 10px} .pe-n b{font:900 56px/0.9 var(--f-cond); background:linear-gradient(90deg,var(--h1,#9FE6D2),var(--h2,#B9BEFF),var(--h3,#F2B3D6),var(--h4,#F1D58E)); -webkit-background-clip:text; background-clip:text; color:transparent; font-variant-numeric:tabular-nums}
@@ -14429,7 +14522,7 @@ function feuilleBoitesMagasins(r){
     ${r.tendance ? `<div class="bx-tend"><span>${tt('Prix des magasins', 'Store prices')} <b class="${r.tendance.pct > 0 ? 'rouge' : r.tendance.pct < 0 ? 'vert' : ''}">${r.tendance.pct > 0 ? '+' : ''}${String(r.tendance.pct).replace('.', LOC().startsWith('fr') ? ',' : '.')} %</b> ${tt('depuis le', 'since')} ${esc(dateCourte(r.tendance.depuis) || r.tendance.depuis)}</span>${miniCourbe(r.tendance.points.map(x => x[1]), r.tendance.pct > 0 ? 'neg' : 'pos')}</div>`
       : `<div class="bx-tend vide-t"><span>${tt('La tendance des prix s’affichera après quelques jours de suivi.', 'The price trend will show after a few days of tracking.')}</span></div>`}
     ${vd ? `<div class="bx-vd">${capsule(vd[0], vd[1])}<small>${tt('selon la valeur de ce que la boîte contient', 'based on the value of what the box holds')}</small></div>` : ''}
-    <div class="bx-l">${r.offres.map(o => `<a class="bx-o${o.dispo ? '' : ' epuise'}" href="${esc(o.url)}" target="_blank" rel="noopener"><span><b>${esc(o.magasin_nom)}</b><small>${o.dispo ? tt('En stock', 'In stock') : tt('Épuisé', 'Sold out')}</small></span><b>${argent(o.prix, 2)}</b>${EXT}</a>`).join('')}</div>
+    <div class="bx-l">${r.offres.map(o => `<a class="bx-o${o.dispo ? '' : ' epuise'}" href="${esc(o.url)}" target="_blank" rel="noopener"><span><b>${esc(o.magasin_nom)}</b>${''/* 16 dec 2026 (Mathieu : « pas du tout le bon produit ») : le nom du produit TEL QUE LE MAGASIN L'ECRIT, sous chaque prix : on voit ce qu'on achete */}${o.titre ? `<small class="bx-t">${esc(o.titre)}</small>` : ''}<small>${o.dispo ? tt('En stock', 'In stock') : tt('Épuisé', 'Sold out')}</small></span><b>${argent(o.prix, 2)}</b>${EXT}</a>`).join('')}</div>
     <div class="sous" style="margin-top:10px">${tt(`Prix affichés par les magasins, avant taxes et livraison${quand ? ' · lus le ' + quand : ''}. SlabCoach ne touche rien sur ces achats.`, `Prices shown by the stores, before tax and shipping${quand ? ' · read ' + quand : ''}. SlabCoach earns nothing on these purchases.`)}</div>`);
 }
 async function rendreAnalyse(){
@@ -23361,7 +23454,7 @@ async function vueCEO(){
     const ech = t.echeance ? ceoDate(t.echeance) : '';
     return `<div class="ceo-al-l ${ton} tache ${t.etat === 'attente' ? 'att' : ''}"><button class="ceo-al-b" data-tk="${esc(t.id)}"><i>${n + 1}</i><em class="ceo-pr p${g}">${t.etat === 'attente' ? tt('En attente', 'Waiting') : LIBP[g]}</em><span>${esc(t.titre)}${t.modele ? ` <u class="ceo-mail">${tt('courriel prêt', 'email ready')}</u>` : ''}</span><small>${esc(ech || PJ[t.projet] || '')}</small><b>›</b></button><button class="ceo-ok ck" data-tf="${esc(t.id)}" aria-label="${esc(tt('Marquer fait', 'Mark done'))}" title="${esc(tt('Marquer fait', 'Mark done'))}">✓</button></div>`; };
   const kpi = (lib, val, sous, cl) => `<div class="ceo-k ${cl || ''}"><span>${lib}</span><b>${val}</b>${sous ? `<small>${sous}</small>` : ''}</div>`;
-  const tete = (id, sur) => `</div><div class="ceo-sec${S.ceoSec === id ? ' on' : ''}" data-sec="${id}"><div class="ceo-st" id="ceo-${id}"><span class="ceo-st-i">${ceoIc(id)}</span><h2>${SECTIONS.find(s => s[0] === id)[1]}</h2>${sur ? `<span class="ceo-st-s">${sur}</span>` : ''}</div>`;
+  const tete = (id, sur) => `</div><div class="ceo-sec${S.ceoSec === id ? ' on' : ''}" data-sec="${id}"><div class="ceo-ret"><button data-va="apercu"><i aria-hidden="true">‹</i> Admin</button><b>${SECTIONS.find(s => s[0] === id)[1]}</b></div><div class="ceo-st" id="ceo-${id}"><span class="ceo-st-i">${ceoIc(id)}</span><h2>${SECTIONS.find(s => s[0] === id)[1]}</h2>${sur ? `<span class="ceo-st-s">${sur}</span>` : ''}</div>`;
   // courbe des inscriptions (12 semaines)
   const sem = a.semaines || [], mxS = Math.max(1, ...sem.map(x => x.n));
   const barres = `<div class="ceo-bars">${sem.map(x => `<div class="ceo-bar" title="${esc(ceoDate(x.semaine))} : ${x.n}"><i style="height:${Math.max(3, Math.round(100 * x.n / mxS))}%"></i><span>${x.n || ''}</span></div>`).join('')}</div>
@@ -23387,6 +23480,37 @@ async function vueCEO(){
       <button class="ceo-lien" data-ob="${o.cle}">${tt('Modifier', 'Edit')}</button>${!fait ? `<button class="ceo-ok" data-of="${o.cle}" aria-label="${esc(tt('Marquer fait', 'Mark done'))}">✓</button>` : ''}</div></div>`; };
   const en = r.entreprise || {};
   const conv = a.conversion_pct;
+  // 16 dec 2026, 9 h 12 (Mathieu, devant l'accueil admin au cell : « un menu deroulant en haut, des tuiles sur lesquelles je peux
+  // meme pas cliquer pour aller vers la section, une to-do interminable, je scroll pendant des annees, c'est infernal. Ca serait
+  // suppose etre toutes des one-pagers, avec des KPI que je peux cliquer pour voir le data. Ca me prend 15 minutes d'aller
+  // chercher les nouveaux abonnes. Pense iOS, pense Apple : simple et efficace, pas besoin de tout montrer »). Au cell, l'accueil
+  // tient sur UN ecran : 6 chiffres qui s'ouvrent (les nouveaux comptes : la liste, d'un toucher), « A faire » sur UNE ligne
+  // (la liste derriere), et un raccourci par section avec ce qui est a regler. Plus de menu deroulant : « ‹ Admin » ramene ici.
+  const nbDe = (k) => k === 'apercu' ? todo.length : k === 'taches' ? ouvertes.length : k === 'expert' ? ((iqq && iqq.n) || 0) : (nbSec[k] || 0);
+  // au cell, « A faire » en 3 paquets : Urgent, Bientot, et « Plus tard » replie (une ligne) : on voit ce qui compte d'abord
+  const cmCat = (o) => { const g = Math.floor(o.p / 1000); return g <= 1 ? 0 : g === 2 ? 1 : 2; };
+  const cmListe = (L) => { if (window.innerWidth >= 700) return L.map((o, n) => ligneTodo(o, n)).join('');
+    const nb = [0, 1, 2].map(c => L.filter(o => cmCat(o) === c).length), LIB = [tt('Urgent', 'Urgent'), tt('Bientôt', 'Soon'), tt('Plus tard', 'Later')]; let h = '', gp = -1;
+    L.forEach((o, n) => { const c = cmCat(o); if (c !== gp) { gp = c; h += c === 2 ? `<button class="ceo-al-g g2" data-cm-tard><b>${LIB[2]}</b><em>${nb[2]}</em><i aria-hidden="true">›</i></button>` : `<div class="ceo-al-g g${c}"><b>${LIB[c]}</b><em>${nb[c]}</em></div>`; }
+      h += ligneTodo(o, n).replace('class="ceo-al-l ', `class="ceo-al-l c${c} `); });
+    return h; };
+  const cmK = (attr, lib, val, sous, ton) => `<button class="cm-k" ${attr}><span>${lib}</span><b class="${ton || ''}">${val}</b><small>${sous || '&nbsp;'}</small></button>`;
+  const cmUrg = todo.filter(o => o.p < 2000).length, cmPrem = todo[0] ? (todo[0].a ? txtAlerte(todo[0].a) : todo[0].t.titre) : '';
+  const CM_LIB = {expert: 'SlabIQ', demandes: tt('Demandes', 'Requests'), quotas: tt('Crédits', 'Credits'), donnees: tt('Données', 'Live data'), obligations: tt('Échéances', 'Deadlines'),
+    outils: tt('Outils', 'Tools'), services: tt('Abonnements', 'Services'), preuve: tt('Preuve', 'Proof'), croissance: tt('Croissance', 'Growth')};
+  const pcC = (v) => v == null ? '—' : String(v).replace('.', S.langue === 'en' ? '.' : ',').replace(',', S.langue === 'en' ? '.' : ',') + (S.langue === 'en' ? '%' : ' %');
+  const cmAccueil = `<div class="ceo-m">
+      <div class="cm-g">
+        ${cmK('data-va="revenus"', tt('Revenu mensuel', 'Monthly revenue'), ceoCAD(rv.mrr), tt(`${ceoCAD(rv.arr, 0)} par an`, `${ceoCAD(rv.arr, 0)} a year`), 'vert')}
+        ${cmK('data-va="revenus"', tt('Net par mois', 'Net per month'), ceoCAD(rv.net_mois), tt('revenu − coûts', 'revenue − costs'), rv.net_mois >= 0 ? 'vert' : 'rouge')}
+        ${cmK('data-va="abonnes"', tt('Abonnés Pro', 'Pro subscribers'), ceoNb(a.pro), tt(`${ceoNb(a.essai)} en essai`, `${ceoNb(a.essai)} on trial`))}
+        ${cmK('data-cm-ab="inscrits"', tt('Nouveaux comptes', 'New accounts'), '+' + ceoNb(a.nouveaux_7j), tt(`cette semaine · ${ceoNb(a.total)} au total`, `this week · ${ceoNb(a.total)} total`))}
+        ${cmK('data-cm-ab="conversion"', tt('Essai → Pro', 'Trial → Pro'), pcC(a.conversion_pct), tt(`${ceoNb(a.actifs_7j)} actifs sur 7 j`, `${ceoNb(a.actifs_7j)} active in 7 d`))}
+        ${cmK('data-va="securite"', tt('Sécurité', 'Security'), pcC(sec.score), tt(`${(sec.verifs || []).filter(v => v.ok).length} sur ${(sec.verifs || []).length} vérifications`, `${(sec.verifs || []).filter(v => v.ok).length} of ${(sec.verifs || []).length} checks`), sec.score >= 80 ? 'vert' : sec.score >= 50 ? 'or' : 'rouge')}
+      </div>
+      <button class="cm-todo" data-cm-todo><span><b>${tt('À faire', 'To do')}${cmUrg ? ` <u>${tt(`${cmUrg} urgent${cmUrg > 1 ? 's' : ''} sur ${todo.length}`, `${cmUrg} urgent of ${todo.length}`)}</u>` : ''}</b><small>${todo.length ? esc(cmPrem) : tt('Rien à faire aujourd’hui. Tout roule.', 'Nothing to do today. All good.')}</small></span>${todo.length ? `<em class="ceo-nb ${cmUrg ? 'rouge' : 'acc'}">${cmUrg || todo.length}</em>` : ''}<i aria-hidden="true">›</i></button>
+      <div class="cm-r">${['expert', 'demandes', 'quotas', 'donnees', 'obligations', 'outils', 'services', 'preuve', 'croissance'].map(k => `<button class="cm-s" data-va="${k}"><span class="cm-s-i">${ceoIc(k)}${nbDe(k) ? `<em class="ceo-nb ${tonSec[k] || 'acc'}">${nbDe(k)}</em>` : ''}</span><b>${CM_LIB[k]}</b></button>`).join('')}</div>
+    </div>`;
   const html = `<section class="ecran large ceo-e"><div class="ceo">
     <button class="ceo-nav-m" id="ceo-nav-m" type="button"><span class="ceo-nm-i"></span><b></b><em class="ceo-nb" hidden></em><i aria-hidden="true">▾</i></button>
     <aside class="ceo-nav"><div class="ceo-nav-t">${tt('Tableau de bord', 'Dashboard')}<small>CEO</small></div>
@@ -23396,20 +23520,22 @@ async function vueCEO(){
       ${GROUPES.map(([g, l]) => `<div class="ceo-nav-g">${g}</div>${l.map(lienNav).join('')}`).join('')}
       </aside>
     <div class="ceo-main">
-      <div class="ceo-sec${S.ceoSec === 'apercu' ? ' on' : ''}" data-sec="apercu">
-      <div class="ceo-h"><div><h1>${tt('Aujourd’hui', 'Today')}</h1><small>${esc(new Date().toLocaleDateString(S.langue === 'en' ? 'en-CA' : 'fr-CA', {weekday: 'long', day: 'numeric', month: 'long'}))} · ${tt('mis à jour ', 'updated ')}${esc(heureServeur(r.le))} · ${esc(verApp(sec.version_app))}${rv.stripe_mode === 'test' ? ` · <span class="rouge">${tt('Stripe en mode test', 'Stripe in test mode')}</span>` : ''}</small></div>
+      <div class="ceo-sec${S.ceoSec === 'apercu' ? ' on' : ''}${S.ceoTodoVue ? ' cm-todo-on' : ''}" data-sec="apercu">
+      <div class="ceo-ret cm-ret-todo"><button data-cm-ret><i aria-hidden="true">‹</i> Admin</button><b>${tt('À faire', 'To do')}</b></div>
+      <div class="ceo-h"><div><h1>${tt('Aujourd’hui', 'Today')}</h1><small>${esc(new Date().toLocaleDateString(S.langue === 'en' ? 'en-CA' : 'fr-CA', {weekday: 'long', day: 'numeric', month: 'long'}))} · ${tt('mis à jour ', 'updated ')}${esc(heureServeur(r.le))} <span class="cm-x"> · ${esc(verApp(sec.version_app))}</span>${rv.stripe_mode === 'test' ? ` · <span class="rouge">${tt('Stripe en mode test', 'Stripe in test mode')}</span>` : ''}</small></div>
         <button class="pilule" id="ceo-maj">${tt('Rafraîchir', 'Refresh')}</button></div>
+      ${cmAccueil}
       <div class="ceo-kpis ceo-k6">
         ${kpi(tt('Revenu mensuel', 'Monthly revenue'), ceoCAD(rv.mrr), tt(`${ceoCAD(rv.arr, 0)} par an`, `${ceoCAD(rv.arr, 0)} a year`), 'vert')}
         ${kpi(tt('Net par mois', 'Net per month'), ceoCAD(rv.net_mois), tt('revenu − coûts', 'revenue − costs'), rv.net_mois >= 0 ? 'vert' : 'rouge')}
         ${kpi(tt('Abonnés Pro', 'Pro subscribers'), ceoNb(a.pro), tt(`${ceoNb(a.essai)} en essai`, `${ceoNb(a.essai)} on trial`))}
         ${kpi(tt('Comptes', 'Accounts'), ceoNb(a.total), `+${ceoNb(a.nouveaux_7j)} ${tt('cette semaine', 'this week')}`).replace(/<\/div>$/, `<span class="ceo-k-sp" title="${esc(tt('Inscriptions par semaine, 12 semaines', 'Sign-ups per week, 12 weeks'))}">${sem.map(x => `<i style="height:${Math.max(8, Math.round(100 * x.n / mxS))}%"></i>`).join('')}</span></div>`)}
-        ${kpi(tt('Essai → Pro', 'Trial → Pro'), conv == null ? '—' : String(conv).replace('.', S.langue === 'en' ? '.' : ',') + (S.langue === 'en' ? '%' : ' %'), tt(`${ceoNb(a.actifs_7j)} actifs 7 j`, `${ceoNb(a.actifs_7j)} active 7 d`))}
+        ${kpi(tt('Essai → Pro', 'Trial → Pro'), pcC(conv), tt(`${ceoNb(a.actifs_7j)} actifs 7 j`, `${ceoNb(a.actifs_7j)} active 7 d`))}
         ${kpi(tt('Sécurité', 'Security'), sec.score + (S.langue === 'en' ? '%' : ' %'), tt(`${(sec.verifs || []).filter(v => v.ok).length} / ${(sec.verifs || []).length} vérifications`, `${(sec.verifs || []).filter(v => v.ok).length} / ${(sec.verifs || []).length} checks`), sec.score >= 80 ? 'vert' : sec.score >= 50 ? 'or' : 'rouge')}
       </div>
       <div class="ceo-home"><div class="ceo-home-g">
         <div class="ceo-c ceo-todo"><div class="ceo-c-t">${tt('À faire', 'To do')}${todo.length ? ` <em class="ceo-nb ${todo.some(o => o.p < 2000) ? 'rouge' : 'acc'}">${todo.length}</em>` : ''}${todoC.length ? `<button class="ceo-tadd ceo-qui ${quiC ? 'on' : ''}" data-qui>${quiC ? tt('À moi', 'Mine') + ' · ' + todo.length : 'Claude · ' + todoC.length}</button>` : ''}<button class="ceo-tadd" data-tadd ${todoC.length ? 'style="margin-left:6px"' : ''} aria-label="${esc(tt('Ajouter une tâche', 'Add a task'))}">+ ${tt('Tâche', 'Task')}</button></div>
-          ${todoVu.length ? `<div class="ceo-al${S.ceoTodoTout ? ' tout' : ''}">${todoVu.map((o, n) => ligneTodo(o, n)).join('')}</div>${todoVu.length > 4 ? `<button class="ceo-plus" data-todo-plus>${S.ceoTodoTout ? tt('Voir moins', 'Show less') : tt(`Voir les ${todoVu.length}`, `Show all ${todoVu.length}`)}</button>` : ''}`
+          ${todoVu.length ? `<div class="ceo-al${S.ceoTodoTout || S.ceoTodoVue ? ' tout' : ''}${S.ceoTard ? ' voir-tard' : ''}">${cmListe(todoVu)}</div>${todoVu.length > 4 ? `<button class="ceo-plus" data-todo-plus>${S.ceoTodoTout ? tt('Voir moins', 'Show less') : tt(`Voir les ${todoVu.length}`, `Show all ${todoVu.length}`)}</button>` : ''}`
             : `<div class="ceo-vide">${tt('Rien à faire aujourd’hui. Tout roule.', 'Nothing to do today. All good.')}</div>`}</div>
         </div>
         <div class="ceo-home-d">
@@ -23455,19 +23581,19 @@ async function vueCEO(){
         const parAbo = (rv.prix_mois || 0) * (1 - 0.036) - 0.30, besoin = parAbo > 0 ? Math.ceil(((c.fixe_mois || 0) + (c.ia_cad || 0)) / parAbo) : null;
         const usd = (v) => LANGUE === 'en' ? 'US$' + v : String(v).replace('.', ',') + ' $ US';
         return `<div class="rv-3">
-        <div class="ceo-c"><div class="ceo-c-t">${tt('Revenus', 'Revenue')}</div>
+        <div class="ceo-c"><div class="ceo-c-t">${tt('Revenus', 'Revenue')}<em class="cm-v vert">${ceoCAD(rv.mrr)}</em></div>
           <div class="rv-h"><b class="vert">${ceoCAD(rv.mrr)}</b><span>${tt('par mois', 'per month')}</span></div>
           <div class="ceo-lg"><span>${tt('Prix du Pro', 'Pro price')}</span><b>${ceoCAD(rv.prix_mois)}</b></div>
           <div class="ceo-lg"><span>${tt('Par an, à ce rythme', 'Per year, at this pace')}</span><b>${ceoCAD(rv.arr, 0)}</b></div>
           <div class="ceo-lg"><span>${tt('Seuil TPS/TVQ', 'GST/QST threshold')}<small>${tt('30 000 $ sur 4 trimestres', '$30,000 over 4 quarters')}</small></span><b>${pSeuil} %</b></div>
           <div class="ceo-q-b"><i class="${pSeuil >= 80 ? 'rouge' : ''}" style="width:${Math.max(pSeuil ? 2 : 0, Math.min(100, pSeuil))}%"></i></div></div>
-        <div class="ceo-c"><div class="ceo-c-t">${tt('Coûts', 'Costs')}</div>
+        <div class="ceo-c"><div class="ceo-c-t">${tt('Coûts', 'Costs')}<em class="cm-v">${ceoCAD(c.total_mois)}</em></div>
           <div class="rv-h"><b>${ceoCAD(c.total_mois)}</b><span>${tt('par mois', 'per month')}</span></div>
           <div class="ceo-lg"><span>${tt('Abonnements', 'Subscriptions')}</span><b>${ceoCAD(c.fixe_mois)}</b></div>
           <div class="ceo-lg"><span>${tt('IA (Anthropic)', 'AI (Anthropic)')}<small>${usd(c.ia_usd)}${c.ia_plafond_usd ? ' · ' + tt('plafond ', 'cap ') + usd(c.ia_plafond_usd) : ''}</small></span><b>${ceoCAD(c.ia_cad)}</b></div>
           <div class="ceo-lg"><span>Stripe<small>2,9 % + 0,30 $ + 0,7 %</small></span><b>${ceoCAD(c.frais_stripe)}</b></div>
           <div class="ceo-lg"><span>Apple<small>15 %</small></span><b>${ceoCAD(c.frais_apple)}</b></div></div>
-        <div class="ceo-c"><div class="ceo-c-t">${tt('Résultat', 'Result')}</div>
+        <div class="ceo-c"><div class="ceo-c-t">${tt('Résultat', 'Result')}<em class="cm-v ${rv.net_mois >= 0 ? 'vert' : 'rouge'}">${ceoCAD(rv.net_mois)}</em></div>
           <div class="rv-h"><b class="${net >= 0 ? 'vert' : 'rouge'}">${ceoCAD(net)}</b><span>${tt('par mois', 'per month')}</span></div>
           <div class="ceo-lg"><span>${tt('Par an', 'Per year')}</span><b class="${net >= 0 ? 'vert' : 'rouge'}">${ceoCAD(net * 12, 0)}</b></div>
           <div class="ceo-lg tot"><span>${tt('Abonnés Pro pour couvrir les coûts', 'Pro subscribers to cover costs')}<small>${tt('payés par Stripe', 'paid through Stripe')}</small></span><b>${besoin != null ? ceoNb(besoin) : '—'}</b></div>
@@ -23516,7 +23642,7 @@ async function vueCEO(){
           .map(([k, l, ph]) => `<label><span>${l}</span><input class="champ" data-en="${k}" value="${esc(en[k] || '')}" placeholder="${esc(ph)}" maxlength="120"></label>`).join('')}</div>
         <label class="ceo-notes"><span>${tt('Notes', 'Notes')}</span><textarea class="champ" id="ceo-notes" rows="3" maxlength="4000" placeholder="${esc(tt('Ce que tu veux garder sous la main', 'Whatever you want at hand'))}">${esc(r.notes || '')}</textarea></label>
         <button class="btn" id="ceo-ent-ok" style="margin-top:10px">${tt('Enregistrer', 'Save')}</button></div></div>
-      <div class="ceo-obls">${Object.entries(oblParCat).map(([cat, l]) => `<div class="ceo-c"><div class="ceo-c-t">${T.oblCat[cat] || cat}</div>${l.map(ligneObl).join('')}</div>`).join('')}</div>
+      <div class="ceo-obls">${Object.entries(oblParCat).map(([cat, l]) => `<div class="ceo-c"><div class="ceo-c-t">${T.oblCat[cat] || cat}<em class="cm-v">${(() => { const n = l.filter(o => !(o.fait_le && (!o.prochaine || o.fait_le >= o.prochaine))).length; return n ? tt(`${n} à faire`, `${n} to do`) : tt('à jour', 'up to date'); })()}</em></div>${l.map(ligneObl).join('')}</div>`).join('')}</div>
 
       ${tete('securite', sec.score + ' %')}
       <div class="ceo-2"><div class="ceo-c">${(sec.verifs || []).map(v => { const [ti, de, co] = T.sec[v.cle] || [v.cle, '', ''];
@@ -23549,7 +23675,6 @@ async function vueCEO(){
   // gestes
   // 16 nov 2026 (Mathieu : « j'aime pas le menu en pastilles qu'il faut defiler ; plus rapide et intuitif ») : au cell, UN
   // bouton qui dit ou on est ; il ouvre toutes les sections d'un coup, en tuiles (icone, nom, ce qui est a regler)
-  const nbDe = (k) => k === 'apercu' ? todo.length : k === 'taches' ? ouvertes.length : k === 'expert' ? ((iqq && iqq.n) || 0) : (nbSec[k] || 0);
   const majNavM = (k) => { const b = $('#ceo-nav-m'); if (!b) return; const l = (SECTIONS.find(x => x[0] === k) || ['', ''])[1], n_ = nbDe(k);
     b.querySelector('.ceo-nm-i').innerHTML = ceoIc(k); b.querySelector('b').textContent = l; const e = b.querySelector('em'); e.hidden = !n_; e.textContent = n_; };
   // 16 nov 2026 (Mathieu : « pas besoin de mega tuiles, juste un menu deroulant clair ») : liste compacte sous le bouton
@@ -23624,7 +23749,36 @@ async function vueCEO(){
   $$('[data-pli] > .ceo-c-t').forEach(t => t.onclick = () => { if (window.innerWidth >= 700) return; vibrer(); t.parentElement.classList.toggle('ouvert'); });
   $$('[data-fini]').forEach(b => b.onclick = () => { vibrer(); popFinies(); });
   $$('[data-cn]').forEach(b => b.onclick = (e) => { e.preventDefault(); vibrer(); aller(b.dataset.cn); });
-  $$('[data-va]').forEach(b => b.onclick = () => { vibrer(); aller(b.dataset.va); });
+  const cmTodo = (on) => { S.ceoTodoVue = on; const s_ = $('.ceo-sec[data-sec="apercu"]'); if (s_) { s_.classList.toggle('cm-todo-on', on); const al = $('.ceo-todo .ceo-al', s_); if (al) al.classList.toggle('tout', on || !!S.ceoTodoTout); } scrollTo(0, 0); };
+  $$('[data-va]').forEach(b => b.onclick = () => { vibrer(); if (b.dataset.va === 'apercu') cmTodo(false); aller(b.dataset.va); });
+  $$('[data-cm-todo]').forEach(b => b.onclick = () => { vibrer(); cmTodo(true); });
+  $$('[data-cm-ret]').forEach(b => b.onclick = () => { vibrer(); cmTodo(false); });
+  // 16 dec 2026, 10 h 50 (Mathieu : « Oui » a l'accueil et a « refaire les sections une par une sur le meme modele ») : au cell,
+  // dans une section, chaque carte qui a un titre devient UNE ligne (son titre, son compte) qui s'ouvre au toucher ; ce qui est
+  // ouvert le reste quand la page se redessine (cocher une tache ne referme pas son projet). A l'ordi : rien ne change.
+  if (window.innerWidth < 700) {
+    S.cmOuv = S.cmOuv || {};
+    $$('.ceo-sec:not([data-sec="apercu"])').forEach(sec_ => { const k0 = sec_.dataset.sec;
+      $$('.ceo-c', sec_).filter(c => c.querySelector(':scope > .ceo-c-t') && !c.closest('.ceo-entw, [hidden]')).forEach((c, i) => { const k = k0 + ':' + i, t = c.querySelector(':scope > .ceo-c-t');
+        c.classList.add('cm-pli'); c.classList.toggle('ouvert', !!S.cmOuv[k]); t.setAttribute('role', 'button'); t.setAttribute('aria-expanded', S.cmOuv[k] ? 'true' : 'false');
+        t.addEventListener('click', (e) => { if (e.target.closest('button, a, input, select, label')) return; vibrer();
+          S.cmOuv[k] = !S.cmOuv[k]; c.classList.toggle('ouvert', S.cmOuv[k]); t.setAttribute('aria-expanded', S.cmOuv[k] ? 'true' : 'false'); }); });
+      // Securite : ce qui est a regler d'abord ; ce qui est en regle tient sur une ligne
+      const ok = $$('.ceo-s.ok', sec_);
+      if (ok.length > 1 && ok[0].parentElement && !ok[0].parentElement.querySelector('.cm-ok')) { const boite = ok[0].parentElement, b = document.createElement('button');
+        b.className = 'cm-ok'; b.innerHTML = `<i>✓</i><b>${tt(`${ok.length} vérifications en règle`, `${ok.length} checks passed`)}</b><em aria-hidden="true">›</em>`;
+        boite.classList.add('cm-verifs'); boite.classList.toggle('voir-ok', !!S.cmOuv['sec-ok']); boite.appendChild(b);
+        b.onclick = () => { vibrer(); S.cmOuv['sec-ok'] = !S.cmOuv['sec-ok']; boite.classList.toggle('voir-ok', S.cmOuv['sec-ok']); }; }
+      // Croissance : le titre de chaque piste ; son texte au toucher
+      $$('.ceo-op', sec_).forEach((c, i) => { const k = 'op:' + i; c.classList.toggle('ouvert', !!S.cmOuv[k]); c.onclick = () => { vibrer(); S.cmOuv[k] = !S.cmOuv[k]; c.classList.toggle('ouvert', S.cmOuv[k]); }; });
+    });
+  }
+  $$('[data-cm-tard]').forEach(b => b.onclick = () => { vibrer(); S.ceoTard = !S.ceoTard; b.parentElement.classList.toggle('voir-tard', S.ceoTard); });
+  // un chiffre sur des comptes ouvre LA liste des comptes (les plus recents d'abord), sans passer par la page Abonnes
+  $$('[data-cm-ab]').forEach(b => b.onclick = async () => { vibrer(); b.classList.add('charge');
+    const d = await API.admin_abonnes().catch(() => null); b.classList.remove('charge');
+    if (!d || !d.ok) return toast((d && d.erreur) || tt('Liste des comptes indisponible', 'Account list unavailable'));
+    S.abD = d; feuilleListeAbonnes(d, b.dataset.cmAb); });
   $('#ceo-maj').onclick = () => { vibrer(); vueCEO(); };
   const chargerAb = () => { const za = $('#ceo-ab-z'); if (za && !za.dataset.fait) { za.dataset.fait = '1'; adminAbonnes(true, za); } };
   if (S.ceoSec === 'abonnes') chargerAb();

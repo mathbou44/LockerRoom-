@@ -26,10 +26,19 @@ r = sorties.lister()
 assert appels == [] and r["ok"] is False and "refuse notre serveur" in r["erreur"] or "introuvable" in r["erreur"], (appels, r)
 r = sorties.lister(force=True)
 assert appels == [1] and r["ok"] is False
-# 3. apres 15 minutes, on redemande
+# 3. apres 15 minutes, on redemande une panne (404, delai) ; un REFUS (401, 403) seulement le lendemain
+#    (16 dec 2026 : le journal montrait « Sorties : 401 » a chaque heure)
 sorties._ECHEC["le"] -= sorties.ECHEC_S + 1
 sorties.lister()
+assert appels == [1], "un refus n'est pas redemande apres 15 minutes"
+sorties._ECHEC["le"] -= sorties.ECHEC_REFUS_S
+sorties.lister()
 assert appels == [1, 1]
+sorties._ECHEC.update(refus=False); sorties._ECHEC["le"] = 0; n404 = []
+sorties._telecharger = lambda: (n404.append(1), refus(404)())[1]
+sorties.lister(); sorties._ECHEC["le"] -= sorties.ECHEC_S + 1; sorties.lister()
+assert n404 == [1, 1], "une panne : redemandee apres 15 minutes, comme avant"
+sorties._telecharger = lambda: (appels.append(1), refus(403)())[1]
 # 4. une liste deja gardee reste montree, avec la raison (jamais un ecran vide)
 sorties._ecrire({"le": 0, "maj": "2026-11-01T10:00", "produits": [{"nom": "2026-27 Upper Deck Series 1 Hockey", "date": "2026-12-09"}]})
 r = sorties.lister(force=True)

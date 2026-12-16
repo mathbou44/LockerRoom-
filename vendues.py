@@ -701,6 +701,15 @@ def comparer(q, ventes_cs, appel=None):
         taux = _taux_usd_cad()
         sc = [v for v in (_vers_vente(it, taux) for it in (d or {}).get("items") or []) if v]
     except Exception as e:
+        # 16 dec 2026 (journal : « Comparaison des sources : 429 Too Many Requests », une quinzaine de fois par heure) : l'autre
+        # source ne nous repond plus (forfait fini le 18 nov). Un refus (401, 402, 403, 429) arrete la comparaison pour la journee.
+        if getattr(e, "code", None) in (401, 402, 403, 429):
+            with _COMP_VERROU:
+                deja = _COMP_JOUR["n"] >= 10 ** 6
+                _COMP_JOUR.update(jour=jour(), n=10 ** 6)
+            if not deja:
+                print("Comparaison des sources : refusee (%s) : arretee pour aujourd'hui" % e.code, flush=True)
+            return None
         print("Comparaison des sources : " + repr(e)[:200], flush=True)
         return None
     depuis = (datetime.now() - timedelta(days=90)).strftime("%Y-%m-%d")

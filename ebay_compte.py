@@ -184,10 +184,20 @@ def _ecrire(chemin, data):
     texte = json.dumps(data)
     if os.path.basename(chemin).startswith(".ebay_jetons"):
         texte = comptes.chiffrer(texte)      # LOCKERROOM_CLE definie : jetons chiffres sur le disque
-    tmp = chemin + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(texte)
-    os.replace(tmp, chemin)
+    # 16 dec 2026 (journal du serveur : « Radar : joueur Cale Makar : FileNotFoundError | creux Cole Caufield : FileNotFoundError ») :
+    # le Radar lance 8 recherches a la fois ; deux fils ecrivaient le MEME fichier temporaire (« .tmp »), le premier le renommait,
+    # le second ne le trouvait plus et sa rangee tombait. Chaque ecriture a maintenant son propre fichier temporaire.
+    import threading
+    tmp = f"{chemin}.{os.getpid()}.{threading.get_ident()}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(texte)
+        os.replace(tmp, chemin)
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
 
 
 def _fin(v):
