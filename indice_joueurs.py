@@ -84,6 +84,62 @@ def abrev_equipe(nom):
     return EQUIPES_ABREV.get(re.sub(r"\s+", " ", re.sub(r"[^a-z ]", " ", _norm(s))).strip())
 
 
+# 16 dec 2026, 11 h 25 (Mathieu, devant une question SlabIQ : « Montreal Canadiens · What letter does this PLAYER deserve »,
+# « Pas un joueur ca ») : une equipe arrivait dans la liste des joueurs par les cartes d'equipe (logos, listes d'equipe) du
+# catalogue et des ventes ; elle recevait une cote (Notoriete A+ : la page de l'equipe est tres visitee) et une question.
+# Une equipe, une ville ou un surnom d'equipe n'est jamais un joueur.
+_AUTRES_EQUIPES = {
+    "quebec nordiques", "hartford whalers", "atlanta thrashers", "atlanta flames", "minnesota north stars", "phoenix coyotes", "winnipeg jets",
+    "mighty ducks", "mighty ducks of anaheim", "anaheim mighty ducks", "colorado rockies", "kansas city scouts", "california golden seals",
+    "montreal maroons", "montreal wanderers", "ottawa senators", "team canada", "team usa", "team sweden", "team finland", "team russia",
+    "canadiens de montreal", "club de hockey canadien", "canadiens montreal", "utah hockey", "seattle kraken",
+    "maple leafs", "red wings", "blue jackets", "golden knights", "north stars", "golden seals", "hockey club", "all stars", "all star",
+    "new york", "los angeles", "san jose", "tampa bay", "st louis", "new jersey", "las vegas"}
+
+
+def est_equipe(nom):
+    """« Montreal Canadiens », « Maple Leafs », « Tampa Bay », « Team Canada » : une equipe, pas un joueur (pur)."""
+    s = re.sub(r"\s+", " ", _norm(nom)).strip()
+    return bool(s) and (s in EQUIPES_ABREV or s in _AUTRES_EQUIPES)
+
+
+# Le catalogue range sous « joueur » le sujet de CHAQUE carte : aussi des oiseaux (« Canada Goose »), des poissons, des
+# provinces (« Ontario »), des mascottes (« Gritty », « Youppi! »), des « Checklist », des cartes datees (« Alex Ovechkin -
+# 1/12/24 »), des cartes d'equipe a echanger. Aucun n'est un joueur.
+# (pas « checklist » ni « logo » : ces sous-ensembles montrent de vrais joueurs)
+_SOUS_PAS_JOUEUR = re.compile(r"\b(birds?|oiseaux?|fish|poissons?|provinces?|mascots?|mascottes?|wildlife)\b", re.I)
+_PAS_DES_PERSONNES = {"base set", "elegant etchings", "exquisite black", "team checklist", "rookie redemption", "redemption card", "stanley cup",
+                      "checklist", "tbd", "tusky"}
+_NON_JOUEURS = {"le": 0.0, "noms": frozenset()}
+
+
+def non_joueurs_catalogue():
+    """Les sujets de cartes du catalogue qui ne sont pas des joueurs (par leur sous-ensemble), en minuscules sans accents."""
+    if time.time() - _NON_JOUEURS["le"] < 3600 and _NON_JOUEURS["noms"]:
+        return _NON_JOUEURS["noms"]
+    out = set()
+    try:
+        import catalogue
+        for p in catalogue.liste() or []:
+            for c in (catalogue.charger(p["id"]) or {}).get("cartes") or []:
+                if c.get("joueur") and _SOUS_PAS_JOUEUR.search(str(c.get("sous_ensemble") or "")):
+                    out.add(re.sub(r"\s+", " ", _norm(c["joueur"])).strip())      # (une mascotte a aussi des cartes ailleurs : « SJ Sharkie »)
+    except Exception:
+        return _NON_JOUEURS["noms"]
+    _NON_JOUEURS.update(le=time.time(), noms=frozenset(x for x in out if x))
+    return _NON_JOUEURS["noms"]
+
+
+def est_joueur_possible(nom, non_joueurs=None):
+    """Ce nom peut-il etre celui d'un joueur ? Jamais une equipe, un nom avec une date ou un chiffre, ni un sujet de carte
+    qui n'est pas une personne. (non_joueurs : pour les tests ; sinon ceux du catalogue.)"""
+    brut = str(nom or "")
+    s = re.sub(r"\s+", " ", _norm(brut)).strip()
+    if not s or re.search(r"\d| - |[(!/]", brut) or est_equipe(brut) or s in _PAS_DES_PERSONNES:
+        return False
+    return s not in (non_joueurs if non_joueurs is not None else non_joueurs_catalogue())
+
+
 def sens_echange(de, vers):
     """Le sens d'un changement d'equipe pour ses cartes : « baisse » (quitte Toronto/Montreal), « hausse » (y arrive), sinon
     « neutre »."""
@@ -1208,7 +1264,11 @@ def calculer(d=None, base=None, demande=None):
             if sj_["cran"] < 0 and i["legende_vraie"]:            # une legende garde sa cote (ses cartes vivent de sa carriere)
                 sj_["cran"], sj_["raison"] = 0, None
             out[nom]["saison"] = sj_
-    return out
+    # 16 dec 2026 (Mathieu : « Pas un joueur ca ») : une equipe, une province, un oiseau ou une mascotte n'a jamais de cote.
+    # Ils sont retires du RESULTAT seulement : les rangs des vrais joueurs sont calcules comme avant (changer ca deplacerait
+    # des lettres : c'est une decision SlabIQ, a lui de la prendre).
+    nj = non_joueurs_catalogue()
+    return {n: v for n, v in out.items() if est_joueur_possible(n, nj)}
 
 
 # -- 3. la passe du jour ---------------------------------------------------------------------------------------------

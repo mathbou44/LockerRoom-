@@ -654,10 +654,12 @@ def _tous_les_noms():
     except Exception:
         pass
     noms += _noms_marche()
+    import indice_joueurs as _ij
+    _nj = _ij.non_joueurs_catalogue()
     vus, out = set(), []
     for nm in noms:
         k = _norm(nm)
-        if k and k not in vus:
+        if k and k not in vus and _ij.est_joueur_possible(nm, _nj):        # 16 dec 2026 : « Montreal Canadiens » n'est pas un joueur
             vus.add(k)
             out.append(nm)
     return out

@@ -141,6 +141,8 @@ _BOUTIQUE = _FABRICANT | {
     "ships", "ship", "shipping", "free", "expected", "approx", "est", "coming", "soon", "available", "now", "in", "stock", "store",
     "online", "only", "pickup", "limit", "per", "customer", "household", "max", "qty", "of", "and", "with", "for", "the", "a", "de",
     "la", "en", "english", "edition", "nhlpa", "licensed", "official", "sports", "sport",
+    # 16 dec 2026, lu au journal de la 1re passe en ligne : AC Games ecrit « (Canada Only) » sur 5 vraies boites
+    "canada", "canadian",
     "jan", "january", "feb", "february", "mar", "march", "apr", "april", "may", "jun", "june", "jul", "july", "aug", "august",
     "sep", "sept", "september", "oct", "october", "nov", "november", "dec", "december"}
 _SAISON_RE = re.compile(r"\b(?:20)?\d{2}\s*[-/]\s*(?:20)?\d{2}\b")
@@ -178,7 +180,8 @@ def pourquoi_pas(titre, produit):
     i = _contient(mt, ph) if ph else -1
     if i < 0:
         return "nom du set absent"
-    reste = [m for m in mt[:i] + mt[i + len(ph):] if m not in _BOUTIQUE and not m.isdigit()]
+    # (un mot du nom du set repete n'est pas un mot de trop : « O-Pee-Chee - OPC - Hobby Box », lu au journal le 16 dec)
+    reste = [m for m in mt[:i] + mt[i + len(ph):] if m not in _BOUTIQUE and not m.isdigit() and m not in ph]
     return ("mots en trop : " + " ".join(dict.fromkeys(reste))[:80]) if reste else None
 
 

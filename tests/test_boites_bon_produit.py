@@ -40,6 +40,19 @@ for p in CAT:
     assert P(p["nom"] + " Hockey Hobby Box - Pre-Order, release date Dec 17 2026") == p["id"], p["nom"]
     for mot in ("Panini", "Soccer", "Marvel", "Platinum Edition Deluxe", "World"):
         assert P(p["nom"].replace(p["saison"] + " ", p["saison"] + " " + mot + " ") + " Hockey Hobby Box") is None, (p["nom"], mot)
+# e2. 16 dec, 11 h 35 : la 1re passe en ligne, lue au journal (26 produits sur 27 ont un prix ; chaque titre retenu est le bon
+#     produit). De vraies boites ecartees pour un mot de boutique : elles reviennent ; les autres produits restent dehors.
+for t, nom in (("2025-26 Upper Deck Series 2 Hockey Hobby Box (Canada Only)", "2025-26 Upper Deck Series 2"),
+               ("2025-26 Upper Deck Skybox Metal Universe Hockey Hobby Box (Canada Only)", "2025-26 SkyBox Metal Universe"),
+               ("2025-26 Upper Deck SP Game Used Edition Hockey Hobby Box (Canada Only)", "2025-26 SP Game Used"),
+               ("2025-26 Upper Deck O-Pee-Chee Hockey Hobby Box (Canada Only)", "2025-26 O-Pee-Chee"),
+               ("Upper Deck - 2025-26 - Hockey - O-Pee-Chee - OPC - Trading Card Hobby Box", "2025-26 O-Pee-Chee"),
+               ("2025-26 Upper Deck The Cup Hockey Hobby Box", "2025-26 Upper Deck The Cup"), ("Upper Deck: 2025-2026 Hockey Metal Universe Hobby Box", "2025-26 SkyBox Metal Universe")):
+    assert P(t) == ID[nom], (t, P(t))
+for t in ("Upper Deck - 2025-26 - Hockey - SP Game Used - CHL Edition - Hobby Box", "2025-26 Upper Deck CHL SP Game Used Hobby Box", "2025-26 Upper Deck Parkhurst Champions Hockey Hobby Box",
+          "2025-26 Upper Deck Black Diamond Hobby Box (CDD Exclusive)", "2025-26 Hockey - Upper Deck Series 1 - Paquet - Hobby (anglais)", "2025-26 Topps Merlin Premier League Cards Hobby Box",
+          "Panini - 2024-25 - Soccer - Prizm - English Premier League - Hobby Box", "2025-26 Upper Deck Team Canada Juniors Hockey Hobby Box", "Upper Deck - 2025-26 - Hockey - O-Pee-Chee Platinum - OPC - Hobby Box" if False else "2025-26 Upper Deck O-Pee-Chee Glossy OPC Hockey Hobby Box"):
+    assert P(t) is None, (t, P(t))
 # f. la recherche tapee dans le magasin porte le nom du set avec son orthographe
 assert bp.requete_set("2025-26 Upper Deck The Cup") == "The Cup" and bp.requete_set("2025-26 O-Pee-Chee Platinum") == "O-Pee-Chee Platinum"
 

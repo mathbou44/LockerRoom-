@@ -10358,9 +10358,10 @@ class Api:
         deja = {k.lower() for k in slabiq_expert.passes_recents()} | {k.lower() for k in _bq.cotes_apprises()}
         d_ = slabiq_expert.lire()
         # 1. les questions de la boucle de validation (le marche contredit la lettre), les plus solides d'abord
+        # 16 dec 2026 (Mathieu : « Pas un joueur ca », devant « Montreal Canadiens ») : jamais une question sur une equipe
         Qm = [dict(q) for q in (d_.get("questions_marche") or [])
               if q.get("type") == "sorte" and q.get("nom") not in (d_.get("sortes") or {})
-              or q.get("type") == "joueur" and str(q.get("nom") or "").lower() not in deja]
+              or q.get("type") == "joueur" and str(q.get("nom") or "").lower() not in deja and indice_joueurs.est_joueur_possible(q.get("nom"))]
         for q in Qm:
             if q.get("type") == "sorte":
                 import validation_iq
@@ -10368,7 +10369,7 @@ class Api:
         vu_m = {str(q.get("nom") or "").lower() for q in Qm}
         Q = []
         for nom, v in I.items():
-            if nom.lower() in deja or nom in _bq.JOUEURS_EXPERT:
+            if nom.lower() in deja or nom in _bq.JOUEURS_EXPERT or not indice_joueurs.est_joueur_possible(nom):
                 continue
             c = (v or {}).get("criteres") or {}
             jeune = float(c.get("recrue") or 0) >= 90 or score_slab._jeune(nom)
