@@ -61,6 +61,17 @@ VERIF_S = _nb("LR_RECYCLE_VERIF_S", 20)
 PATIENCE_S = _nb("LR_RECYCLE_PATIENCE_S", 600)    # calme cote clients mais un fil travaille encore : on attend au plus 10 min
 SORTIE_MAX_S = _nb("LR_RECYCLE_SORTIE_S", 20)     # le worker qui sort : au plus 20 s pour finir les requetes en cours
 ETAT = {"pid": None, "repli": False, "lances": 0}
+# 16 dec 2026 (p223, Mathieu, tuile rouge de « Donnees vivantes » : « The SlabCoach Score has not retrained in 3 days,
+# memoire libre insuffisante (1539 Mo, il en faut 1700) ») : au repos le serveur prend 2,4 a 2,65 Go la nuit (Render, 14 au
+# 16 dec), il en reste 1 450 a 1 650 de libres : le Score (1 700) et le test du site (1 900) ne passent plus jamais d'eux-memes.
+# Un processus neuf prend 300 a 600 Mo : quand un gros calcul de la nuit manque de place, il la DEMANDE (faire_place) et le
+# processus des taches de fond se remplace a son prochain moment calme (aucun client ne le voit ; il rend 700 a 1 000 Mo).
+# Si ca n'a pas suffi a l'heure suivante, la demande s'etend au worker (un worker neuf est froid : le premier client du
+# matin attend le Radar ~1 minute, d'ou le 2e temps seulement).
+PLACE_MO = _nb("LR_RECYCLE_PLACE_MO", 700)                 # sous ca, un processus ne rendrait presque rien : il reste
+PLACE_VALABLE_S = _nb("LR_RECYCLE_PLACE_S", 1800)          # une demande vaut 30 minutes
+PLACE_NEUF_S = _nb("LR_RECYCLE_PLACE_NEUF_S", 600)         # demandee il y a moins de 10 min : on lui laisse le temps
+PLACE_ENTRE_S = _nb("LR_RECYCLE_PLACE_ENTRE_S", 3 * 3600)  # au plus un remplacement « place » aux 3 heures par processus
 
 
 def separe():
@@ -130,9 +141,10 @@ def occupes(cadres, noms, moi=None):
     return r
 
 
-def decision(role, rss, niv, age_s, depuis_doux_s, calme, enfant=False):
+def decision(role, rss, niv, age_s, depuis_doux_s, calme, enfant=False, place=None):
     """Faut-il remplacer ce processus ? (fonction pure : testee) -> None, ("dur", raison), ("doux", raison) : c'est le moment,
-    ou ("attendre", raison) : plafond doux depasse, on attend un moment calme."""
+    ("place", raison) : un calcul de la nuit a demande de la place (`place` : la demande) et c'est un moment calme, ou
+    ("attendre", raison) : plafond doux depasse ou place demandee, on attend un moment calme."""
     doux, dur = SEUILS[role]
     if rss is None or age_s < AGE_MIN_S:
         return None
@@ -140,6 +152,9 @@ def decision(role, rss, niv, age_s, depuis_doux_s, calme, enfant=False):
         return ("dur", f"{rss} Mo, plafond {dur:.0f}")
     if niv is not None and niv >= URGENCE_PCT and rss >= URGENCE_MO and not enfant:
         return ("dur", f"serveur a {niv * 100:.0f} %, ce processus {rss} Mo")
+    if place and rss >= PLACE_MO:
+        r = f"{rss} Mo, place demandee pour {place.get('pour') or 'un calcul'}"
+        return ("place", r) if calme else ("attendre", r)
     if rss >= doux:
         if depuis_doux_s is not None and depuis_doux_s < ENTRE_DOUX_S:
             return None
@@ -185,6 +200,71 @@ def noter(role, genre, raison, rss):
 def depuis_doux(role):
     e = lire().get(role) or {}
     return (time.time() - float(e.get("le") or 0)) if e.get("genre") == "doux" and e.get("le") else None
+
+
+# -- « fais de la place » (16 dec 2026) ----------------------------------------------------------------------------------------
+def _demande(d, t):
+    p = d.get("place") or {}
+    try:
+        return p if p.get("jusqua") and t < float(p["jusqua"]) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def place_demandee(role, maintenant=None):
+    """La demande de place en cours pour CE processus, ou None : aucune demande valable, ou il s'est deja remplace pour une
+    demande dans les 3 dernieres heures (une demande ne fait jamais tourner un processus en rond)."""
+    t = maintenant or time.time()
+    d = lire()
+    p = _demande(d, t)
+    if not p or (role == "worker" and not p.get("worker")):
+        return None
+    for e in d.get("journal") or []:
+        if e.get("role") == role and e.get("genre") == "place" and e.get("le") and t - float(e["le"]) < PLACE_ENTRE_S:
+            return None
+    return p
+
+
+def place_pour(pour, maintenant=None):
+    """Une demande faite par `pour` est-elle encore valable ? (le calcul peut alors partir meme si son heure vient de passer)"""
+    try:
+        p = _demande(lire(), maintenant or time.time())
+        return bool(p) and p.get("pour") == pour
+    except Exception:
+        return False
+
+
+def faire_place(pour, libre_mo=None, maintenant=None):
+    """Un calcul de la nuit (« score » : le Score SlabCoach qui reapprend ; « site » : le test du site) n'a pas la memoire
+    libre qu'il lui faut. -> True : la place vient d'etre demandee (ou l'a ete il y a moins de 10 minutes) : l'appelant
+    repasse plus tard, sans rien noter. 1re demande : le processus des taches ; 2e (10 min a 3 h plus tard, ca n'a pas
+    suffi) : le worker aussi. -> False : les deux ont deja ete demandes et ca n'a pas suffi, ou les taches ne sont pas dans
+    leur propre processus (rien a remplacer) : l'appelant note son refus, comme avant. Jamais d'exception."""
+    try:
+        if not separe():
+            return False
+        t = maintenant or time.time()
+        d = lire()
+        if d.get("repli"):
+            return False
+        p = d.get("place") or {}
+        age = (t - float(p["le"])) if p.get("le") else None
+        if age is not None and 0 <= age < PLACE_NEUF_S:
+            return True
+        suite = age is not None and PLACE_NEUF_S <= age < PLACE_ENTRE_S
+        if suite and p.get("worker"):
+            return False
+        d["place"] = {"le": t, "jusqua": t + PLACE_VALABLE_S, "pour": str(pour)[:20], "worker": bool(suite),
+                      "libre_mo": int(libre_mo) if libre_mo is not None else None}
+        _ecrire(d)
+        print(f"Memoire : place demandee pour {'le Score SlabCoach' if pour == 'score' else 'le test du site' if pour == 'site' else pour}"
+              + (f" ({int(libre_mo)} Mo libres)" if libre_mo is not None else "")
+              + (" : le processus des taches de fond" if not suite else " une 2e fois : le processus qui repond aux clients aussi")
+              + f" se remplace a son prochain moment calme (s'il depasse {PLACE_MO:.0f} Mo)", flush=True)
+        return True
+    except Exception as e:
+        print("Memoire (place) : " + repr(e)[:200], flush=True)
+        return False
 
 
 # -- 1. le maitre : lance le processus des taches, le relance quand il sort ----------------------------------------------------
@@ -245,7 +325,7 @@ def priorite_taches():
 def _sortir(role, genre, raison, rss):
     noter(role, genre, raison, rss)
     print(f"Memoire : le processus {'des taches de fond' if role == 'taches' else 'qui repond aux clients'} se remplace "
-          f"({raison} ; {'moment calme' if genre == 'doux' else 'tout de suite'})", flush=True)
+          f"({raison} ; {'moment calme' if genre in ('doux', 'place') else 'tout de suite'})", flush=True)
 
 
 def boucle_taches(parent, sortir=None):
@@ -267,8 +347,8 @@ def boucle_taches(parent, sortir=None):
             calmes = 0 if (occ or mien) else calmes + 1
             rss = rss_mo()
             d = decision("taches", rss, niveau(), time.time() - debut, depuis_doux("taches"), calmes >= 2,
-                         enfant=mien or enfant_en_cours())
-            if d and d[0] in ("dur", "doux"):
+                         enfant=mien or enfant_en_cours(), place=place_demandee("taches"))
+            if d and d[0] in ("dur", "doux", "place"):
                 _sortir("taches", d[0], d[1], rss)
                 return sortir()
         except Exception as e:
@@ -313,7 +393,7 @@ def surveiller_worker(en_vol, derniere_api, quitter=None):
                 calme = calmes >= 2 or (calme_api and patience is not None and time.time() - patience >= PATIENCE_S)
                 rss = rss_mo()
                 d = decision("worker", rss, niveau(), time.time() - debut, depuis_doux("worker"), calme,
-                             enfant=mien or enfant_en_cours())
+                             enfant=mien or enfant_en_cours(), place=place_demandee("worker"))
                 if not d or d[0] == "attendre":
                     continue
                 if d[0] == "dur":                 # tout de suite, mais sans couper une requete : on lui laisse une minute

@@ -120,13 +120,20 @@ assert n == 1 and r["lance"] == "oui" and lances[0][-1] == "lancer"
 # deja fait cette semaine : rien ; une semaine plus tard : oui
 auto_iq._hist_ajouter({"le": N.isoformat(), "ok": True})
 assert tick(N + timedelta(days=3))[1] == 0 and tick(N + timedelta(days=7, minutes=1))[1] == 1
-# pas assez de memoire : rien n'est lance, c'est note, et on reessaie l'heure suivante (2 fois par nuit au plus)
+# pas assez de memoire. 16 dec 2026 (p223) : d'abord on DEMANDE la place (les processus se remplacent a leur moment calme),
+# sans rien noter ; si ca n'a pas suffi a l'heure suivante, c'est note, et on reessaie (2 refus par nuit au plus)
+import recyclage
 libre[0] = 900.0
 M = N + timedelta(days=7, minutes=1)
 r, n = tick(M)
+assert n == 0 and r["lance"] == "place demandee" and not [x for x in auto_iq.historique() if x.get("memoire")], r
+assert recyclage.lire()["place"]["pour"] == "site" and recyclage.lire()["place"]["libre_mo"] == 900
+r, n = tick(M.replace(hour=11))                                # une heure plus tard : la demande s'etend au worker
+assert n == 0 and r["lance"] == "place demandee" and recyclage.lire()["place"]["worker"] is True
+r, n = tick(M.replace(hour=11, minute=30))
 assert n == 0 and r["lance"] == "memoire" and auto_iq.historique()[-1]["memoire"] is True
-assert tick(M.replace(hour=11))[1] == 0 and len([x for x in auto_iq.historique() if x.get("memoire")]) == 2
-assert tick(M.replace(hour=11, minute=40))[0] == {} , "3e essai de la nuit : on attend"
+assert tick(M.replace(hour=11, minute=45))[1] == 0 and len([x for x in auto_iq.historique() if x.get("memoire")]) == 2
+assert tick(M.replace(hour=11, minute=50))[0] == {} , "3e essai de la nuit : on attend"
 st = auto_iq.statut()
 assert st["bloque"] is True and st["bloque_memoire"] is True and st["dernier_ok_le"] == N.isoformat()
 libre[0] = 5000.0

@@ -54,6 +54,38 @@ R.noter("worker", "dur", "1750 Mo", 1750)
 assert 0 <= R.depuis_doux("taches") < 5 and R.depuis_doux("worker") is None     # un « dur » ne retarde pas le prochain
 assert [e["role"] for e in R.lire()["journal"]] == ["taches", "worker"]
 
+# 3b. 16 dec 2026 (p223) : « fais de la place ». Le Score SlabCoach ne reapprenait plus (1 539 Mo libres la nuit, il en faut
+#     1 700) : un calcul de la nuit qui manque de place la demande, et les processus se remplacent a leur moment calme.
+PL = {"pour": "score"}
+assert D("taches", 900, 0.6, 3600, None, True, place=PL)[0] == "place"       # sous son plafond doux, mais la place est demandee
+assert D("taches", 900, 0.6, 3600, None, False, place=PL)[0] == "attendre"   # ... jamais en plein travail
+assert D("taches", 900, 0.6, 3600, 60, True, place=PL)[0] == "place"         # un « doux » recent ne l'empeche pas
+assert D("worker", 650, 0.6, 3600, None, True, place=PL) is None             # petit : il ne rendrait presque rien
+assert D("worker", 900, 0.6, 300, None, True, place=PL) is None              # neuf : il finit de se rechauffer
+assert D("worker", 1760, 0.6, 3600, None, False, place=PL)[0] == "dur" and D("taches", 900, 0.6, 3600, None, True) is None
+T = time.time()
+assert R.place_demandee("taches", T) is None and R.place_pour("score", T) is False
+assert R.faire_place("score", 1539.4, T) is True
+p = R.lire()["place"]
+assert p["pour"] == "score" and p["libre_mo"] == 1539 and p["jusqua"] == T + 1800
+assert R.place_demandee("taches", T + 30)["pour"] == "score"
+assert R.place_demandee("worker", T + 30) is None, "1re demande : le processus des taches seulement (un worker neuf est froid)"
+assert R.place_pour("score", T + 60) and not R.place_pour("site", T + 60)
+assert R.faire_place("score", 1500, T + 300) is True and R.lire()["place"]["le"] == T, "moins de 10 min : on lui laisse le temps"
+assert R.place_demandee("taches", T + 1900) is None and not R.place_pour("score", T + 1900), "une demande vaut 30 minutes"
+R.noter("taches", "place", "900 Mo", 900)                                     # le processus des taches s'est remplace pour elle
+assert R.place_demandee("taches", T + 60) is None, "jamais deux fois de suite"
+# une heure plus tard ca n'a pas suffi : la demande s'etend au worker ; une 3e fois : l'appelant note son refus
+assert R.faire_place("score", 1500, T + 3600) is True and R.lire()["place"]["worker"] is True
+assert R.place_demandee("worker", T + 3620)["pour"] == "score" and R.place_demandee("taches", T + 3620) is None
+assert R.faire_place("score", 1500, T + 3900) is True, "moins de 10 min"
+assert R.faire_place("score", 1500, T + 7200) is False, "les deux ont ete demandes et ca n'a pas suffi"
+assert R.faire_place("site", 1600, T + 3600 + 3 * 3600 + 5) is True and R.lire()["place"]["pour"] == "site" and R.lire()["place"]["worker"] is False
+assert R.place_demandee("taches", T + 3 * 3600 + 20 + 3600) is not None, "3 heures plus tard, une nouvelle demande compte de nouveau"
+_d = R.lire(); _d["repli"] = True; R._ecrire(_d)
+assert R.faire_place("score", 1000, T + 9 * 3600) is False, "les taches dans le maitre : rien a remplacer"
+_d = R.lire(); _d.pop("repli"); _d.pop("place"); _d["journal"] = [e for e in _d["journal"] if e["genre"] != "place"]; _d["taches"] = _d["journal"][0]; R._ecrire(_d)
+
 # 4. le superviseur (dans le maitre) : il relance le processus quand il sort ; s'il ne tient pas, les taches reviennent ici
 if sys.platform.startswith("linux"):
     assert R.separe()
@@ -108,6 +140,30 @@ if sys.platform.startswith("linux"):
     f = R.surveiller_worker(lambda: 0, lambda: 0.0, quitter=lambda: quitte3.append(time.time()))
     f.join(timeout=10)
     assert quitte3 and quitte3[0] - t0 >= 0.5, quitte3
+    # 6b. 16 dec 2026 (p223) : sous leur plafond doux, les deux processus se remplacent quand un calcul de la nuit demande de la
+    #     place, a leur moment calme, et une seule fois par demande
+    d = R.lire(); d.pop("worker", None); d.pop("place", None); d["journal"] = []; R._ecrire(d)
+    R.rss_mo = lambda: 900
+    R.occupes = lambda *a, **k: []
+    quitte4 = []
+    f = R.surveiller_worker(lambda: 0, lambda: 0.0, quitter=lambda: quitte4.append(1))
+    time.sleep(0.6)
+    assert not quitte4, "900 Mo, sous le plafond doux : il reste"
+    assert R.faire_place("score", 1539) is True
+    sorties.clear()
+    R.boucle_taches(parent=os.getppid(), sortir=lambda: sorties.append("place"))
+    assert sorties == ["place"] and R.lire()["taches"]["genre"] == "place" and "place demandee pour score" in R.lire()["taches"]["raison"]
+    time.sleep(0.5)
+    assert not quitte4, "1re demande : le worker reste (il serait froid pour le premier client du matin)"
+    _d = R.lire(); _d["place"]["le"] -= 3600; R._ecrire(_d)                # une heure plus tard, ca n'a pas suffi
+    assert R.faire_place("score", 1500) is True and R.lire()["place"]["worker"] is True
+    f.join(timeout=10)
+    assert quitte4 and R.lire()["worker"]["genre"] == "place"
+    quitte5 = []
+    R.surveiller_worker(lambda: 0, lambda: 0.0, quitter=lambda: quitte5.append(1))
+    time.sleep(0.8)
+    assert not quitte5, "le worker neuf ne se remplace pas une 2e fois pour la meme demande"
+    R.occupes = _vrai_occupes
     # ... les taches roulent dans le maitre (repli) : le worker ne se remplace pas (une copie d'un maitre qui travaille)
     d = R.lire(); d["repli"] = time.time(); d.pop("worker", None); R._ecrire(d)
     quitte2 = []

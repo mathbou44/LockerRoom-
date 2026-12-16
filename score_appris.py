@@ -58,6 +58,13 @@ MO_PAR_VENTE = float(os.environ.get("LR_SCORE_MO_PAR_VENTE", "0.0105"))   # pic 
 MO_MARGE = float(os.environ.get("LR_SCORE_MO_MARGE", "600"))              # la base du processus (230 Mo) + 370 Mo de reserve pour l'app
 MO_ARRET = float(os.environ.get("LR_SCORE_MO_ARRET", "200"))              # le gardien arrete l'apprentissage sous ce libre-la
 ESSAIS_MEMOIRE_MAX = 3                                                    # refus « memoire » de suite avant d'attendre 3 jours
+# 16 dec 2026 (p223) : depuis que les processus se remplacent (recyclage.py), l'app au repos prend 2,4 a 2,65 Go la nuit : il
+# reste 1 450 a 1 650 Mo, sous le plancher, et le Score ne reapprenait plus (refus du 16 dec : 1 539 Mo). Maintenant, quand la
+# place manque, on la demande (recyclage.faire_place) : les processus se remplacent a leur moment calme et le suivant lance
+# l'apprentissage. Il peut alors rester 2,5 Go et plus, mais les processus neufs regrossissent (+100 a +450 Mo dans l'heure,
+# Render, 14 au 16 dec) : on ne compte jamais plus que 55 % de la limite du serveur (4 Go : 2 250 Mo -> 157 000 ventes, pic
+# prevu ~1,9 Go ; le plus gros pic MESURE est 120 000 ventes). Sur un serveur de 8 Go : toutes les ventes prevues, comme avant.
+MO_COMPTE_PART = float(os.environ.get("LR_SCORE_MO_PART", "0.55"))
 # 20 nov 2026 (revue de lancement : le service tue par manque de memoire les 13 et 14 nov, 7 a 8 min apres « reapprendre :
 # lance ») : le seuil (1 300 Mo) etait SOUS le pic mesure (1,7 Go). 2 000 Mo = le pic + une marge. En echange, la memoire
 # libre compte le cache de fichiers que le systeme reprend au besoin (inactive_file), pour ne pas sauter les nuits pour rien.
@@ -483,6 +490,15 @@ def _mo_libres():
     return meminfo
 
 
+def _limite_mo():
+    """La limite de memoire du serveur (Mo), ou None si on ne la connait pas (le PC, les tests)."""
+    try:
+        import admin
+        return float(admin.memoire().get("limite_mo") or 0) or None
+    except Exception:
+        return None
+
+
 def _cache_repris_mo():
     """20 nov 2026 : le cache de fichiers inactif du conteneur (cgroup), que le systeme reprend avant de tuer le service."""
     for ch, cle in (("/sys/fs/cgroup/memory.stat", "inactive_file"), ("/sys/fs/cgroup/memory/memory.stat", "total_inactive_file")):
@@ -843,7 +859,9 @@ def reapprendre(ventes=None, aujourdhui=None, log=print, iters=1000):
     # 12 nov 2026 (« SlabIQ a pleine puissance ») puis 5 dec 2026 : le plus de ventes que la memoire libre permet (voir MO_PAR_VENTE)
     n_max = MAX_VENTES
     if libre is not None:
-        n_max = max(20000, min(MAX_VENTES, int((libre - MO_MARGE) / MO_PAR_VENTE)))
+        lim = _limite_mo()
+        compte = min(libre, MO_COMPTE_PART * lim) if lim else libre
+        n_max = max(20000, min(MAX_VENTES, int((compte - MO_MARGE) / MO_PAR_VENTE)))
     if ventes is None:
         ventes = _ventes_base((auj - timedelta(days=FENETRE_JOURS)).isoformat(), auj.isoformat(), max_n=n_max)
     bruts, y, jours = preparer(ventes)
@@ -919,12 +937,29 @@ def taches_si_besoin(maintenant=None):
     der = vrais[-1]["le"] if vrais else None
     du = (maint - datetime.fromisoformat(der)).days if der else 99
     recents = [x for x in h if (maint - datetime.fromisoformat(x["le"])).total_seconds() < 20 * 3600]
-    if du >= REAPPRENDRE_J and maint.hour in HEURES_NUIT and len(recents) < ESSAIS_MEMOIRE_MAX:
+    place = False                              # 16 dec 2026 : la place demandee tantot arrive juste apres la derniere heure de la nuit
+    try:
+        import recyclage
+        place = recyclage.place_pour("score", maint.timestamp())
+    except Exception:
+        recyclage = None
+    if du >= REAPPRENDRE_J and (maint.hour in HEURES_NUIT or place) and len(recents) < ESSAIS_MEMOIRE_MAX:
         try:                                   # l'app rend d'abord ce qu'elle peut (memoires de confort, memoire liberee)
             import admin
             admin.rendre_memoire()
         except Exception:
             pass
+        libre = _mo_libres()
+        if libre is not None and libre < MO_LIBRES_MIN:
+            # 16 dec 2026 : pas assez de place -> on la demande, et le processus neuf relance ; si elle a deja ete demandee
+            # cette nuit sans suffire, le refus est note (il compte dans les 3 essais de la nuit)
+            if recyclage is not None and recyclage.faire_place("score", libre, maint.timestamp()):
+                out["reapprendre"] = "place demandee"
+                return out
+            _hist_ajouter({"le": maint.isoformat(timespec="seconds"), "ventes": 0, "accepte": False, "memoire": True, "libre_mo": int(libre),
+                           "raison": f"mémoire libre insuffisante ({int(libre)} Mo, il en faut {int(MO_LIBRES_MIN)}) : l'ancien modèle reste"})
+            out["reapprendre"] = "memoire"
+            return out
         v = _verrou_fichier()
         try:
             if os.path.exists(v) and time.time() - os.path.getmtime(v) < 6 * 3600:

@@ -24029,7 +24029,13 @@ async function adminDonnees(zone){
   const v = d.ventes || {}, rc = d.recherches || {}, sc = d.score || {}, si = d.site || {}, me = d.memoire || {}, pb = si.publics || {};
   const plus = (n) => n == null ? '—' : '+' + ceoNb(n);
   // les raisons viennent du journal du serveur, ecrit sans accents avant le 5 dec 2026
-  const rais = (t) => esc(String(t || '').replace(/\bmemoire\b/g, 'mémoire').replace(/\bmodele\b/g, 'modèle').replace(/\bprecision\b/g, 'précision').replace(/\barrete\b/g, 'arrêté'));
+  // 16 dec 2026 (p223) : le refus « memoire » se lit dans la langue de l'app (il sortait en francais dans l'app en anglais), et
+  // dit la suite : depuis p223 le serveur fait de la place (les processus se remplacent) et reessaie la nuit suivante
+  const rais = (t) => { const s_ = String(t || ''), m_ = s_.match(/m[ée]moire libre insuffisante \((\d+) Mo(?:, il en faut (\d+))?\)/i);
+    if (m_) { const site_ = /site/.test(s_);
+      return esc(tt(`Pas assez de mémoire libre cette nuit (${ceoNb(+m_[1])} Mo${m_[2] ? `, il en faut ${ceoNb(+m_[2])}` : ''}) : ${site_ ? 'les chiffres du site restent' : 'le modèle en place reste'}. Le serveur fait de la place et réessaie la nuit prochaine.`,
+        `Not enough free memory last night (${ceoNb(+m_[1])} MB${m_[2] ? `, needs ${ceoNb(+m_[2])}` : ''}): ${site_ ? 'the site numbers stay' : 'the current model stays'}. The server makes room and retries tonight.`)); }
+    return esc(s_.replace(/\bmemoire\b/g, 'mémoire').replace(/\bmodele\b/g, 'modèle').replace(/\bprecision\b/g, 'précision').replace(/\barrete\b/g, 'arrêté')); };
   const jr = (x) => x ? ceoDate(String(x).slice(0, 10)) : '—';
   const go = (mo) => mo == null ? '—' : (mo / 1024).toLocaleString(S.langue === 'en' ? 'en-CA' : 'fr-CA', {maximumFractionDigits: 1});
   const kpi = (lib, val, sous, ton) => `<div class="ceo-k ${ton || ''}"><span>${lib}</span><b>${val}</b>${sous ? `<small>${sous}</small>` : ''}</div>`;

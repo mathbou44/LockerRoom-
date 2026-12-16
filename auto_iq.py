@@ -304,6 +304,13 @@ def tick(maintenant=None):
             pass
         libre = _mo_libres()
         if libre is not None and libre < MO_LIBRES_MIN:
+            try:                                # 16 dec 2026 (p223) : on demande la place ; le processus neuf relance le test
+                import recyclage
+                if recyclage.faire_place("site", libre, maint.timestamp()):
+                    out["lance"] = "place demandee"
+                    return out
+            except Exception:
+                pass
             _hist_ajouter({"le": maint.isoformat(timespec="seconds"), "ok": False, "memoire": True, "libre_mo": int(libre),
                            "raison": f"mémoire libre insuffisante ({int(libre)} Mo, il en faut {int(MO_LIBRES_MIN)}) : les chiffres du site restent"})
             out["lance"] = "memoire"
