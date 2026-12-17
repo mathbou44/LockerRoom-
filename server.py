@@ -2428,6 +2428,11 @@ def _valeurs_auto():
             _bv_cpt.instantane()
         except Exception as e:
             print("Compteur des ventes : " + str(e), flush=True)
+        try:                                    # 16 dec 2026 (p224) - l'index (q, le) de la base des ventes : une fois, la nuit
+            import base_ventes as _bv_ix
+            _bv_ix.index_joueur_si_besoin()
+        except Exception as e:
+            print("Base des ventes (index) : " + repr(e)[:200], flush=True)
         try:                                    # 5 dec 2026 - le test publie du site, refait seul la nuit (garde-fou : auto_iq)
             import auto_iq
             r_ai = auto_iq.tick()

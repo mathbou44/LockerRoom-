@@ -1126,12 +1126,23 @@ def _archives_joueur(cib, maint=None):
         return e[1]
     par = {}
     try:
+        import sqlite3
         import base_ventes
         depuis = ((maint or datetime.now()) - timedelta(days=ARCHIVES_J)).strftime("%Y-%m-%d")
         c = base_ventes._cx()
         try:
-            for cle, prix, le, photo, url, tv in c.execute(
-                    "SELECT cle, prix, le, photo, url, titre FROM ventes WHERE q >= ? AND q < ? AND le >= ?", (j, j + "{", depuis)):
+            # 16 dec 2026 (p224 : cette requete prenait 23 s sur la fiche d'un deal) : avec l'index (q, le), la date se lit dans
+            # l'index, et SQLite ne va plus chercher sur le disque chaque vieille vente du joueur (base_ventes.index_joueur_*)
+            ix = (" INDEXED BY " + base_ventes.INDEX_Q_LE) if base_ventes.index_joueur_present() else ""
+            sql = "SELECT cle, prix, le, photo, url, titre FROM ventes{} WHERE q >= ? AND q < ? AND le >= ?"
+            try:
+                lus = c.execute(sql.format(ix), (j, j + "{", depuis)).fetchall()
+            except sqlite3.OperationalError as ex:           # la base a ete remplacee par une copie sans l'index : comme avant
+                if not ix or "no such index" not in str(ex):
+                    raise
+                base_ventes._INDEX_VU.clear()
+                lus = c.execute(sql.format(""), (j, j + "{", depuis)).fetchall()
+            for cle, prix, le, photo, url, tv in lus:
                 if prix and prix > 0:
                     par[str(cle)] = (str(le)[:10], float(prix), str(cle), photo, url, tv)
         finally:

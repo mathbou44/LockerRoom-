@@ -54,8 +54,89 @@ def _cx(sport=None):
     c.execute("CREATE TABLE IF NOT EXISTS plan (cible TEXT PRIMARY KEY, q TEXT, joueur TEXT, carte TEXT, produit TEXT, produit_id TEXT, "
               "recrue INTEGER, poids REAL, fait_le TEXT, nb INTEGER)")
     c.execute("CREATE INDEX IF NOT EXISTS plan_q ON plan (q)")
+    try:                                 # 16 dec 2026 (p224) : une base neuve a l'index (q, le) tout de suite (gratuit sur une
+        if not c.execute("SELECT 1 FROM ventes LIMIT 1").fetchone():       # table vide) ; la grosse base : index_joueur_si_besoin
+            c.execute("CREATE INDEX IF NOT EXISTS " + INDEX_Q_LE + " ON ventes (q, le)")
+    except sqlite3.Error:
+        pass
     _FAITES.add(ch)                      # apres les tables (un echec les refait au prochain appel)
     return c
+
+
+# 16 dec 2026 (p224, Mathieu, la fiche d'un deal Shesterkin Premier Auto Patch /35 : « ca prend 30 secondes avant que les comps
+# apparaissent, c'est inacceptable »). Le journal : /api/annonce_detail 31,6 s, dont 23 s dans deals._archives_joueur, la requete
+# « les ventes de ce joueur depuis 90 jours ». La cle primaire (q, cle) trouve bien les ventes du joueur, mais la date n'y est
+# pas : SQLite devait aller lire CHAQUE vente du joueur, de toute sa vie, eparpillee dans tout le fichier, pour jeter ensuite
+# celles de plus de 90 jours. Banc d'essai (2,2 millions de ventes, une vedette de 77 000 ventes dont 17 600 recentes, cache du
+# disque vide) : 307 Mo lus du disque -> 63 Mo avec un index (q, le), ou la date se lit dans l'index ; SQLite le choisit de
+# lui-meme. L'index pese ~100 Mo et se construit UNE fois, la nuit (pendant sa construction les lectures attendent).
+INDEX_Q_LE = "ventes_q_le"
+INDEX_HEURES = (5, 6)                    # heure du serveur (UTC) : minuit et 1 h a Montreal, avant le Score (7 h) et le test du site
+INDEX_LIBRE_MIN_MO = 1024
+_INDEX_VU = {}                           # chemin -> (heure, present)
+
+
+def index_joueur_present(sport=None):
+    """L'index (q, le) existe-t-il ? (regarde au plus une fois aux 10 minutes tant qu'il manque ; pour toujours une fois vu)"""
+    import comptes
+    ch = os.path.join(comptes.DONNEES, "base_ventes.sqlite" if sport in (None, "", "hockey") else f"base_ventes_{sport}.sqlite")
+    e = _INDEX_VU.get(ch)
+    if e and (e[1] or time.time() - e[0] < 600):
+        return e[1]
+    present = False
+    try:
+        if os.path.exists(ch):
+            c = sqlite3.connect(ch, timeout=3)
+            try:
+                present = bool(c.execute("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?", (INDEX_Q_LE,)).fetchone())
+            finally:
+                c.close()
+    except sqlite3.Error:
+        return False
+    _INDEX_VU[ch] = (time.time(), present)
+    return present
+
+
+def index_joueur_si_besoin(maintenant=None, force=False, log=print):
+    """Appele chaque heure par server.py (le processus des taches). Construit l'index (q, le) de la base du hockey s'il manque :
+    seulement la nuit (INDEX_HEURES), avec assez de place sur le disque, et jamais pendant que le Score reapprend.
+    -> {"fait": True, "s": ..., "mo": ...}, {"deja": True} ou {"attend": raison}."""
+    import comptes
+    ch = os.path.join(comptes.DONNEES, "base_ventes.sqlite")
+    if not os.path.exists(ch):
+        return {"attend": "pas de base"}
+    if index_joueur_present():
+        return {"deja": True}
+    maint = maintenant or datetime.now()
+    if not force and maint.hour not in INDEX_HEURES:
+        return {"attend": "la nuit"}
+    try:
+        import shutil
+        libre = shutil.disk_usage(os.path.dirname(ch)).free / 2**20
+        if libre < max(INDEX_LIBRE_MIN_MO, 0.4 * os.path.getsize(ch) / 2**20):
+            log(f"Base des ventes : index (q, le) remis a plus tard, {libre:.0f} Mo libres sur le disque", flush=True)
+            return {"attend": "disque"}
+    except OSError:
+        pass
+    try:
+        import score_appris
+        v = score_appris._verrou_fichier()
+        if os.path.exists(v) and time.time() - os.path.getmtime(v) < 2 * 3600:
+            return {"attend": "le Score reapprend"}
+    except Exception:
+        pass
+    t0, s0 = time.time(), os.path.getsize(ch)
+    c = sqlite3.connect(ch, timeout=60)
+    try:
+        c.execute("CREATE INDEX IF NOT EXISTS " + INDEX_Q_LE + " ON ventes (q, le)")
+        c.commit()
+    finally:
+        c.close()
+    _INDEX_VU.pop(ch, None)
+    r = {"fait": True, "s": round(time.time() - t0, 1), "mo": round((os.path.getsize(ch) - s0) / 2**20)}
+    log(f"Base des ventes : index (q, le) construit en {r['s']:.0f} s (+{r['mo']} Mo) : les ventes recentes d'un joueur se lisent "
+        "sans relire toutes ses vieilles ventes", flush=True)
+    return r
 
 
 def apprendre_codes_si_besoin(jours=365):
