@@ -1097,7 +1097,9 @@ def identite(titre, joueur=""):
 
 
 # 4 nov 2026 : les mots d'insert qui ne manquent jamais dans une vente de la meme carte
-MOTS_FORTS = {"draft", "beam"}          # « Beam Team » : un insert, pas la carte de base (4 nov 2026, Jordan Stadium Club)
+# 17 dec 2026 (Mathieu : une Stutzle « Young Guns Tribute #T-81 » PSA 10 montree en deal a 137 $, la mediane de 4 ventes de sa
+# Young Guns #482 de base) : une reedition ou un hommage n'est jamais la carte d'origine, ni l'inverse
+MOTS_FORTS = {"draft", "beam", "tribute", "retrospective", "reprint", "renewed"}          # « Beam Team » : un insert, pas la carte de base (4 nov 2026, Jordan Stadium Club)
 
 # 30 oct 2026 : les mots qui, apres le nom du set, font une AUTRE carte (Young Guns Renewed, Retro...) ; un mot descriptif
 # (« Horizontal ») ne l'est pas : les vendeurs l'ecrivent rarement (Premier Horizontal Rookie Auto Patch = Premier RPA)
