@@ -298,7 +298,7 @@ app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024        # 5 nov 2026 : photos
 #        # 23 oct 2026 - 2 photos ; 3 nov 2026 : + rasantes et 8 gros plans des coins
 # pages qui restent publiques : break partage, retour et avis eBay, pages legales, icones
 _PUBLIQUES = ("/b/", "/api/b/", "/api/ebay_retour", "/ebay/suppression-compte", "/ebay/notifications/", "/confidentialite", "/conditions",
-              "/support", "/securite", "/security", "/x/", "/tarifs", "/pricing", "/a-propos", "/about", "/hockey", "/vs/", "/preuve", "/proof", "/slabiq", "/langue", "/robots.txt", "/sitemap.xml", "/logo_sc_", "/badge_app_store_", "/site-3d.js", "/film/", "/syne-800.woff2", "/manrope-", "/barlow-", "/connexion", "/icone", "/favicon", "/manifest.json", "/stripe/webhook", "/apple/notifications", "/sante", "/csp-rapport", "/.well-known/security.txt", "/security.txt")
+              "/support", "/securite", "/security", "/x/", "/tarifs", "/pricing", "/a-propos", "/about", "/hockey", "/vs/", "/preuve", "/proof", "/slabiq", "/langue", "/robots.txt", "/sitemap.xml", "/semaine/", "/logo_sc_", "/badge_app_store_", "/site-3d.js", "/film/", "/syne-800.woff2", "/manrope-", "/barlow-", "/connexion", "/icone", "/favicon", "/manifest.json", "/stripe/webhook", "/apple/notifications", "/sante", "/csp-rapport", "/.well-known/security.txt", "/security.txt")
 
 
 import comptes  # noqa: E402
@@ -1493,6 +1493,32 @@ def preuve_ots(jour):
     return send_file(ch, mimetype="application/octet-stream", as_attachment=True, download_name=jour + ".json.ots")
 
 
+def _tendances_completes():
+    """La reponse complete de la page Tendances (joueurs + sortes), sans compte ni verrou : pour le gel de la semaine."""
+    r = dict(api._tendances_iq0() or {})
+    try:
+        import tendance_sortes
+        so = tendance_sortes.page()
+        if so:
+            r["sortes"] = so
+    except Exception as e:
+        print("Post de la semaine (sortes) : " + repr(e)[:200], flush=True)
+    return r
+
+
+# 17 dec 2026 (Mathieu : « une vue custom expres pour notre post de chaque semaine ; tu devrais pouvoir aller chercher l'info
+# toi-meme ») : le top 5 de la semaine, FIGE le vendredi (post_semaine.py). Public : c'est ce que le post montre, rien de plus
+# (rang, nom, %, courbe relative ; jamais un prix). La route ne fait que lire un fichier ; coupee avec les signaux de marche.
+@app.route("/semaine/top5.json")
+def semaine_top5():
+    import post_semaine
+    d = post_semaine.lire() if lockerroom.signaux_marche_actifs() else None
+    if not d:
+        return (json.dumps({"ok": False}), 404, {"Content-Type": "application/json", "Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+    return (json.dumps({"ok": True, **d}, ensure_ascii=False), 200,
+            {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=600", "X-Robots-Tag": "noindex"})
+
+
 @app.route("/slabiq")
 def page_slabiq():
     """18 nov 2026 (Mathieu : « une page dediee, c'est vraiment fort ce qu'on construit »)."""
@@ -2433,6 +2459,11 @@ def _valeurs_auto():
             _bv_ix.index_joueur_si_besoin()
         except Exception as e:
             print("Base des ventes (index) : " + repr(e)[:200], flush=True)
+        try:                                    # 17 dec 2026 - le top 5 de la semaine (post Instagram), fige le vendredi
+            import post_semaine
+            post_semaine.geler_si_besoin(_tendances_completes)
+        except Exception as e:
+            print("Post de la semaine : " + repr(e)[:200], flush=True)
         try:                                    # 5 dec 2026 - le test publie du site, refait seul la nuit (garde-fou : auto_iq)
             import auto_iq
             r_ai = auto_iq.tick()
